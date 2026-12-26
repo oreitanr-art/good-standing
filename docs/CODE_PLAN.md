@@ -5,12 +5,12 @@ Written for Claude Code. Work through one stage at a time, in order, and stop at
 | Stage | What the owner gets | State |
 | --- | --- | --- |
 | 0 | A renamed engine with its own saves, dressed-only pictures, the story data and its tests | Done |
-| 1 | The house replaces the drowned city: new people, clock, stats, dice, prompt | |
+| 1 | The house replaces the drowned city: new people, clock, stats, dice, prompt, and a light look of its own | Done, build 0.2 |
 | 2 | Week 1, fun to play: the Dare Jar, drink, plain backdrops | |
 | 3 | A house that lives without you: ties, agreements, house chat, Rumour, Scrutiny | |
 | 4 | Weeks 1 to 7: events, Open Doors, *Small Hours*, laundry, group scenes | |
 | 5 | Weeks 8 to 12: the leak, clues, the hearing, four endings | |
-| 6 | Look, sound and voices, then a full term on live Venice | |
+| 6 | Movement, sound and voices, then a full term on live Venice | |
 | 7 | Optional: a direct ElevenLabs key | |
 
 ## How to work
@@ -42,6 +42,18 @@ Every stage ends with these still true. They are tested already; keep them green
 ## Stage 1. The house replaces the city
 
 **Prompt to paste:** *Read CLAUDE.md, docs/DESIGN.md and docs/CODE_PLAN.md. Do stage 1 and nothing beyond it. Run the tests, show me screenshots at phone size, and tell me what to try.*
+
+### What came out differently
+
+- **The look.** The owner turned down the dark colours this stage first asked for: too close to Kingtide. The page is light and fun instead, with a look of its own (1.7, and `DESIGN.md`).
+- **Storage names.** The current life is `goodstanding.save.v2` and the shelf `goodstanding.life.v2.<id>`. Lives from the starter, which played Kingtide's city, stay under the older v1 names: never opened, never overwritten, never deleted. A note on the title says so.
+- **`fileHandedOver`** is worked out again whenever a life is loaded, from Imogen's third turning point and the week, so a file can't claim it.
+- **After week 12** the hours go on without big nights, until stage 5 gives the term its ending.
+- **Imogen** arrives in week 5 (`from` in `cast.js`). Before that nothing in a reply can bring her in.
+- **Amber and Dot** have names that are ordinary words. `mentions()` tells "an amber light" and "a dot of paint" from the people.
+- **`drunk`** covers asleep as well, and wears off after three scenes.
+- **A life with a hole in its story** stays closed, exactly as it is, instead of being mended without a word.
+- **The motion switch** is gone from the settings, because nothing on the page moves by itself. It comes back in stage 6 with the snow.
 
 ### 1.1 Swap the data
 
@@ -139,7 +151,7 @@ const canPartner = (p) => !!p && !p.lock && p.age >= PARTNER_AGE && freeTo(p);
 - **HUD:** Energy, Rumour, Scrutiny, Cash. The tide chip becomes the clock chip: "Week 3 · Late", with a mark on big nights.
 - **City tab becomes Campus:** the week and its clause, what the hour does to a roll, places with open or shut, then the canon. Delete the city drawing.
 - **Create:** origins, callings, five stats, who to meet, opening. The form asks the character's age as now, 21 or over.
-- **Backdrop:** until stage 6, use a still gradient in the new colours in place of `water.js`, with the same `set()` calls, so nothing else has to change. Warm lamp `#e9b872`, brass `#b98a3e`, snow blue `#9fb8cc`, faded tile `#7fa08f`, night `#14181f`. Check every text colour against them for contrast.
+- **The look:** white walls, loud doors. Pages are white with dark plum type. Every place paints the top of the page in its own colour with its own wallpaper, which gets dusky in the evening and purple late, with bunting on a big night (`backdrop.js`, `shell.css`). Every person has an arched door in their own paint (`door` in `cast.js`), and the paint follows them. Caprasimo for headings and Gabarito for the rest. Every text colour is checked against what is behind it.
 - **Voices:** `VOICE_SET` reads `c.voice.kokoro` and `c.voice.eleven` from the cast, so there is one list.
 
 ### 1.8 Tests
@@ -241,10 +253,10 @@ const canPartner = (p) => !!p && !p.lock && p.age >= PARTNER_AGE && freeTo(p);
 
 ## Stage 6. Look, sound, and a live term
 
-**Prompt to paste:** *Do stage 6 of docs/CODE_PLAN.md. Show me one backdrop and one minute of sound before you make the rest, and ask before anything that costs money.*
+**Prompt to paste:** *Do stage 6 of docs/CODE_PLAN.md. Show me one room and one minute of sound before you make the rest, and ask before anything that costs money.*
 
-- **Backdrops.** Seven paintings, no people in them, as webp under 130 KB: house, bathhouse, bar, greenhouse, library, town, tunnels. Price them first. A backdrop prompt reads like: *Interior of a shabby grand student residence at night, sagging velvet sofas, a black iron stove glowing, a dead upright piano, brass lamps, snow against tall windows, empty room, painterly, warm lamplight and snow blue.*
-- **The page's own weather.** Replace the still gradient with steam, snow and window light over the backdrop, following the hour. Keep the reduced-motion and no-WebGL paths, and keep holding bright spots down behind text.
+- **Rooms.** The look was settled in stage 1: light, bright and drawn. Give each place a drawing for the top of its page, in the same flat, cheerful style as the house on the title: common room, bathhouse, Quorum, greenhouse, stacks, funicular and town, tunnels. Drawn as SVG they cost nothing and weigh a few KB. Nothing dark or painterly.
+- **The page's own weather.** Let the snow fall, the steam rise and the bunting swing, following the hour. Bring the motion switch back with it, keep everything still for a phone that asks for less motion, and never let anything move behind text.
 - **Scene pictures.** A shot names who, what they do, what they wear, the place, the light. An example of the house style: *Maya and the protagonist, in coats over party clothes, share a bench in a tiny cable car at night, laughing, breath clouding, snow on the window, warm lamp overhead.* Everyone dressed, always.
 - **Portraits.** Ten are in place. If one is replaced, change the `look` line with it. Then check three people twice on live Venice, with the owner's yes, for faces that hold.
 - **Sound.** Stove, snow wind, bar murmur, bathhouse drip, a cable-car bell, a clock for a new slot. Record where each file came from and its licence.
@@ -253,7 +265,7 @@ const canPartner = (p) => !!p && !p.lock && p.age >= PARTNER_AGE && freeTo(p);
 - **Live term.** Rewrite `scripts/live-test.mjs` for the house. Kingtide measured $0.0005 to $0.0007 a reply on its default model, so a term should be around 10 to 25 cents of text, with chat and column on top. Say the figure, get a yes, then play it and report repetition, clues given early, and how often a check stopped a reply.
 - **A gentler or shorter term,** if the owner wants one after playing: a setting that keeps the comedy and cuts the leak, or six weeks.
 
-**Done when:** faces stay the same, text reads over every backdrop, and the owner has played a whole term on live Venice.
+**Done when:** faces stay the same, text reads in every room, and the owner has played a whole term on live Venice.
 
 ---
 

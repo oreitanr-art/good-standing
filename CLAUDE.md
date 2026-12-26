@@ -2,7 +2,7 @@
 
 Adults-only solo campus comedy with a plot, in one static HTML page. Venice (api.venice.ai) runs the game master, the reading voices and the pictures on the player's own key. It is built from a copy of the owner's other game, Kingtide, at build 4.2. Never change Kingtide from here.
 
-**Where this stands:** a starter. The engine runs and its tests pass, but the page still plays Kingtide's city, Port Marrow. The new people, places and calendar are written in `src/story/` and are not in the page yet. `docs/CODE_PLAN.md` is the order of work, one stage at a time. `docs/DESIGN.md` says what the game is. Read both before starting a stage, and tick the stage off in `docs/CODE_PLAN.md` when it is done.
+**Where this stands:** stage 1 is done. The page plays Marchbanks House: its ten people, places, twelve-week calendar and dice, in a light look of its own. The dares, ties, clues and hearing are written in `src/story/` and wait for their stages. `docs/CODE_PLAN.md` is the order of work, one stage at a time. `docs/DESIGN.md` says what the game is. Read both before starting a stage, and tick the stage off in `docs/CODE_PLAN.md` when it is done.
 
 ## Working on the code
 
@@ -26,7 +26,12 @@ Adults-only solo campus comedy with a plot, in one static HTML page. Venice (api
 | Origins, callings, stats, places, canon, openings | `src/story/world.js` |
 | Weeks, clock, ties, leak, hearing, dares, laundry | `src/story/term.js` |
 | Portraits of the ten | `src/assets/cast/` |
-| Kingtide's city, still what the page plays | `src/js/world.js`, `cast.js`, `tide.js`, `src/assets/art/` |
+| Kingtide's old pictures, no longer in the page | `src/assets/art/` |
+| The hour on the page; what it does to a roll | `clock.js`; `dice.js` |
+| Tones, picture styles, storage names | `settings.js` |
+| Colours and lettering; the house on the title | `src/styles/base.css`; `src/screens/title.html`, `src/styles/title.css` |
+| Each place's paint and wallpaper, by the hour | `src/styles/shell.css`, set by `backdrop.js` |
+| Everyone's painted door | `door` in `src/story/cast.js`, drawn by `people.js` |
 | What the game master is told, and its reply format | `gm-prompt.js` |
 | Reading its reply, applying consequences, the turn itself | `game-master.js` |
 | Trust, pull, memories, ages, who counts as a partner | `people.js`, drawn by `people-view.js` |
@@ -70,8 +75,8 @@ These come before any feature, any stage of the plan and any request to make the
 
 ## Portraits
 
-The ten files in `src/assets/cast/` are head-and-shoulders crops of pictures the owner supplied. The owner's first pictures of Hannah and the first two of Lexi looked too young and are not used in any form: don't add them, and don't send them to Venice as references. A replacement for anyone has to look clearly in their mid-twenties or older. Name files by the person's key, with no age in the name.
+The ten files in `src/assets/cast/` are head-and-shoulders crops of pictures the owner supplied. The full-length originals are in `art/originals/`, for making new crops. They stay out of the page: a few show real team, band or university names, or another house's name, in the background. The owner's first pictures of Hannah and the first two of Lexi looked too young and are not used in any form: don't add them, and don't send them to Venice as references. A replacement for anyone has to look clearly in their mid-twenties or older. Name files by the person's key, with no age in the name.
 
 ## What the owner cares about
 
-Pictures matter as much as text, and a person must look the same in every one. They play on an Android phone. They want this wilder and funnier than Kingtide, and pushed by people who clearly want each other. Get that from pace, nerve, wit, jealousy and near misses, within the rules above.
+Pictures matter as much as text, and a person must look the same in every one. They play on an Android phone. They want it light and fun to look at, with a design of its own and nothing of Kingtide's dark, moody look. They want this wilder and funnier than Kingtide, and pushed by people who clearly want each other. Get that from pace, nerve, wit, jealousy and near misses, within the rules above.
