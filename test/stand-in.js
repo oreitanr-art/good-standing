@@ -51,7 +51,10 @@ async function start(o = {}) {
   /* GOODSTANDING_BROWSER: a channel such as chrome, or a path. Without it, Playwright's own browser, or the one a Claude Code cloud container has */
   const named = process.env.GOODSTANDING_BROWSER || '', shell = '/opt/pw-browsers/chromium_headless_shell';
   const found = named.includes('/') ? named : !named && !fs.existsSync(chromium.executablePath()) && fs.existsSync(shell) ? shell : undefined;
-  const browser = await chromium.launch(found ? { executablePath: found } : { channel: named || undefined });
+  /* The way out leads nowhere. What the stand-in answers never needs it, and a request it should miss fails, instead of reaching the real
+     Venice. In a cloud container that would be a paid call, made with the owner's key */
+  const shut = ['--proxy-server=http://127.0.0.1:9', '--proxy-bypass-list=localhost;127.0.0.1'];
+  const browser = await chromium.launch(Object.assign({ args: shut }, found ? { executablePath: found } : { channel: named || undefined }));
   const got = { chats: [], images: [], likes: [], screens: [], reads: [], vets: [], translations: [], tales: [], speeches: [], other: [], errors: [], asks: [] };
   let fails = 0;
   const ok = (name, cond, detail) => { if (!cond) { fails++; process.exitCode = 1; } console.log((cond ? 'PASS ' : 'FAIL ') + name + (!cond && detail !== undefined ? '\n     ' + (typeof detail === 'string' ? detail : J(detail)) : '')); };
@@ -101,7 +104,7 @@ async function start(o = {}) {
   };
 
   /* q.save, q.settings, q.wants: what the browser already holds. q.blank: not even a key. q.page: another page than the ordinary
-     build. q.motion: let things move. q.mouse: a computer, not a phone. q.agent: how the browser names itself.
+     build. q.at: the address of a server of our own, instead of the file. q.motion: let things move. q.mouse: a computer, not a phone. q.agent: how the browser names itself.
      q.forgets: it refuses to keep anything.
      q.slow: story replies arrive only as the test feeds them, through window.__feed and window.__end */
   async function open(q = {}) {
@@ -110,7 +113,7 @@ async function start(o = {}) {
     page.setDefaultTimeout(10000);
     page.on('console', (m) => { if (m.type() === 'error') got.errors.push(m.text()); });
     page.on('pageerror', (e) => got.errors.push('PAGEERROR ' + e.message));
-    page.on('request', (r) => { const u = r.url(); if (!/^(file|blob|data):/.test(u) && !u.startsWith('https://api.venice.ai/')) got.other.push(u); });
+    page.on('request', (r) => { const u = r.url(); if (!/^(file|blob|data):/.test(u) && !u.startsWith('https://api.venice.ai/') && !(q.at && u.startsWith(q.at + '/'))) got.other.push(u); });
     await page.route('https://api.venice.ai/**', handle);
     const held = q.blank ? {} : { 'goodstanding.venice': KEY, 'goodstanding.adult': '1' };
     if (q.save) held['goodstanding.save.v2'] = J(q.save);
@@ -118,7 +121,7 @@ async function start(o = {}) {
     if (q.wants) held['goodstanding.wants'] = J(q.wants);
     /* Put it there from another file on disk, which shares this storage. An init script must never touch storage: on a reload it runs
        before the page has taken over, and Chromium may then give that page an empty storage */
-    await page.goto(pathToFileURL(path.join(__dirname, 'fixtures', 'tts.json')).href);
+    await page.goto(q.at ? q.at + '/health' : pathToFileURL(path.join(__dirname, 'fixtures', 'tts.json')).href);
     await page.evaluate((d) => Object.keys(d).forEach((k) => localStorage.setItem(k, d[k])), held);
     await page.addInitScript(() => {
       /* everything the story ever showed, even for a moment */
@@ -143,9 +146,9 @@ async function start(o = {}) {
         return Promise.resolve(new Response(s, { status: 200, headers: { 'content-type': 'text/event-stream' } }));
       };
     });
-    await page.goto(q.page || PAGE); await page.waitForFunction(() => document.fonts.status === 'loaded');
+    await page.goto(q.page || (q.at ? q.at + '/' : PAGE)); await page.waitForFunction(() => document.fonts.status === 'loaded');
     const t = {
-      page, ctx,
+      page, ctx, at: q.at,
       saved: () => page.evaluate(() => JSON.parse(localStorage.getItem('goodstanding.save.v2'))),
       seen: () => page.evaluate(() => window.__seen),
       story: () => page.textContent('#view-story'),

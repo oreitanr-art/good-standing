@@ -1,0 +1,43 @@
+/* The front door of the house, close up: the pink boards, the red door in its white arch, and the notice nailed to it, which is where you type.
+   The knocker is a moustache, like the ones on the wallpaper inside */
+:root{--ink:#2b1650;--soft:#66568c;--line:#dccff2;--tint:#efe9ff;--sun:#ffc629;--warn:#b3200f;--wall:#ffb6ca;--rail:#ff9dba;--red:#e8402f;
+  --display:"Caprasimo","Cooper Black",Georgia,serif;--text:"Gabarito","Trebuchet MS","Segoe UI",Roboto,sans-serif;color-scheme:light}
+*,*::before,*::after{box-sizing:border-box}
+html{height:100%}
+body{margin:0;min-height:100%;display:flex;background:repeating-linear-gradient(var(--wall) 0 27px,var(--rail) 27px 30px);color:var(--ink);font:400 18px/1.42 var(--text);-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+.front{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;padding:calc(18px + env(safe-area-inset-top)) 14px 0;overflow:hidden}
+h1{margin:0 0 14px;padding:7px 20px 10px;border-radius:12px;background:#fff;font:400 32px/1 var(--display)}
+.arch{position:relative;flex:1 0 auto;display:flex;width:min(100%,400px);padding:13px 13px 0;border-radius:200px 200px 0 0/150px 150px 0 0;background:#fff;perspective:1100px}
+/* the light in the hall, seen once the door opens */
+.arch::before{content:"";position:absolute;inset:13px 13px 0;border-radius:187px 187px 0 0/137px 137px 0 0;background:linear-gradient(#ffe183,#fff3c4)}
+.leaf{position:relative;flex:1;padding:0 13px 84px;border-radius:187px 187px 0 0/137px 137px 0 0;background:var(--red);transform-origin:0 50%;transition:transform .5s cubic-bezier(.5,0,.8,.6)}
+.open .leaf{transform:rotateY(-86deg)}
+.light{display:block;width:min(100%,300px);margin:12px auto 0}
+.knocker{display:block;width:92px;margin:12px auto 0}
+.notice{position:relative;margin:26px 0 0;padding:22px 18px 20px;border-radius:5px;background:#fff}
+/* one nail, a little off the middle */
+.notice::before{content:"";position:absolute;top:8px;left:calc(50% - 9px);width:10px;height:10px;border-radius:50%;background:var(--ink)}
+.notice h2{margin:4px 0 12px;font:400 27px/1.05 var(--display);text-wrap:balance}
+.notice p{margin:0 0 12px}
+.field{margin:0 0 14px}
+.labels{display:flex;align-items:baseline;justify-content:space-between}
+label{display:block;margin-bottom:5px;font-weight:700}
+.peek{min-height:44px;margin:-14px -8px -8px 0;padding:0 8px;border:0;background:none;color:inherit;font:700 16px/1 var(--text);text-decoration:underline;text-underline-offset:3px}
+input{display:block;width:100%;height:52px;padding:0 14px;border:0;border-radius:12px;background:var(--tint);color:inherit;font:500 19px/1.2 var(--text)}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.primary,.ghost{min-height:52px;padding:0 20px;border:0;border-radius:14px;color:inherit;font:800 21px/1.1 var(--text)}
+.primary{width:100%;background:var(--sun)}
+.ghost{flex:1 1 auto;min-height:46px;padding:0 12px;background:var(--tint);font:700 17px/1.1 var(--text)}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.more{display:flex;gap:8px;margin-top:10px}
+.note{margin:10px 0 0!important;font-size:16.5px;line-height:1.36}
+.note.warn{color:var(--warn);font-weight:600}
+/* the words, on a key tag */
+#tag{position:relative;margin:0 0 14px;padding:14px 12px 14px 58px;display:grid;grid-template-columns:1fr 1fr;gap:5px 26px;border-radius:14px;background:var(--sun);font:800 20px/1.2 var(--text)}
+#tag::before{content:"";position:absolute;left:13px;top:calc(50% - 8px);width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--ink)}
+#tag li::marker{font-weight:500;font-size:16px}
+.knob{position:absolute;right:16px;bottom:34px;width:32px;height:32px;border-radius:50%;background:var(--sun);box-shadow:inset -4px -4px 0 #eea900}
+.drift{position:absolute;left:0;bottom:0;width:100%;height:52px;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.leaf{transition:none}}

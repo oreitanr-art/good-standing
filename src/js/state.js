@@ -26,7 +26,9 @@
       /* the scene at which this life split off from another, or 0 */
       split: 0,
       /* whose portrait is kept, and the look it shows: { me: '...', p1a2b: '...' } */
-      faces: {}
+      faces: {},
+      /* which version in the owner's safe this life was built on, see safe.js. In the file there is no safe, and it stays empty */
+      kept: { n: 0, tag: '', print: '', from: [] }
     };
   }
   const pickLeak = () => { const all = Object.keys(LEAKS); return all[Math.floor(Math.random() * all.length)]; };
@@ -74,9 +76,10 @@
     out.note = noteOk(out.note) ? str(out.note, 240) : '';
     out.lastCall = out.lastCall | 0;
     if (!castBy(out.crossing)) out.crossing = '';
-    const kept = obj(out.faces); out.faces = {};
-    Object.keys(kept).slice(0, 60).forEach((k) => { if (typeof kept[k] === 'string') out.faces[k] = kept[k].slice(0, LOOK_MAX); });
-    if (out.pc.portrait && !('me' in kept)) out.faces.me = trim(str(out.pc.picLook, LOOK_MAX));
+    const faces = obj(out.faces), base = obj(s.kept), word = (v) => (typeof v === 'string' && /^[\w.-]{1,60}$/.test(v) ? v : ''); out.faces = {};
+    Object.keys(faces).slice(0, 60).forEach((k) => { if (typeof faces[k] === 'string') out.faces[k] = faces[k].slice(0, LOOK_MAX); });
+    if (out.pc.portrait && !('me' in faces)) out.faces.me = trim(str(out.pc.picLook, LOOK_MAX));
+    out.kept = { n: within(base.n, 0, 1e9, 0), tag: word(base.tag), print: word(base.print), from: (Array.isArray(base.from) ? base.from : []).map(word).filter(Boolean).slice(0, 40) };
     return out;
   }
   /* the player's character. Someone who reads as under 21 is given no look at all, and the Ledger asks for one */

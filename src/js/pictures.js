@@ -239,7 +239,12 @@
     const b = el('button', 'pimg'), img = el('img'), s = SIZE[shape] || SIZE.wide;
     b.type = 'button'; b.setAttribute('aria-label', alt + '. Open full screen');
     img.alt = ''; img.decoding = 'async'; img.width = s[0]; img.height = s[1];
-    Pics.url(key).then((u) => { if (u) { img.src = u; picNodes.set(key, { url: u, node: b }); } else if (onMissing) onMissing(); });
+    Pics.url(key).then((u) => {
+      if (u) { img.src = u; picNodes.set(key, { url: u, node: b }); }
+      /* where there is a safe the picture may still be on its way here, so it is never written off */
+      else if (Safe.on) b.replaceWith(el('div', 'ph still', 'This picture isn\u2019t on this device yet'));
+      else if (onMissing) onMissing();
+    });
     b.addEventListener('click', () => zoom(key, alt));
     b.append(img);
     return b;

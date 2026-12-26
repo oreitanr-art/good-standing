@@ -128,6 +128,7 @@
     if (takes && takes.offer && canTake()) host.append(rivalOffer());
     if (!localOK && !keepsNothing) { const n = el('p', 'note warn', 'This browser has no room left, so your latest moves aren\u2019t saved. Under More, delete a life you\u2019re done with or download this one.'); n.setAttribute('role', 'alert'); host.append(n); }
     if (lifeNote) { const n = el('p', 'note', lifeNote); n.setAttribute('role', 'status'); host.append(n); }
+    const word = Safe.aside(); if (word) host.append(word);
     if (toolNote) { const n = el('p', 'note warn', toolNote); n.setAttribute('role', 'alert'); host.append(n); }
     if (e && !rival && unkept()) host.append(keepHint());
     else if (e && !rival && !gapAsked && !state.scene && state.settings.pics !== 'off' && myGaps().length) host.append(gapHint());
@@ -268,8 +269,9 @@
     renderSpend(); if (state.phase === 'create') renderForm();
   }
   function renderSaveNote() {
-    const n = $('saveNote'); if (!n) return;
-    n.textContent = localOK ? 'Saved in this browser after every scene, pictures included. Download a save to move this life to another device. A file you load opens beside the lives you have.'
+    const n = $('saveNote'); if (!n) return; Safe.show();
+    n.textContent = localOK ? (Safe.on ? 'Saved in this browser after every scene, and in your safe a few seconds later. A file you download is a copy for yourself. One you load opens beside the lives you have.'
+      : 'Saved in this browser after every scene, pictures included. Download a save to move this life to another device. A file you load opens beside the lives you have.')
       : keepsNothing ? (inViewer ? 'This viewer won\u2019t keep a save, and may block the download too.' + ELSEWHERE : 'This browser won\u2019t keep a save. Download one before you close the page, and load it on the title screen next time.') : 'This browser has no room left, so your latest moves aren\u2019t saved. Delete a life you\u2019re done with, or download this one.';
   }
   function renderTitle() {
@@ -279,13 +281,13 @@
     $('title').classList.toggle('ready', back && ok);
     const c = $('contBtn');
     c.hidden = !back;
-    if (back) { c.disabled = !ok; c.textContent = 'Continue as ' + stored.pc.name; }
+    if (back) { c.disabled = !ok || Safe.looking(); c.textContent = 'Continue as ' + stored.pc.name; }
     $('contNote').hidden = !back; $('contNote').textContent = back ? whereText(stored, 'Scene ') : '';
     $('titleNote').textContent = (!apiKey ? 'Save a Venice API key above to begin. ' : '') + (back ? 'A new life starts beside the one you have. ' : '') + 'The game master and the pictures run on your Venice key. Adults only: everyone in a sexual scene is an adult, and no real people.';
     /* lives from the starter are still here, and "gone" would be the wrong thing to think */
     const old = olderLives(), one = old === 1;
     if (old) $('titleNote').textContent += ' ' + (one ? 'A life' : old + ' lives') + ' from the first starter, which played in another city, ' + (one ? 'is' : 'are') + ' still kept in this browser. This build can’t open ' + (one ? 'it' : 'them') + ', and leaves ' + (one ? 'it' : 'them') + ' alone.';
-    renderLives(); renderWhere();
+    renderLives(); renderWhere(); Safe.show();
   }
   function render() {
     renderSettings(); renderKey(); renderWantsLine();

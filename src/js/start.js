@@ -10,7 +10,7 @@
     /* the tone is a note to the game master, and nothing anybody on campus would tell you */
     fill($('cpCanon'), CANON.filter((c) => c[0] !== 'Tone'), (c) => { const n = el('p'); n.append(el('b', '', c[0]), ' ' + c[1]); return n; });
     wire();
-    show(state.phase); setTab('story'); render();
+    Safe.start(); show(state.phase); setTab('story'); render();
     loadModels();
   }
   start();

@@ -14,12 +14,14 @@
       return dbp;
     }
     function drop(key) { const u = urls.get(key); if (u) { URL.revokeObjectURL(u); urls.delete(key); } }
-    async function put(key, blob) {
-      mem.set(key, blob); drop(key);
+    /* theirs: it came out of the safe, so it needn't go back in */
+    async function put(key, blob, theirs) {
+      mem.set(key, blob); drop(key); if (!theirs) Safe.drew(key);
       const db = await open(); if (!db) return;
       try { db.transaction('pics', 'readwrite').objectStore('pics').put(blob, key); } catch (e) { /* memory only */ }
     }
-    async function get(key) {
+    const get = async (key) => (await here(key)) || Safe.find(key);
+    async function here(key) {
       if (mem.has(key)) return mem.get(key);
       const db = await open(); if (!db) return null;
       return new Promise((res) => {
@@ -36,6 +38,12 @@
       [...mem.keys()].filter(mine(gid)).forEach((k) => mem.delete(k)); [...urls.keys()].filter(mine(gid)).forEach(drop);
       const db = await open(); if (db) { try { db.transaction('pics', 'readwrite').objectStore('pics').delete(span(gid)); } catch (e) { /* gone anyway */ } }
     }
+    /* what the pictures of a life that are on this device are called */
+    async function names(gid) {
+      const out = new Set([...mem.keys()].filter(mine(gid))), db = await open();
+      if (db) await new Promise((res) => { try { const rq = db.transaction('pics').objectStore('pics').getAllKeys(span(gid)); rq.onsuccess = () => { rq.result.forEach((k) => out.add(k)); res(); }; rq.onerror = () => res(); } catch (e) { res(); } });
+      return [...out].map((k) => k.slice(gid.length + 1));
+    }
     /* copies them for a life that splits off. `wanted` says which still have a place in it */
     async function copy(from, to, wanted) {
       const ok = (k) => wanted(k.slice(from.length + 1)), name = (k) => to + k.slice(from.length);
@@ -49,6 +57,6 @@
         } catch (e) { res(); }
       });
     }
-    return { put: put, get: get, url: url, del: del, clear: clear, forget: forget, copy: copy, peek: (key) => urls.get(key) || '' };
+    return { put: put, get: get, url: url, del: del, clear: clear, forget: forget, copy: copy, names: names, peek: (key) => urls.get(key) || '' };
   })();
 

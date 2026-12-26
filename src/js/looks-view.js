@@ -9,7 +9,8 @@
     if (p.lock || !p.look) return null;
     const drawn = () => photofit(settledLook(p.look, p.pro, p.name), newPicks()), key = faceKey(p);
     if (!state.faces[p.id]) return drawn();
-    const gone = () => { delete state.faces[p.id]; if (n.isConnected) n.replaceWith(drawn()); };
+    /* where there is a safe it may still be on its way here */
+    const gone = () => { if (!Safe.on) delete state.faces[p.id]; if (n.isConnected) n.replaceWith(drawn()); };
     const n = big ? pictureImg(key, alt, 'tall', () => gone()) : el('img');
     if (!big) { n.alt = alt; n.decoding = 'async'; n.width = 832; n.height = 1216; const now = Pics.peek(key); if (now) n.src = now; else Pics.url(key).then((u) => { if (u) n.src = u; else gone(); }); }
     if (state.faces[p.id] !== p.look) n.classList.add('old');

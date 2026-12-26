@@ -79,13 +79,13 @@
     const s = JSON.parse(JSON.stringify(stored)), from = s.gid, has = new Set(s.log.filter((e) => e.t === 'gm' && e.img).map((e) => String(e.id)));
     s.gid = newGid(); s.split = Math.max(1, s.world.scenes);
     if (Shelf.keys().length >= LIFE_CAP || !Shelf.put(s.gid, JSON.stringify(s))) lifeNote = noRoom();
-    else { branched = momentOf(); Pics.copy(from, s.gid, (k) => k === 'mug' || k.indexOf('p:') === 0 || has.has(k)); lifeNote = 'This moment is kept as a second life. Carry on here, or open the other one under More to go a different way.'; }
+    else { branched = momentOf(); Safe.branched(from, s.gid); Pics.copy(from, s.gid, (k) => k === 'mug' || k.indexOf('p:') === 0 || has.has(k)); lifeNote = 'This moment is kept as a second life. Carry on here, or open the other one under More to go a different way.'; }
     renderLives(); renderTools();
   }
   function eraseLife(gid) {
     const kept = loadLocal(); erasing = lifeNote = ''; Shelf.drop(gid);
     if (kept && kept.gid === gid) { try { localStorage.removeItem(LS_KEY); } catch (e) { /* nothing kept */ } }
-    Pics.forget(gid); if (state.phase === 'play') { renderLives(); renderTools(); } else renderTitle();
+    Pics.forget(gid); Safe.erased(gid); if (state.phase === 'play') { renderLives(); renderTools(); } else renderTitle();
   }
   /* another life beside this one, which waits as it is */
   async function anotherLife() {
@@ -113,11 +113,11 @@
     return n;
   }
   function lifeSlip(s) {
-    const li = el('li', 'paper life'), words = el('div', 'words'), row = el('div', 'actions'), ready = $('adult').checked && !!apiKey, told = Array.isArray(s.chronicle) ? s.chronicle : [];
+    const li = el('li', 'paper life'), words = el('div', 'words'), row = el('div', 'actions'), ready = $('adult').checked && !!apiKey && !Safe.looking(), told = Array.isArray(s.chronicle) ? s.chronicle : [];
     const name = el('b', '', str(s.pc.name, 40)), last = el('p', 'last', str(told[told.length - 1], 160)); name.dir = last.dir = 'auto';
     words.append(name, el('p', '', whereText(s, 'Scene '))); if (last.textContent) words.append(last);
     if (erasing === s.gid) {
-      words.append(el('p', 'sure', 'Erase this life and its pictures for good?'));
+      words.append(el('p', 'sure', 'Erase this life and its pictures for good' + (Safe.on ? ', on all your devices?' : '?')));
       row.append(btn('ghost danger', 'Erase it', () => eraseLife(s.gid)), btn('ghost', 'Keep it', () => { erasing = ''; renderLives(); }));
     } else {
       const open = btn('ghost', 'Open', () => openLife(s.gid)), del = btn('ghost quiet', 'Delete', () => { erasing = s.gid; renderLives(); });

@@ -1,0 +1,23 @@
+/* The safe, only at the owner's address. How it stands is written on the tag of a key, like the one on the front door */
+.keytag{position:relative;max-width:520px;padding:15px 18px 16px 58px;border-radius:16px;background:var(--sun)}
+.keytag::before{content:"";position:absolute;left:20px;top:23px;width:15px;height:15px;border-radius:50%;background:var(--page);box-shadow:0 0 0 3px var(--ink)}
+.keytag.idle{background:var(--tint)}
+.keytag.no{background:var(--pink)}
+.keytag b{display:block;font:400 24px/1.1 var(--display);text-wrap:balance}
+.panel .keytag p{margin:4px 0 0;font-size:17px;line-height:1.36}
+.keytag .ghost{margin-top:12px;background:var(--page)}
+/* earlier moments, one under the other */
+.panel .moments{list-style:none;margin:0;padding:0;max-width:620px}
+.moments li{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;margin:0;padding:12px 0;border-top:2px solid var(--line)}
+.moments li>div{min-width:0}
+.moments b{font:800 18px/1.25 var(--text)}
+.panel .moments p{margin:0;font:500 16px/1.35 var(--text);color:var(--soft)}
+.panel .moments .last{color:var(--ink);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.moments .ghost{flex:none}
+.safeline{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;max-width:62ch;margin:0 0 12px}
+.safeline p{flex:1 1 220px;margin:0!important}
+#title .safeline{order:3;margin:0}
+#title.ready .safeline{order:0}
+/* for the moment it takes to see whether you have played on elsewhere. A quick answer comes before it shows */
+#play>*{transition:opacity .2s}
+#play[inert]>*{opacity:.45;transition-delay:.35s}

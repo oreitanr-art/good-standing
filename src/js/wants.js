@@ -32,7 +32,7 @@
   }
   let wants = fixWants(null);
   try { wants = fixWants(JSON.parse(localStorage.getItem(LS_WANTS) || 'null')); } catch (e) { /* start empty */ }
-  function saveWants() { wants.set = true; try { localStorage.setItem(LS_WANTS, JSON.stringify(wants)); } catch (e) { /* kept for this visit */ } }
+  function saveWants() { wants.set = true; try { localStorage.setItem(LS_WANTS, JSON.stringify(wants)); } catch (e) { /* kept for this visit */ } Safe.kept(); }
   const named = (list, keys) => list.filter((x) => keys.indexOf(x[0]) >= 0).map((x) => low(x[1]));
   const neverTerms = () => wants.neverOwn.split(/[,;\n]+/).map((t) => t.trim().replace(/^(no|never|not)\s+/i, '')).filter((t) => t.length > 2).slice(0, 14);
   const neverList = () => named(NEVERS, wants.never).concat(neverTerms());

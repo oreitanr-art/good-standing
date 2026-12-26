@@ -28,5 +28,5 @@
     $('wsNeverOwn').addEventListener('change', () => { wants.neverOwn = fixWants({ neverOwn: $('wsNeverOwn').value }).neverOwn; saveWants(); });
     $('wsDone').addEventListener('click', () => $('wantsSheet').close());
     $('wsClear').addEventListener('click', () => { wants = fixWants(null); try { localStorage.removeItem(LS_WANTS); } catch (e) { /* nothing kept */ } drawWants(); });
-    $('wantsSheet').addEventListener('close', () => { document.body.classList.remove('wanting'); scenery(); renderWantsLine(); if (state.phase === 'play' && state.pc) renderComposer(); });
+    $('wantsSheet').addEventListener('close', () => { document.body.classList.remove('wanting'); scenery(); renderWantsLine(); Safe.kept(); if (state.phase === 'play' && state.pc) renderComposer(); });
   }
