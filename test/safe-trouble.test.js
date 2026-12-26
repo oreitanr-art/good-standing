@@ -83,6 +83,19 @@ run(async () => {
     await phone.resume(); ok('once is enough', (await page.evaluate(() => sessionStorage.getItem('goodstanding.newer'))).startsWith('the-next-one'));
     await home.stop(); home.clean(); fs.rmSync(site, { recursive: true, force: true });
   }
-  await Promise.all([lostWords(), neverInTheWay()]);
+  /* the way back when nobody knows the six words any more: a new disk, and the devices bring everything again */
+  async function forgotten() {
+    const home = await serve(), at = home.at, phone = await world.open({ at, save: life('gold', 'Dov Harrow') }), page = phone.page, first = await moveIn(phone);
+    await page.evaluate((s) => localStorage.setItem('goodstanding.life.v2.' + s.gid, JSON.stringify(s)), life('gshelf', 'Ana Petrov')); await page.reload(); await inside(phone); await phone.resume(); await says(phone, done);
+    const computer = await world.open({ at, mouse: true }); await logIn(computer, first); await computer.resume(); await computer.say('pack a bag'); await says(computer, done);
+    await home.stop(); fs.readdirSync(home.dir).forEach((f) => fs.rmSync(path.join(home.dir, f))); await home.go();
+    await look(phone); await says(phone, /logged out/); await phone.say('count the doors'); await page.waitForFunction(() => /You’re logged out/.test(document.querySelector('#view-story').textContent));
+    await page.locator('.safeline button', { hasText: 'Log in' }).click(); const second = await moveIn(phone); await phone.resume(); await says(phone, done);
+    const there = await list(phone); ok('after a new passphrase the phone puts all its lives up again', second !== first && J(there.lives.map((l) => l.id).sort()) === '["gold","gshelf"]' && there.lives.every((l) => l.n === 1), there.lives);
+    await computer.page.reload(); await computer.page.waitForSelector('#login:not([hidden])'); await logIn(computer, second); await computer.resume(); await says(computer, done);
+    const both = Object.values(await inBrowser(computer)); ok('and what the computer had played on its own comes along beside it', both.length === 3 && both.some((t) => /pack a bag/.test(t)) && both.some((t) => /count the doors/.test(t)) && (await list(computer)).lives.length === 3, await inBrowser(computer));
+    await home.stop(); home.clean();
+  }
+  await Promise.all([lostWords(), neverInTheWay(), forgotten()]);
   await world.finish();
 });

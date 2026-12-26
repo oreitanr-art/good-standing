@@ -1,0 +1,10 @@
+# not needed to build the page or to run the server
+.git
+.env*
+.safe
+node_modules
+dist
+art
+docs
+test
+*.md

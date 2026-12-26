@@ -65,10 +65,11 @@ export function openServer(o) {
   const plain = (c) => String(c || '').replace(/[\s-]/g, '').toLowerCase(), own = plain(o.code).length >= 6, code = own ? plain(o.code) : String(randomInt(1e8)).padStart(8, '0');
 
   const send = (res, status, body, heads) => { res.writeHead(status, { ...ALWAYS, 'Content-Security-Policy': NOTHING, 'Cache-Control': 'no-store', 'Content-Type': 'text/plain; charset=utf-8', ...heads }); res.end(body); };
-  /* everything the safe says carries this mark. An error page from somebody in between has none, and the game then knows that the safe wasn't there */
+  /* what the safe says carries this mark, and so do the two pages. An error page from somebody in between has none, and the game then knows that the
+     safe wasn't there. While nothing runs behind the address, Railway says 404 in its place */
   const tell = (res, status, body, heads) => send(res, status, body instanceof Uint8Array ? body : JSON.stringify(body), { 'X-Safe': '1', 'Content-Type': body instanceof Uint8Array ? 'application/octet-stream' : 'application/json', ...heads });
   function show(req, res, file) {
-    const heads = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, no-cache', 'Content-Security-Policy': "frame-ancestors 'none'", ETag: file.tag, Vary: 'Accept-Encoding, Cookie' };
+    const heads = { 'X-Safe': '1', 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, no-cache', 'Content-Security-Policy': "frame-ancestors 'none'", ETag: file.tag, Vary: 'Accept-Encoding, Cookie' };
     if (String(req.headers['if-none-match'] || '').replace(/^W\//, '') === file.tag) return send(res, 304, null, heads);
     const small = /\bgzip\b/.test(req.headers['accept-encoding'] || '');
     return send(res, 200, small ? file.small : file.body, small ? { ...heads, 'Content-Encoding': 'gzip' } : heads);

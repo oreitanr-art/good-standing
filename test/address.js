@@ -1,5 +1,5 @@
 // What the tests of the owner's own address share: a server on this machine that can be stopped and started, and the way through its door.
-const fs = require('fs'), os = require('os'), path = require('path');
+const fs = require('fs'), http = require('http'), os = require('os'), path = require('path');
 const SITE = path.join(__dirname, '..', 'dist', 'server'), CODE = '4821 7731';
 
 /* stop and go keep the address and the disk, as when Railway starts it anew. ahead: how far the server's clock is in front of the browsers', because
@@ -8,6 +8,11 @@ async function serve() {
   const { openServer } = await import('../server/server.mjs'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gs-safe-')), t = { dir, site: SITE, said: [], ahead: 0 };
   let server = null, port = 0;
   t.go = async () => { server = openServer({ dir, site: t.site, code: CODE, now: () => Date.now() + t.ahead, say: (x) => t.said.push(x) }); port = await server.start(port); t.at = 'http://localhost:' + port; };
+  /* somebody else answers in its place, as Railway does while nothing runs behind the address. Returns what ends that */
+  t.between = async () => {
+    const s = http.createServer((q, r) => { r.writeHead(404, { 'Content-Type': 'application/json', 'X-Railway-Fallback': 'true' }); r.end('{"status":"error","code":404,"message":"Application not found"}'); });
+    await new Promise((ok) => s.listen(port, ok)); return () => new Promise((ok) => { s.close(ok); s.closeAllConnections(); });
+  };
   t.stop = () => server.close(); t.clean = () => fs.rmSync(dir, { recursive: true, force: true });
   await t.go(); return t;
 }

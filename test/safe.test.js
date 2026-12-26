@@ -60,6 +60,8 @@ run(async () => {
   ok('and says what waits', /1 life waits here/.test(await page.textContent('#safeBox .keytag')), await page.textContent('#safeBox .keytag'));
   await page.reload(); await page.waitForSelector('#title:not([hidden])'); await phone.resume();
   ok('it even opens without the server, from the copy on the phone', /suddenly very quiet/.test(await phone.story()));
+  const between = await home.between(); await page.reload(); const opens = await page.waitForSelector('#contBtn', { timeout: 8000 }).then(() => true, () => false);
+  ok('and when somebody else answers in the server’s place', opens, (await page.textContent('body')).slice(0, 160)); await between(); if (!opens) await page.reload(); await phone.resume();
   queue = [gm('Somebody finds a candle.')]; await phone.say('I feel along the wall');
   await home.go(); await look(phone); await says(phone, /^Everything is in your safe/);
   await desk.reload(); await computer.resume();

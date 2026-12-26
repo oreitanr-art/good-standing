@@ -27,6 +27,7 @@ Every stage ends with these still true. They are tested already; keep them green
 - [ ] Private and intimate text has no Listen button (`private.test.js`, `controls.test.js`).
 - [ ] A private scene starts only from a tap, and Cut away ends it (`private.test.js`).
 - [ ] The word lists in `limits.js` are no looser than at stage 0.
+- [ ] The file never calls a server, a life survives a cleared browser at the address, and what the server holds can't be read (`safe.test.js`, `server.test.js`).
 
 ---
 
@@ -275,7 +276,7 @@ const canPartner = (p) => !!p && !p.lock && p.age >= PARTNER_AGE && freeTo(p);
 
 Before writing any code, check these, because none of them has been confirmed:
 
-1. **Does their API accept calls from a web page?** The game has no server. If it doesn't, stop here.
+1. **Does their API accept calls from a web page?** The file version has no server. If it doesn't, stop here.
 2. **What does it cost?** Work out the price of a reply and of a term, and get the owner's yes. <https://elevenlabs.io/pricing>
 3. **What do their rules allow?** Read <https://elevenlabs.io/use-policy>. Only non-intimate lines would be sent in any case.
 

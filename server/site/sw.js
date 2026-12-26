@@ -2,9 +2,12 @@
 // That is all it does. The safe, the door and Venice never pass through here.
 const KEPT = 'goodstanding.page', WAIT = 3500;
 
+/* whether the server itself says so. What somebody in between answers in its place has no mark. The way to the door is a redirect, and a worker can't look
+   into those: it counts as the server's */
+const ours = (res) => res.type === 'opaqueredirect' || (res.headers.get('X-Safe') === '1' && res.status < 500);
 /* only the game itself is worth keeping: a plain yes for "/", and never the door it sends you to when you are logged out */
 async function keep(res) {
-  if (res.status !== 200 || res.redirected || res.type !== 'basic') return;
+  if (res.status !== 200 || res.redirected || res.type !== 'basic' || !ours(res)) return;
   const box = await caches.open(KEPT); await box.put('/', res);
 }
 const kept = async () => (await caches.open(KEPT)).match('/');
@@ -20,8 +23,7 @@ self.addEventListener('fetch', (e) => {
   e.respondWith((async () => {
     const late = new Promise((ok) => setTimeout(ok, WAIT));
     const first = await Promise.race([live.catch(() => null), late]);
-    /* a server that is starting, or somebody in front of it who can't find it, says so with a number from 500 up */
-    if (first && first.status < 500) return first;
+    if (first && ours(first)) return first;
     return (await kept()) || live;
   })());
 });

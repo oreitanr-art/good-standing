@@ -28,8 +28,8 @@ export function openBucket(env) {
   const bucket = pick('BUCKET', 'AWS_S3_BUCKET_NAME'), end = pick('ENDPOINT', 'AWS_ENDPOINT_URL'), region = pick('REGION', 'AWS_DEFAULT_REGION') || 'auto';
   const id = pick('ACCESS_KEY_ID', 'AWS_ACCESS_KEY_ID'), secret = pick('SECRET_ACCESS_KEY', 'AWS_SECRET_ACCESS_KEY');
   if (!bucket || !end || !id || !secret) return null;
-  /* its name goes in front of the address. Older buckets want it behind, and then BUCKET_STYLE is "path" */
-  const home = new URL(end); if (env.BUCKET_STYLE === 'path') home.pathname = '/' + bucket + '/'; else home.hostname = bucket + '.' + home.hostname;
+  /* its name goes in front of the address. Older buckets want it behind, and then the style is "path" */
+  const home = new URL(end); if (pick('BUCKET_STYLE', 'AWS_S3_URL_STYLE') === 'path') home.pathname = '/' + bucket + '/'; else home.hostname = bucket + '.' + home.hostname;
 
   /* o.file goes up, o.to is where the answer goes. Anything but a plain yes is an error, with its number and nothing else */
   async function ask(method, name, o = {}) {

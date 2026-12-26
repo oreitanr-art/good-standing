@@ -1,6 +1,6 @@
 # Good Standing: the server plan
 
-A proposal, written on 26 December 2026. Nothing here is built, and nothing here starts without the owner's yes. The first half is for the owner. The stages after it are for Claude Code, one at a time, like the ones in `CODE_PLAN.md`. The rules in `CLAUDE.md` win over anything here, and the few that would have to change are listed below for the owner to decide.
+Written on 26 December 2026. S1 is built, with the owner's yes. Everything after it is a proposal, and none of it starts without a yes of its own. The first half is for the owner. The stages after it are for Claude Code, one at a time, like the ones in `CODE_PLAN.md`. The rules in `CLAUDE.md` win over anything here, and the few that would have to change are listed below for the owner to decide.
 
 ## In short
 
@@ -14,7 +14,7 @@ A proposal, written on 26 December 2026. Nothing here is built, and nothing here
 
 **What it can't do.** The $20 server has no graphics card, so it can't write the story or draw pictures by itself. It sends that work out: to Venice, to another supplier, or to a graphics card rented by the second. "Not dependent on Venice" therefore means *you can change supplier any evening*. It doesn't mean *you never pay one*.
 
-**What I would do first:** stage S1. It risks the least, you feel it the same day, and it makes every later stage easier to try on your phone.
+**What I would do next:** put S1 on Railway, then play the game's stage 2 on it. Every later stage is easier to try on your phone that way.
 
 ## What it would cost
 
@@ -22,7 +22,7 @@ Your $20 a month already includes $20 of use, shared by everything in that Railw
 
 | Part | My estimate |
 | --- | --- |
-| One small program, its disk and a bucket for pictures (S1 to S3) | $2 to $4 a month, inside the $20 |
+| One small program, its disk and a bucket for copies (S1 to S3) | $2 to $4 a month, inside the $20. S1 alone about $1, from about 100 MB of memory measured on a computer |
 | Voices, awake only around the time they speak (S4) | at most about half a cent a minute of speech, inside the $20 |
 | A picture on a rented card (S6) | under 1 cent. The first one after a pause can take up to a minute |
 | Trying a new version of the instructions on 20 moments (S3) | 3 to 12 cents |
@@ -42,7 +42,7 @@ your phone ──► your server on Railway ──► story and checks: Venice, 
 the file version ──► Venice, exactly as today. It never needs the server
 ```
 
-- **One program, one disk, one bucket.** Node without a framework, SQLite on a Railway volume, pictures in a Railway bucket. For one player that is enough, and there is little that can break.
+- **One program, one disk, one bucket.** Node without a framework, SQLite on a Railway volume, copies in a Railway bucket. For one player that is enough, and there is little that can break.
 - **It lives in this repository,** in `server/`, as its own service in Railway. Kingtide's service, database and keys are never touched. The server knows nothing about either story, so Kingtide could use it later if you like, from its own repository.
 - **From S2 on, the page at your address talks only to your server.** That is stricter than today, not looser.
 
@@ -61,9 +61,9 @@ the file version ──► Venice, exactly as today. It never needs the server
 
 | `CLAUDE.md` says now | What would change | From |
 | --- | --- | --- |
-| One static page | It also lives at a private address, behind your passphrase | S1 |
+| One static page | It also lives at a private address, behind your passphrase | S1, agreed |
 | The Venice key lives only in your browser and goes only to Venice | It moves to your server's own settings, and your phone holds no key at all. Each key goes only to the supplier it belongs to | S2 |
-| The page may talk only to Venice | The page at your address may talk to your server as well. From S2 it talks to nothing but your server | S1, S2 |
+| The page may talk only to Venice | The page at your address may talk to your server as well. From S2 it talks to nothing but your server | S1, agreed. S2 |
 | Safe mode is on in every picture request | An open model has no such switch, so our own check of the finished picture stands in its place, just as strict | S6 |
 
 Everything else stays word for word: adults only, willing, dressed pictures, no voice in private scenes, no life ever lost.
@@ -72,7 +72,7 @@ Everything else stays word for word: adults only, willing, dressed pictures, no 
 
 - **Railway's prices:** memory $10 per GB a month, processor $20 per vCPU a month, disk $0.15 per GB, bucket $0.015 per GB with free traffic. [Pricing](https://railway.com/pricing), [plans](https://docs.railway.com/pricing/plans), [buckets](https://docs.railway.com/storage-buckets/billing)
 - **Railway's hard limit** on spending takes the whole workspace offline, so Kingtide would go down too. That is why the server needs a limit of its own.
-- **Backups:** a disk gets none until a schedule is switched on. S1 switches it on. [Backups](https://docs.railway.com/volumes/backups)
+- **Backups:** a disk gets none until a schedule is switched on. That is step 5 in `README.md`. [Backups](https://docs.railway.com/volumes/backups)
 - **Sleep:** a service can be set to sleep after 5 to 10 quiet minutes. The first request after that is slow and may have to be sent again. [Sleep](https://docs.railway.com/reference/app-sleeping)
 - **No graphics cards** at Railway, and no date for them. [Thread](https://station.railway.com/feedback/gpu-support-56d19c42)
 - **Railway's rules say nothing about adult text,** for or against. They forbid "operating proxies or anonymization services", and they say to ask before deploying if you're unsure. So ask: the text is at the end. [Policy](https://railway.com/legal/acceptable-use)
@@ -91,7 +91,7 @@ Everything else stays word for word: adults only, willing, dressed pictures, no 
 
 | Stage | What the owner gets | State |
 | --- | --- | --- |
-| S1 | An address, an icon on the phone, and backups | |
+| S1 | An address, an icon on the phone, and backups | Built and tested here, build 0.3. The steps for Railway are in `README.md` |
 | S2 | Suppliers that can be swapped, a spending limit, no key on the phone | |
 | S3 | Thumbs, kept moments, and a blind test for every change | |
 | S4 | Voices of its own | |
@@ -118,7 +118,19 @@ Every stage ends with `npm test` green, the server's tests included. They run it
 
 **Tests, `test/server.test.js`:** what is stored can't be read without the passphrase; a wrong passphrase gets nothing; an older save never replaces a newer one; the game plays on when the server stops halfway; the file version never calls the server.
 
-**Done when:** you begin a life on the phone, go on with it on a computer, clear Chrome's data, log in, and everything is back. (Until S2 the Venice key isn't kept anywhere but in the browser, so that one you paste again.)
+**Done when:** you begin a life on the phone, go on with it on a computer, clear Chrome's data, log in, and everything is back. (Until S2 the Venice key isn't kept anywhere but in the browser, so that one you paste again.) The tests do exactly this with two browsers and a server on one machine. On Railway and on a real phone it is the owner's to try.
+
+**What came out differently:**
+
+- **Pictures lie on the disk,** in a file of their own. The bucket is optional and holds copies only: the lives every day, the pictures every week.
+- **The wants, the limits and the settings come along too,** so a cleared browser asks only for the passphrase, the Venice key and the 18+ tick. A voice never turns itself on that way.
+- **The page's own policy got tighter, not only wider.** Beside `connect-src 'self'` it allows its own icon, manifest and offline copy, and it runs one script, recognised by its fingerprint.
+- **Of several saves within a minute only the last one counts** among the 20. A reply goes up at once, and again when its picture is done.
+- **No settings file for Railway.** It stops reading `railway.json` on 1 January 2027, so the healthcheck and the backups are switched on by hand, once.
+- **An open page renews itself** when a new build is there: on the title, or when you come back to it. Never while you type or in a private scene.
+- **A forgotten passphrase** has a way out: a new disk, and every device brings its lives back.
+
+**Still open:** logging out your other devices ends their login, and can't take away what they already hold.
 
 ### S2. The switchboard
 
@@ -189,8 +201,8 @@ Not now, for three reasons. A card that can run a good one costs roughly $0.75 f
 
 ## What I need from you
 
-1. **A yes or no to S1.**
-2. **Your Railway account connected to Claude,** so I can see what is in the Kingtide project and add a service beside it without touching Kingtide.
+1. **S1 put on Railway.** The steps are in `README.md`, under *Put it at your own address*. Its first visit needs you, because the passphrase is yours alone.
+2. **Your Railway account connected to Claude,** if you like. Then I can read its logs when something doesn't start, without touching Kingtide.
 3. **This question sent to Railway's support,** before S2:
 
 > I'd like to host a private web app behind a login, for one adult user: myself. It is a text game. AI models from other suppliers write the story, which is fiction about adults and can be sexually explicit in text. There are no explicit images, no real people and no other users. My service would store encrypted save files and pass the game's own requests on to those AI suppliers. Is this allowed under your Acceptable Use Policy, including the line about proxies?
