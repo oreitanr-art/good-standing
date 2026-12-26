@@ -1,0 +1,20 @@
+{
+  "name": "good-standing",
+  "version": "0.0.1",
+  "description": "Good Standing: an adults-only solo campus comedy run by an AI game master on the player's own Venice key.",
+  "private": true,
+  "engines": {
+    "node": ">=22.2"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:mine": "node scripts/build.mjs --mine",
+    "dev": "node scripts/build.mjs --watch",
+    "pretest": "npm run build",
+    "test": "node --test \"test/*.test.js\"",
+    "venice:check": "node scripts/venice-check.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  }
+}

@@ -1,0 +1,25 @@
+/* The title stands in the harbour: KING above the waterline, TIDE under it. The letters are drawn by the water itself. */
+#title{--big:min(23vw,20vh,190px)}
+#title .wrap{max-width:620px;margin:0 auto;padding:0 20px 44px;display:flex;flex-direction:column;gap:18px}
+.mast{margin:max(0px,calc(43vh - var(--big) * .8 - 72px)) 0 6px;font:900 var(--big)/.76 var(--display);text-transform:uppercase}
+.mast span{display:block}
+.mast span+span{margin-top:.13em}
+.mast span:first-child{color:var(--sodium)}
+.mast span:last-child{color:var(--tide)}
+#app.gl .mast span{color:transparent}
+.premise{margin:0;max-width:52ch;font-size:20px;line-height:1.45;text-wrap:pretty}
+.keybox{display:flex;flex-direction:column;gap:8px;align-items:flex-start;max-width:520px}
+.keybox label{font:600 18px/1.25 var(--label)}
+.keyrow{display:flex;gap:8px;width:100%}
+.keyrow .in{flex:1;min-width:0}
+.keybox .note{margin:0}
+#title .halt{margin:0;max-width:52ch}
+#title .actions{order:3}
+#title .shelf,#title #contNote{order:3;margin:0}
+#title #contNote{margin-top:-8px}
+#title .fine{order:4}
+#title.ready .actions{order:0}
+#title.ready .shelf,#title.ready #contNote{order:0}
+#title.ready .fine{order:1}
+#title.ready .keybox{order:2;margin-top:18px}
+#title.ready .check{order:3}

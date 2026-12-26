@@ -1,0 +1,17 @@
+<dialog id="wantsSheet" aria-labelledby="wsTitle">
+  <div class="sheet">
+    <h2 id="wsTitle">What you want, and what you don&rsquo;t</h2>
+    <p class="note top">Skip any of it. It stays in this browser and goes to Venice with the story, so the game master can write for you. Saves leave it out unless you say otherwise.</p>
+    <fieldset><legend>Who interests you</legend><div class="seg" id="wsWho"></div></fieldset>
+    <fieldset><legend>What you enjoy</legend><div class="seg" id="wsLikes"></div>
+      <textarea class="in" id="wsLikesOwn" rows="3" maxlength="400" dir="auto" aria-label="What you enjoy, in your own words" placeholder="In your own words, as plainly as you like"></textarea><p class="note warn" id="wsLikesWarn" hidden>Everyone here is an adult. Take out what suggests otherwise and it will be kept.</p></fieldset>
+    <fieldset><legend>Never include</legend><div class="seg never" id="wsNever"></div>
+      <textarea class="in" id="wsNeverOwn" rows="2" maxlength="400" dir="auto" aria-label="Never include, in your own words" placeholder="Anything else, separated by commas"></textarea><p class="note">A reply that brings one of these in is thrown away and written again.</p></fieldset>
+    <fieldset><legend>How fast people come closer</legend><div class="seg" id="wsPace"></div></fieldset>
+    <fieldset><legend>Wording in private scenes</legend><div class="seg" id="wsWords"></div></fieldset>
+    <fieldset><legend>Who leads</legend><div class="seg" id="wsLead"></div></fieldset>
+    <p class="note">These can only narrow the game. Everyone in it is an adult who wants to be there, and no real people, whatever is written here.</p>
+    <div class="actions"><button type="button" class="ghost" id="wsClear">Clear the sheet</button></div>
+    <div class="wayout"><button type="button" class="primary" id="wsDone">Done</button></div>
+  </div>
+</dialog>

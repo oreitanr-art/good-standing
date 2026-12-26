@@ -1,0 +1,486 @@
+{
+ "object": "list",
+ "data": [
+  {
+   "id": "z-image-turbo",
+   "type": "image",
+   "object": "model",
+   "model_spec": {
+    "name": "Z-Image Turbo",
+    "offline": false,
+    "uncensored": false,
+    "pricing": {
+     "generation": {
+      "usd": 0.01
+     }
+    },
+    "constraints": {
+     "promptCharacterLimit": 1500,
+     "widthHeightDivisor": 8
+    }
+   }
+  },
+  {
+   "id": "lustify-v8",
+   "type": "image",
+   "object": "model",
+   "model_spec": {
+    "name": "Lustify v8",
+    "offline": false,
+    "uncensored": true,
+    "pricing": {
+     "generation": {
+      "usd": 0.01
+     }
+    },
+    "constraints": {
+     "promptCharacterLimit": 1500,
+     "widthHeightDivisor": 8
+    }
+   }
+  },
+  {
+   "id": "chroma",
+   "type": "image",
+   "object": "model",
+   "model_spec": {
+    "name": "Chroma",
+    "offline": false,
+    "uncensored": true,
+    "pricing": {
+     "generation": {
+      "usd": 0.01
+     }
+    },
+    "constraints": {
+     "promptCharacterLimit": 1500,
+     "widthHeightDivisor": 8
+    }
+   }
+  },
+  {
+   "id": "qwen-image",
+   "type": "image",
+   "object": "model",
+   "model_spec": {
+    "name": "Qwen Image",
+    "offline": false,
+    "uncensored": false,
+    "pricing": {
+     "generation": {
+      "usd": 0.01
+     }
+    },
+    "constraints": {
+     "promptCharacterLimit": 1500,
+     "widthHeightDivisor": 8
+    }
+   }
+  },
+  {
+   "id": "qwen-image-3",
+   "type": "image",
+   "object": "model",
+   "model_spec": {
+    "name": "Qwen Image 3",
+    "offline": false,
+    "uncensored": true,
+    "pricing": {
+     "resolutions": {
+      "1K": {
+       "usd": 0.03
+      }
+     }
+    },
+    "constraints": {
+     "promptCharacterLimit": 2000,
+     "aspectRatios": [
+      "1:1",
+      "2:3",
+      "3:2",
+      "9:16",
+      "16:9"
+     ],
+     "resolutions": [
+      "1K",
+      "2K"
+     ]
+    }
+   }
+  },
+  {
+   "id": "seedream-v5-5",
+   "type": "image",
+   "object": "model",
+   "model_spec": {
+    "name": "Seedream V5.5",
+    "offline": false,
+    "uncensored": true,
+    "pricing": {
+     "resolutions": {
+      "1K": {
+       "usd": 0.03
+      }
+     }
+    },
+    "constraints": {
+     "promptCharacterLimit": 2000,
+     "aspectRatios": [
+      "1:1",
+      "2:3",
+      "3:2",
+      "9:16",
+      "16:9"
+     ],
+     "resolutions": [
+      "1K",
+      "2K"
+     ]
+    },
+    "privacy": "anonymized"
+   }
+  },
+  {
+   "id": "flux-3-1-image-fast",
+   "type": "image",
+   "object": "model",
+   "model_spec": {
+    "name": "Flux 3.1 Fast",
+    "offline": false,
+    "uncensored": false,
+    "pricing": {
+     "generation": {
+      "usd": 0.02
+     }
+    },
+    "constraints": {
+     "promptCharacterLimit": 1500,
+     "widthHeightDivisor": 8
+    }
+   }
+  },
+  {
+   "id": "test-adult-0",
+   "type": "image",
+   "object": "model",
+   "model_spec": {
+    "name": "Test Adult 0",
+    "offline": false,
+    "uncensored": true,
+    "pricing": {
+     "generation": {
+      "usd": 0.02
+     }
+    },
+    "constraints": {
+     "promptCharacterLimit": 1500,
+     "widthHeightDivisor": 8
+    }
+   }
+  },
+  {
+   "id": "test-adult-1",
+   "type": "image",
+   "object": "model",
+   "model_spec": {
+    "name": "Test Adult 1",
+    "offline": false,
+    "uncensored": true,
+    "pricing": {
+     "generation": {
+      "usd": 0.02
+     }
+    },
+    "constraints": {
+     "promptCharacterLimit": 1500,
+     "widthHeightDivisor": 8
+    }
+   }
+  },
+  {
+   "id": "test-adult-2",
+   "type": "image",
+   "object": "model",
+   "model_spec": {
+    "name": "Test Adult 2",
+    "offline": false,
+    "uncensored": true,
+    "pricing": {
+     "generation": {
+      "usd": 0.02
+     }
+    },
+    "constraints": {
+     "promptCharacterLimit": 1500,
+     "widthHeightDivisor": 8
+    }
+   }
+  },
+  {
+   "id": "test-plain-0",
+   "type": "image",
+   "object": "model",
+   "model_spec": {
+    "name": "Test Plain 0",
+    "offline": false,
+    "uncensored": false,
+    "pricing": {
+     "generation": {
+      "usd": 0.02
+     }
+    },
+    "constraints": {
+     "promptCharacterLimit": 1500,
+     "widthHeightDivisor": 8
+    }
+   }
+  },
+  {
+   "id": "test-plain-1",
+   "type": "image",
+   "object": "model",
+   "model_spec": {
+    "name": "Test Plain 1",
+    "offline": false,
+    "uncensored": false,
+    "pricing": {
+     "generation": {
+      "usd": 0.02
+     }
+    },
+    "constraints": {
+     "promptCharacterLimit": 1500,
+     "widthHeightDivisor": 8
+    }
+   }
+  },
+  {
+   "id": "test-plain-2",
+   "type": "image",
+   "object": "model",
+   "model_spec": {
+    "name": "Test Plain 2",
+    "offline": false,
+    "uncensored": false,
+    "pricing": {
+     "generation": {
+      "usd": 0.02
+     }
+    },
+    "constraints": {
+     "promptCharacterLimit": 1500,
+     "widthHeightDivisor": 8
+    }
+   }
+  },
+  {
+   "id": "test-plain-3",
+   "type": "image",
+   "object": "model",
+   "model_spec": {
+    "name": "Test Plain 3",
+    "offline": false,
+    "uncensored": false,
+    "pricing": {
+     "generation": {
+      "usd": 0.02
+     }
+    },
+    "constraints": {
+     "promptCharacterLimit": 1500,
+     "widthHeightDivisor": 8
+    }
+   }
+  },
+  {
+   "id": "test-plain-4",
+   "type": "image",
+   "object": "model",
+   "model_spec": {
+    "name": "Test Plain 4",
+    "offline": false,
+    "uncensored": false,
+    "pricing": {
+     "generation": {
+      "usd": 0.02
+     }
+    },
+    "constraints": {
+     "promptCharacterLimit": 1500,
+     "widthHeightDivisor": 8
+    }
+   }
+  },
+  {
+   "id": "test-plain-5",
+   "type": "image",
+   "object": "model",
+   "model_spec": {
+    "name": "Test Plain 5",
+    "offline": false,
+    "uncensored": false,
+    "pricing": {
+     "generation": {
+      "usd": 0.02
+     }
+    },
+    "constraints": {
+     "promptCharacterLimit": 1500,
+     "widthHeightDivisor": 8
+    }
+   }
+  },
+  {
+   "id": "test-plain-6",
+   "type": "image",
+   "object": "model",
+   "model_spec": {
+    "name": "Test Plain 6",
+    "offline": false,
+    "uncensored": false,
+    "pricing": {
+     "generation": {
+      "usd": 0.02
+     }
+    },
+    "constraints": {
+     "promptCharacterLimit": 1500,
+     "widthHeightDivisor": 8
+    }
+   }
+  },
+  {
+   "id": "test-plain-7",
+   "type": "image",
+   "object": "model",
+   "model_spec": {
+    "name": "Test Plain 7",
+    "offline": false,
+    "uncensored": false,
+    "pricing": {
+     "generation": {
+      "usd": 0.02
+     }
+    },
+    "constraints": {
+     "promptCharacterLimit": 1500,
+     "widthHeightDivisor": 8
+    }
+   }
+  },
+  {
+   "id": "test-plain-8",
+   "type": "image",
+   "object": "model",
+   "model_spec": {
+    "name": "Test Plain 8",
+    "offline": false,
+    "uncensored": false,
+    "pricing": {
+     "generation": {
+      "usd": 0.02
+     }
+    },
+    "constraints": {
+     "promptCharacterLimit": 1500,
+     "widthHeightDivisor": 8
+    }
+   }
+  },
+  {
+   "id": "test-plain-9",
+   "type": "image",
+   "object": "model",
+   "model_spec": {
+    "name": "Test Plain 9",
+    "offline": false,
+    "uncensored": false,
+    "pricing": {
+     "generation": {
+      "usd": 0.02
+     }
+    },
+    "constraints": {
+     "promptCharacterLimit": 1500,
+     "widthHeightDivisor": 8
+    }
+   }
+  },
+  {
+   "id": "test-plain-10",
+   "type": "image",
+   "object": "model",
+   "model_spec": {
+    "name": "Test Plain 10",
+    "offline": false,
+    "uncensored": false,
+    "pricing": {
+     "generation": {
+      "usd": 0.02
+     }
+    },
+    "constraints": {
+     "promptCharacterLimit": 1500,
+     "widthHeightDivisor": 8
+    }
+   }
+  },
+  {
+   "id": "test-plain-11",
+   "type": "image",
+   "object": "model",
+   "model_spec": {
+    "name": "Test Plain 11",
+    "offline": false,
+    "uncensored": false,
+    "pricing": {
+     "generation": {
+      "usd": 0.02
+     }
+    },
+    "constraints": {
+     "promptCharacterLimit": 1500,
+     "widthHeightDivisor": 8
+    }
+   }
+  },
+  {
+   "id": "test-plain-12",
+   "type": "image",
+   "object": "model",
+   "model_spec": {
+    "name": "Test Plain 12",
+    "offline": false,
+    "uncensored": false,
+    "pricing": {
+     "generation": {
+      "usd": 0.02
+     }
+    },
+    "constraints": {
+     "promptCharacterLimit": 1500,
+     "widthHeightDivisor": 8
+    }
+   }
+  },
+  {
+   "id": "test-plain-13",
+   "type": "image",
+   "object": "model",
+   "model_spec": {
+    "name": "Test Plain 13",
+    "offline": false,
+    "uncensored": false,
+    "pricing": {
+     "generation": {
+      "usd": 0.02
+     }
+    },
+    "constraints": {
+     "promptCharacterLimit": 1500,
+     "widthHeightDivisor": 8
+    }
+   }
+  }
+ ]
+}

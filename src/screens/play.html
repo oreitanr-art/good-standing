@@ -1,0 +1,163 @@
+<div id="play" class="screen" hidden>
+  <div class="hud" id="hud">
+    <div class="meter"><span>Hull</span><div class="pips" id="hudHull"></div></div>
+    <div class="meter"><span>Salt</span><div class="pips" id="hudSalt"></div></div>
+    <div class="meter"><span>Heat</span><div class="pips" id="hudHeat"></div></div>
+    <div class="meter scrip"><b id="hudScrip">0</b><span>scrip</span></div>
+  </div>
+  <div class="stage">
+    <section class="view" id="view-story" role="log" aria-label="Story"></section>
+
+    <section class="view panel" id="view-people" role="tabpanel" aria-label="People" hidden>
+      <div id="ppList"></div>
+      <div id="ppAround"></div>
+      <div id="ppWrite"></div>
+    </section>
+
+    <section class="view panel" id="view-ledger" role="tabpanel" aria-label="Ledger" hidden>
+      <div class="paper">
+        <p class="formno">Meridian Assurance form W-0, notice of write-off</p>
+        <h2 id="lgName" dir="auto"></h2>
+        <p id="lgClass"></p>
+        <p class="stamp">Written off</p>
+        <div class="mugrow"><div class="mug" id="lgMug"></div><div class="mugside"><p class="note" id="mugNote"></p><div class="actions"><button type="button" class="ghost" id="mugBtn">Make portrait</button><button type="button" class="ghost quiet" id="mugKeep" hidden>Keep portrait</button></div></div></div>
+        <div class="lookbox">
+          <div class="field"><label for="lgLook">Appearance <small>every picture and scene goes by it</small></label><textarea class="in" id="lgLook" rows="4" maxlength="260" dir="auto" placeholder="Woman of 32, brown skin, shaved head, green eyes, tall and lean, small bust"></textarea></div>
+          <div class="field"><label for="lgWear">Usual clothes</label><input class="in" type="text" id="lgWear" maxlength="120" autocomplete="off" dir="auto" placeholder="A matte black dry-suit with the hood half up"></div>
+          <div class="actions"><button type="button" class="ghost" id="lookSave">Save appearance</button></div>
+          <p class="note" id="lookNote" role="status" hidden></p>
+          <div id="lookOpen" hidden></div>
+        </div>
+        <table class="stats"><tbody id="lgStats"></tbody></table>
+        <h3>Carried forward</h3>
+        <ul id="lgCarry"></ul>
+        <h3>Perk</h3>
+        <p id="lgPerk"></p>
+        <h3>Conditions</h3>
+        <ul id="lgCond"></ul>
+        <h3>Marks</h3>
+        <ul id="lgMarks"></ul>
+        <h3>Gear</h3>
+        <ul id="lgGear"></ul>
+      </div>
+      <div class="paper">
+        <h2>The story so far</h2>
+        <div id="taleBox"></div>
+      </div>
+      <div class="paper">
+        <p class="formno">Salvage docket</p>
+        <h2 id="jbTitle" dir="auto"></h2>
+        <p id="jbObj" dir="auto"></p>
+        <h3>The record</h3>
+        <ol id="jbRecord" reversed></ol>
+        <h3>Closed dockets</h3>
+        <ul id="jbDone"></ul>
+      </div>
+    </section>
+
+    <section class="view panel" id="view-city" role="tabpanel" aria-label="City" hidden>
+      <svg id="citySvg" viewBox="0 0 320 190" role="img" aria-label="Cross-section of Port Marrow: the Crown above, the Wrack between, the Sump below, with the current waterline."></svg>
+      <p id="ctNow"></p>
+      <table class="tt">
+        <caption>How the Tide bends a roll</caption>
+        <thead><tr><th scope="col">Water here</th><th scope="col" class="n">Draw</th><th scope="col" class="n">Wire</th></tr></thead>
+        <tbody id="ctTable"></tbody>
+      </table>
+      <h3>Districts</h3><dl class="codex" id="ctDistricts"></dl>
+      <h3>Powers</h3><dl class="codex" id="ctPowers"></dl>
+      <h3>Peoples</h3><dl class="codex" id="ctPeoples"></dl>
+      <h3>Street terms</h3><dl class="codex" id="ctTerms"></dl>
+    </section>
+
+    <section class="view panel" id="view-more" role="tabpanel" aria-label="More" hidden>
+      <h3 class="first">Tone</h3>
+      <div class="seg" id="mTone"></div>
+      <p class="note">Mature fades to black. Explicit doesn&rsquo;t, in the text. Pictures keep everyone dressed in every tone. Everyone in a sexual scene is an adult, and no real people.</p>
+      <h3>Wants and limits</h3>
+      <p class="note top" id="wantsLine"></p>
+      <div class="actions"><button type="button" class="ghost" id="wantsBtn">Change what you want</button></div>
+      <h3>Note to the game master</h3>
+      <textarea class="in" id="mNote" rows="2" maxlength="240" dir="auto" aria-label="Note to the game master" placeholder="Shorter replies. More of the harbour, less of the job."></textarea>
+      <p class="note" id="mNoteLine">Sent with every move until you clear it. It can&rsquo;t change the rules on who can be in a scene.</p>
+      <h3>Venice</h3>
+      <div class="keybox" id="keyMore"></div>
+      <div class="field gap"><label for="mText">Story model</label><select class="in" id="mText"></select><p class="note" id="mTextNote"></p>
+        <div class="actions"><button type="button" class="ghost" id="rivalBtn">Try another model on the last reply</button></div><p class="note" id="rivalNote"></p></div>
+      <div class="field gap"><label for="mScene">Model for private scenes</label><select class="in" id="mScene"></select><p class="note">Auto uses the story model. In our test the default repeated itself less than the one made for role-play.</p></div>
+      <p class="note" id="spendNote"></p>
+      <h3>Sound</h3>
+      <p class="note top">The speaker at the top turns on rain, water and music. It starts off every time you open the game.</p>
+      <div class="field gap"><label for="mVol">Volume</label><input type="range" id="mVol" min="0" max="100" step="5"></div>
+      <label class="check gap" for="mRead"><input type="checkbox" id="mRead"><span>Read every reply aloud</span></label>
+      <p class="note" id="mReadNote"></p>
+      <div class="field gap"><label for="mVoiceModel">Voices by</label><select class="in" id="mVoiceModel"></select></div>
+      <div class="field gap"><label for="mVoice">Narrator</label><select class="in" id="mVoice"></select></div>
+      <div class="field gap"><label id="mSpeedLabel">Reading speed</label><div class="seg" id="mSpeed" role="radiogroup" aria-labelledby="mSpeedLabel"></div></div>
+      <h3>Pictures</h3>
+      <div class="seg" id="mPics"></div>
+      <p class="note" id="mPicsNote"></p>
+      <div class="field gap"><label for="mStyleText">Style <small>added to every picture</small></label></div>
+      <div class="seg" id="mStyle"></div>
+      <textarea class="in" id="mStyleText" rows="3" maxlength="240" dir="auto"></textarea>
+      <p class="note">Pick a style or write your own. Leave it empty to add nothing. Private scenes don&rsquo;t make pictures.</p>
+      <div class="field gap"><label for="mImage">Model for pictures</label><select class="in" id="mImage"></select><p class="note" id="mImageNote"></p></div>
+      <label class="check gap" for="mLike"><input type="checkbox" id="mLike"><span>Draw people from their portraits</span></label>
+      <p class="note" id="mLikeNote"></p>
+      <h3>Screen</h3>
+      <label class="check" for="mMotion"><input type="checkbox" id="mMotion"><span>Moving water and rain</span></label>
+      <h3>Lives</h3>
+      <p class="note top">A branch is a copy of this life as it is now, so that a scene can go two ways. Starting another life keeps this one too.</p>
+      <div class="actions"><button type="button" class="ghost" id="branchBtn">Branch here</button><button type="button" class="ghost" id="anotherBtn">Start another life</button></div>
+      <p class="note" id="livesNote" role="status" hidden></p>
+      <section class="shelf" id="shelfMore" aria-label="Your other lives" hidden></section>
+      <h3>Save</h3>
+      <p id="saveNote"></p>
+      <label class="check" for="saveWants"><input type="checkbox" id="saveWants"><span>Put my wants and limits in the file too</span></label>
+      <div class="actions gap"><button type="button" class="ghost" id="saveDown">Download save</button><button type="button" class="ghost" id="saveUp">Load a save file</button><input type="file" id="saveFile" accept="application/json,.json" hidden></div>
+      <h3>How it plays</h3>
+      <ul>
+        <li>Type what your character does. Anything. The game master answers.</li>
+        <li>Under the latest reply you can take it again, have a second model write it, edit it, undo your last move or have it read aloud.</li>
+        <li>Branch keeps a copy of your life as it is now, so a scene can go two ways. Your other lives wait on the title screen and here under More.</li>
+        <li>The game master reads the newest part of the record on the Ledger. What came before is summed up there as the story so far. Correct it if it has something wrong.</li>
+        <li>People make up their own minds about you, from what you do. When someone would rather be alone with you, a button says so. A private scene has no dice and no clock. Cut away ends it at once.</li>
+        <li>The people of the city have stories of their own. Each comes to a head a few times, once they trust you with it, and can end well, badly or not at all. Their card keeps track.</li>
+        <li>Scenes get a picture of what is happening. Tap a picture to open it full screen. Edit lets you say exactly what it shows, pick its shape and its model, or try it on several models at once. Redo makes another take. Most pictures cost one to four cents on Venice.</li>
+        <li>How everyone looks is written down once: yours on the Ledger, other people&rsquo;s on their card. Every picture and every scene goes by it. If something is off, change it there.</li>
+        <li>When a move is risky you roll two dice and add a stat. 10 or more is clean. 7 to 9 is messy: you get it, at a cost. 6 or less goes bad.</li>
+        <li>The water behind the page is the tide. It turns every three scenes. High water gives draws +1 and wire &minus;1. King tide gives +2 and &minus;2. Slack water gives draws &minus;1.</li>
+        <li>The Crown runs one step drier than the table. The Sump runs one step wetter.</li>
+        <li>Doubles at high water or king tide cause a surge. The Tide answers the roll.</li>
+        <li>Salt builds when you draw hard. At 3 you are Marked. At 6 the Tide has a claim on you.</li>
+        <li>At 0 hull you go under and wake up somewhere worse.</li>
+        <li>Escape, or the eye at the top, hides the game behind a plain page.</li>
+      </ul>
+      <h3>End this life</h3>
+      <div class="actions"><button type="button" class="ghost" id="wipeAsk">Abandon this life</button></div>
+      <div id="wipeConfirm" hidden>
+        <p>This erases this life and its pictures for good. Your other lives stay.</p>
+        <div class="actions"><button type="button" class="ghost danger" id="wipeYes">Erase this life</button><button type="button" class="ghost" id="wipeNo">Keep playing</button></div>
+      </div>
+      <h3>About this build</h3>
+      <p>Starter build 0.1. The game master, the voices and the pictures run on Venice with your own key. The key, the save, your wants and the pictures stay in this browser.</p>
+    </section>
+  </div>
+
+  <div class="composer" id="composer">
+    <div class="closer" id="closer"></div>
+    <div class="sugg" id="sugg"></div>
+    <div class="row">
+      <label class="sr" for="act">What do you do?</label>
+      <textarea id="act" rows="1" maxlength="1200" dir="auto" placeholder="What do you do?" autocomplete="off"></textarea>
+      <button type="button" id="send">Act</button>
+    </div>
+    <div class="leave" id="leave"></div>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Game sections">
+    <button type="button" role="tab" id="tab-story" data-tab="story" aria-selected="true">Story</button>
+    <button type="button" role="tab" id="tab-people" data-tab="people" aria-selected="false">People</button>
+    <button type="button" role="tab" id="tab-ledger" data-tab="ledger" aria-selected="false">Ledger</button>
+    <button type="button" role="tab" id="tab-city" data-tab="city" aria-selected="false">City</button>
+    <button type="button" role="tab" id="tab-more" data-tab="more" aria-selected="false">More</button>
+  </nav>
+</div>

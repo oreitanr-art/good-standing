@@ -1,0 +1,49 @@
+{
+ "object": "list",
+ "data": [
+  {
+   "id": "seedream-v5-5-edit",
+   "type": "inpaint",
+   "object": "model",
+   "model_spec": {
+    "name": "Seedream V5.5 Edit",
+    "offline": false,
+    "uncensored": true,
+    "pricing": {
+     "inpaint": {
+      "usd": 0.03
+     },
+     "resolutions": {
+      "1K": {
+       "usd": 0.03
+      }
+     },
+     "inputImages": {
+      "included": 0,
+      "additional": {
+       "usd": 0.012
+      }
+     }
+    },
+    "constraints": {
+     "promptCharacterLimit": 10000,
+     "aspectRatios": [
+      "auto",
+      "1:1",
+      "2:3",
+      "3:2",
+      "9:16",
+      "16:9"
+     ],
+     "resolutions": [
+      "1K",
+      "2K"
+     ],
+     "combineImages": true,
+     "maxInputImages": 10
+    },
+    "privacy": "anonymized"
+   }
+  }
+ ]
+}

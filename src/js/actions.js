@@ -1,0 +1,173 @@
+  /* ---------- actions ---------- */
+  let toneHinted = false;
+  /* drop a move that never got its answer, so a new one can take its place */
+  function takeBack() {
+    const m = past.pop();
+    if (m) { restore(m.was); takes = m.takes; return; }
+    const last = state.log[state.log.length - 1];
+    if (last && last.t === 'you') state.log.pop();
+    state.lastRequest = null;
+  }
+  function playerAct(text) {
+    text = String(text || '').trim().slice(0, 1200);
+    if (!text || busy || state.pending) return;
+    const act = $('act');
+    if (hardStop(text) || (state.scene && underage(text))) {
+      state.log.push({ t: 'sys', text: 'Good Standing doesn’t go there. Everyone in a sexual scene is an adult' });
+      act.value = ''; growInput();
+      save(); render(); return;
+    }
+    if (state.lastRequest) { if (state.lastRequest.indexOf('[PLAYER] ') !== 0) return; takeBack(); }
+    mark(text);
+    if (!toneHinted && state.settings.tone !== 'explicit' && NSFW.test(text)) {
+      toneHinted = true;
+      state.log.push({ t: 'sys', text: 'Tone is ' + (state.settings.tone === 'mature' ? 'Mature' : 'Standard') + ': scenes fade to black. Change it under More' });
+    }
+    state.log.push({ t: 'you', text: text });
+    state.suggestions = [];
+    act.value = ''; growInput();
+    runTurn('[PLAYER] ' + text);
+  }
+  function carryOn() {
+    if (busy || state.pending || state.lastRequest) return;
+    mark(''); state.log.push({ t: 'you', text: 'You let it play out.' }); state.suggestions = [];
+    runTurn('[CONTINUE] The character does nothing new. Let the scene move on by itself: somebody else acts, or something changes.');
+  }
+  function radio(name) { const r = document.querySelector('input[name="' + name + '"]:checked'); return r ? r.value : ''; }
+  function cardGroup(host, name, items, pick) {
+    host.textContent = '';
+    items.forEach((it) => {
+      const lab = el('label', 'card');
+      const inp = el('input'); inp.type = 'radio'; inp.name = name; inp.value = it.id; inp.id = name + '-' + it.id; inp.checked = it.id === pick;
+      lab.append(inp, el('b', '', it.name), el('span', '', it.line));
+      if (it.tag) lab.append(el('em', '', it.tag));
+      host.append(lab);
+    });
+    const sync = () => {
+      Array.prototype.forEach.call(host.children, (c) => c.classList.toggle('on', c.querySelector('input').checked));
+      statPreview(); renderForm(); hookNote();
+    };
+    host.addEventListener('change', sync);
+    return sync;
+  }
+  function hookNote() {
+    const h = radio('hook'), c = castBy(radio('meet')), n = $('hookWho');
+    $('ownWrap').hidden = h !== 'own'; n.hidden = h !== 'someone';
+    n.textContent = c ? 'It opens with ' + c.name + ', the one you picked to meet early.' : 'Chance decides who. To choose, pick someone to meet early, further up.';
+  }
+  /* whoever chance brings, among the people the player said interest them */
+  function anyoneAtAll() {
+    const like = CAST.filter((c) => wants.who.indexOf({ she: 'women', he: 'men', they: 'nonbinary' }[c.pro]) >= 0), from = like.length && wants.who.indexOf('anyone') < 0 ? like : CAST;
+    return from[Math.floor(Math.random() * from.length)];
+  }
+  function statPreview() {
+    const o = ORIGINS.find((x) => x.id === radio('origin')), c = CALLINGS.find((x) => x.id === radio('calling'));
+    if (!o || !c) return;
+    $('statPreview').textContent = STATS.map((s) => cap(s) + ' ' + sign(c.stats[s] + (o.bonus[s] || 0))).join(', ') + ', hull ' + (c.hull + o.hull);
+  }
+  function meetCards() {
+    const host = $('meetCards'), draw = (key) => {
+      host.textContent = '';
+      [{ key: '', name: 'Leave it to chance', note: '' }].concat(CAST).forEach((c) => {
+        const lab = el('label', 'meetcard' + (c.key === key ? ' on' : '') + (c.key ? '' : ' chance')), inp = el('input'); inp.type = 'radio'; inp.name = 'meet'; inp.value = c.key; inp.id = 'meet-' + (c.key || 'chance'); inp.checked = c.key === key;
+        lab.append(inp); if (c.key) lab.append(artImg(c.key, '', ''));
+        lab.append(el('b', '', c.name)); if (c.note) lab.append(el('span', '', c.age + '. ' + c.note + '.'));
+        host.append(lab);
+      });
+    };
+    draw('');
+    host.addEventListener('change', () => { Array.prototype.forEach.call(host.children, (n) => n.classList.toggle('on', n.querySelector('input').checked)); hookNote(); });
+  }
+  function beginGame() {
+    const o = ORIGINS.find((x) => x.id === radio('origin')) || ORIGINS[1];
+    const c = CALLINGS.find((x) => x.id === radio('calling')) || CALLINGS[1];
+    const h = HOOKS.find((x) => x.id === radio('hook')) || HOOKS[0];
+    const first = castBy(radio('meet')) || (h.id === 'someone' ? anyoneAtAll() : null);
+    let brief = h.id === 'someone' ? first.open : h.brief;
+    if (h.id === 'own') {
+      brief = str($('ownHook').value, 400);
+      const bad = !brief ? 'Write a line or two so the game master has somewhere to start.' : hardStop(brief) ? 'Good Standing doesn’t run that opening. Write a different one.' : '';
+      if (bad) { $('ownWarn').textContent = bad; $('ownWarn').hidden = false; $('ownHook').focus(); return; }
+    }
+    const name = str($('pcName').value, 40); if (!checkForm()) return;
+    const me = bornLook(), d = born;
+    const stats = {}; STATS.forEach((s) => { stats[s] = c.stats[s] + (o.bonus[s] || 0); });
+    const hullMax = c.hull + o.hull;
+    if (!shelve()) { $('roomWarn').textContent = noRoom(); $('roomWarn').hidden = false; return; }
+    clearDesk();
+    state = Object.assign(newState(), { adult: state.adult, settings: state.settings });
+    state.gid = newGid(); takeOver();
+    state.pc = { name: name || NAMES[Math.floor(Math.random() * NAMES.length)], look: d.own, picLook: me.look, wear: me.wear,
+      origin: o.id, originName: o.name, calling: c.id, callingName: c.name, perk: o.perk, stats: stats,
+      hull: hullMax, hullMax: hullMax, salt: c.salt, heat: 0, scrip: c.scrip, gear: c.gear.slice(), conditions: [], marks: [], portrait: 0 };
+    state.world.kingNext = h.king ? true : Math.random() < 0.3;
+    state.log.push({ t: 'sys', text: 'Written off. Still breathing' });
+    if (h.id === 'someone') addPerson(fromCast(first)); else if (first) state.crossing = first.key;
+    show('play'); setTab('story'); Sound.play('horn');
+    runTurn('[START] New campaign. Opening premise: ' + brief + (h.id === 'someone'
+      ? '\nOpen in the middle of this. It belongs to the two of them: let ' + firstName(first) + ' speak first, let them talk, and let it take its time. There is no job yet. Leave "job" out of the state block until one comes up by itself, and put the place in.'
+      : '\nOpen in a specific place in Port Marrow with the character already in the middle of something. Put the place and the job into the state block.'
+        + (first ? '\nBring in ' + first.name + ' in this scene or the next, with a reason of their own to be there, and add them with "contacts_add" when they appear.' : '')));
+    /* the portrait from the form comes along if it still shows the same person */
+    d.pc = state.pc; born = newDraft();
+    if (d.face && d.face.look === me.look) keepFace(d, d.face.blob, me.look);
+    else if (!d.busy && state.settings.pics !== 'off') queuePicture({ kind: 'mug' });
+  }
+
+  function wire() {
+    const adult = $('adult');
+    adult.checked = state.adult;
+    adult.addEventListener('change', () => { state.adult = adult.checked; try { localStorage.setItem(LS_ADULT, adult.checked ? '1' : '0'); } catch (e) { /* not kept */ } renderTitle(); });
+    $('newBtn').addEventListener('click', () => { if ($('adult').checked && apiKey) anotherLife(); });
+    $('anotherBtn').addEventListener('click', anotherLife);
+    $('branchBtn').addEventListener('click', branchLife);
+    $('contBtn').addEventListener('click', () => {
+      if (!$('adult').checked || !apiKey || !stored) return;
+      enter(hydrate(JSON.parse(JSON.stringify(stored)))); render();
+    });
+    $('backBtn').addEventListener('click', () => { show('title'); render(); });
+    $('beginBtn').addEventListener('click', beginGame); onEnter($('createSheet'), beginGame);
+    const act = $('act'), go = () => { if (!busy) playerAct(act.value); else if (ctl) ctl.abort(); };
+    $('send').addEventListener('click', go);
+    act.addEventListener('input', growInput);
+    act.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !thumbs()) { e.preventDefault(); if (!$('send').disabled) go(); }
+    });
+    ['wheel', 'touchmove'].forEach((ev) => logEl.addEventListener(ev, () => { if (busy) userScrolled = true; }, { passive: true }));
+    Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), (b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+    $('tideChip').addEventListener('click', () => setTab('city'));
+    $('pcLook').addEventListener('input', () => { born.own = str($('pcLook').value, 200); renderForm(); });
+    $('pcName').addEventListener('input', () => { if (!$('lookWarn').hidden) renderForm(); });
+    $('idMake').addEventListener('click', bornPortrait);
+    $('mugBtn').addEventListener('click', () => queuePicture({ kind: 'mug' }));
+    $('mugKeep').addEventListener('click', () => { state.faces.me = pcLook(); save(); renderMug(); });
+    $('mText').addEventListener('change', () => { state.settings.textModel = $('mText').value; saveSettings(); renderSettings(); });
+    $('rivalBtn').addEventListener('click', askRival);
+    $('mImage').addEventListener('change', () => { state.settings.imageModel = $('mImage').value; saveSettings(); renderSettings(); });
+    const pick = (id, key) => $(id).addEventListener('change', () => { state.settings[key] = $(id).value; saveSettings(); renderSettings(); });
+    pick('mScene', 'sceneModel'); pick('mVoice', 'voice'); pick('mVoiceModel', 'voiceModel');
+    $('mVol').addEventListener('input', () => { state.settings.volume = Number($('mVol').value); Sound.volume(); });
+    $('mVol').addEventListener('change', saveSettings);
+    $('mRead').addEventListener('change', () => { state.settings.read = $('mRead').checked; saveSettings(); if (!state.settings.read) Voice.stop(); });
+    $('mLike').addEventListener('change', () => { state.settings.like = $('mLike').checked; saveSettings(); });
+    $('mMotion').addEventListener('change', () => { state.settings.motion = $('mMotion').checked; saveSettings(); Water.moves(state.settings.motion); });
+    $('mNote').addEventListener('change', () => {
+      const t = str($('mNote').value, 240), good = noteOk(t), n = $('mNoteLine');
+      n.className = good ? 'note' : 'note warn';
+      n.textContent = good ? 'Sent with every move until you clear it. It can’t change the rules on who can be in a scene.' : 'Good Standing can’t send that note. Everyone in a scene is an adult.';
+      if (good) { state.note = t; save(); if (state.pc) renderComposer(); }
+    });
+    $('sndBtn').addEventListener('click', Sound.toggle);
+    $('hideBtn').addEventListener('click', hideGame);
+    $('coverClose').addEventListener('click', showGame);
+    wireWants();
+    $('mStyleText').addEventListener('input', () => { state.settings.styleText = str($('mStyleText').value, 240); });
+    $('mStyleText').addEventListener('change', () => { saveSettings(); renderSettings(); });
+    $('lookSave').addEventListener('click', saveLook);
+    $('saveDown').addEventListener('click', downloadSave);
+    ['saveUp', 'loadBtn'].forEach((id) => $(id).addEventListener('click', () => $('saveFile').click()));
+    $('saveFile').addEventListener('change', () => { const f = $('saveFile').files[0]; if (f) loadSaveFile(f); $('saveFile').value = ''; });
+    $('wipeAsk').addEventListener('click', () => { $('wipeConfirm').hidden = false; $('wipeAsk').disabled = true; });
+    $('wipeNo').addEventListener('click', () => { $('wipeConfirm').hidden = true; $('wipeAsk').disabled = false; });
+    $('wipeYes').addEventListener('click', () => { $('wipeConfirm').hidden = true; $('wipeAsk').disabled = false; wipe(); });
+  }

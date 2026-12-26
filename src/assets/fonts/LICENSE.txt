@@ -1,0 +1,11 @@
+The fonts in this folder are cut-down copies (Latin characters only, fewer weights) of fonts
+published under the SIL Open Font License, Version 1.1: https://openfontlicense.org
+
+stencil.woff2, shoulders.woff2
+  Copyright 2019 The Big Shoulders Project Authors (https://github.com/xotypeco/big_shoulders)
+
+newsreader.woff2, newsreader-italic.woff2
+  Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)
+
+plex.woff2
+  Copyright 2017 IBM Corp. with Reserved Font Name "Plex". Embedded as served by Google Fonts.

@@ -1,0 +1,129 @@
+{
+ "object": "list",
+ "data": [
+  {
+   "id": "venice-uncensored-1-2",
+   "type": "text",
+   "object": "model",
+   "model_spec": {
+    "name": "Venice Uncensored 1.2",
+    "offline": false,
+    "uncensored": true,
+    "privacy": "private",
+    "description": "",
+    "pricing": {
+     "input": {
+      "usd": 0.2
+     },
+     "output": {
+      "usd": 0.9
+     }
+    },
+    "capabilities": {
+     "supportsReasoning": false,
+     "reasoningEffortOptions": null
+    }
+   }
+  },
+  {
+   "id": "deepseek-v4-1-flash-1017-uncensored",
+   "type": "text",
+   "object": "model",
+   "model_spec": {
+    "name": "DeepSeek Flash Uncensored",
+    "offline": false,
+    "uncensored": true,
+    "privacy": "private",
+    "description": "",
+    "pricing": {
+     "input": {
+      "usd": 0.2
+     },
+     "output": {
+      "usd": 0.9
+     }
+    },
+    "capabilities": {
+     "supportsReasoning": true,
+     "reasoningEffortOptions": [
+      "none",
+      "low",
+      "high"
+     ]
+    }
+   }
+  },
+  {
+   "id": "test-plain-text",
+   "type": "text",
+   "object": "model",
+   "model_spec": {
+    "name": "Test Plain Text",
+    "offline": false,
+    "uncensored": false,
+    "privacy": "private",
+    "description": "",
+    "pricing": {
+     "input": {
+      "usd": 0.2
+     },
+     "output": {
+      "usd": 0.9
+     }
+    },
+    "capabilities": {
+     "supportsReasoning": false,
+     "reasoningEffortOptions": null
+    }
+   }
+  },
+  {
+   "id": "test-role-play",
+   "type": "text",
+   "object": "model",
+   "model_spec": {
+    "name": "Test Role Play",
+    "offline": false,
+    "uncensored": true,
+    "privacy": "private",
+    "description": "Made for role-play and stories.",
+    "pricing": {
+     "input": {
+      "usd": 0.2
+     },
+     "output": {
+      "usd": 0.9
+     }
+    },
+    "capabilities": {
+     "supportsReasoning": false,
+     "reasoningEffortOptions": null
+    }
+   }
+  },
+  {
+   "id": "test-passed-on",
+   "type": "text",
+   "object": "model",
+   "model_spec": {
+    "name": "Test Passed On",
+    "offline": false,
+    "uncensored": true,
+    "privacy": "anonymized",
+    "description": "",
+    "pricing": {
+     "input": {
+      "usd": 0.2
+     },
+     "output": {
+      "usd": 0.9
+     }
+    },
+    "capabilities": {
+     "supportsReasoning": false,
+     "reasoningEffortOptions": null
+    }
+   }
+  }
+ ]
+}

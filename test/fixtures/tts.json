@@ -1,0 +1,50 @@
+{
+ "object": "list",
+ "data": [
+  {
+   "id": "tts-kokoro",
+   "type": "tts",
+   "object": "model",
+   "model_spec": {
+    "name": "Kokoro",
+    "offline": false,
+    "privacy": "private",
+    "pricing": {
+     "input": {
+      "usd": 3.5
+     }
+    },
+    "default_format": "mp3",
+    "voices": [
+     "af_heart",
+     "af_bella",
+     "af_sarah",
+     "bf_alice",
+     "am_michael",
+     "bm_george",
+     "af_river"
+    ]
+   }
+  },
+  {
+   "id": "test-voices",
+   "type": "tts",
+   "object": "model",
+   "model_spec": {
+    "name": "Test Voices",
+    "offline": false,
+    "privacy": "anonymized",
+    "pricing": {
+     "input": {
+      "usd": 60
+     }
+    },
+    "default_format": "mp3",
+    "voices": [
+     "Lily",
+     "Charlotte"
+    ]
+   }
+  }
+ ]
+}
