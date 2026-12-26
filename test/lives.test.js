@@ -4,11 +4,11 @@ const fs = require('fs'), path = require('path'), os = require('os');
 
 run(async () => {
   let queue = [];
-  const world = await start({ reply: () => (queue.length ? queue.shift() : gm('Rain on the pier.')) });
+  const world = await start({ reply: () => (queue.length ? queue.shift() : gm('Snow on the roof.')) });
   const { ok, chats } = world;
   const life = (gid, name, extra) => { const s = midgame(Object.assign({ gid, savedAt: Date.now() - 864e5 }, extra)); s.pc = Object.assign({}, s.pc, { name }); return s; };
-  const held = (g) => g.page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('goodstanding.life.')).map((k) => JSON.parse(localStorage.getItem(k))));
-  const put = (g, list) => g.page.evaluate((l) => l.forEach((s) => localStorage.setItem('goodstanding.life.' + s.gid, JSON.stringify(s))), list);
+  const held = (g) => g.page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('goodstanding.life.v2.')).map((k) => JSON.parse(localStorage.getItem(k))));
+  const put = (g, list) => g.page.evaluate((l) => l.forEach((s) => localStorage.setItem('goodstanding.life.v2.' + s.gid, JSON.stringify(s))), list);
   const pics = (g) => g.page.evaluate(() => new Promise((res) => { const rq = indexedDB.open('goodstanding', 1); rq.onupgradeneeded = () => rq.result.createObjectStore('pics'); rq.onsuccess = () => { const k = rq.result.transaction('pics').objectStore('pics').getAllKeys(); k.onsuccess = () => { rq.result.close(); res(k.result); }; }; }));
   const slip = (g, name) => g.page.locator('.life:visible', { hasText: name });
   const begin = async (g, name) => { await g.page.fill('#pcName', name); await g.page.click('#beginBtn'); };
@@ -19,11 +19,11 @@ run(async () => {
   // ---- a new life beside the old one ----
   let g = await world.open({ save: midgame({ settings: { tone: 'mature', pics: 'all', textModel: 'test-plain-text' } }) }), page = g.page;
   await titled(g);
-  ok('with one life there is no list, and the page says a new one starts beside it', !(await page.isVisible('#shelfTitle')) && /starts beside the one you have/.test(await page.textContent('#titleNote')) && /^Scene 6 at Cutler’s Rise/.test(await page.textContent('#contNote')), await page.textContent('#contNote'));
+  ok('with one life there is no list, and the page says a new one starts beside it', !(await page.isVisible('#shelfTitle')) && /starts beside the one you have/.test(await page.textContent('#titleNote')) && /^Scene 6 at the common room/.test(await page.textContent('#contNote')), await page.textContent('#contNote'));
   await g.resume();
-  queue = [gm('Ines rows. The lamps go by.', { picture: { shot: 'Ines at the oars.', frame: 'wide' } })];
-  await g.say('I sit in the bow'); await page.waitForSelector('figure.plate img');
-  await page.waitForFunction(() => /"img":1/.test(localStorage.getItem('goodstanding.save.v1')));
+  queue = [gm('Maya climbs. The lamps go by.', { picture: { shot: 'Maya on the stairs.', frame: 'wide' } })];
+  await g.say('I carry the heavy end'); await page.waitForSelector('figure.plate img');
+  await page.waitForFunction(() => /"img":1/.test(localStorage.getItem('goodstanding.save.v2')));
   const dov = await g.saved();
   await g.tab('more'); await page.click('#anotherBtn');
   await page.check('#cTone-explicit', { force: true }); await begin(g, 'Vesna Okoro'); await g.ready();
@@ -57,18 +57,18 @@ run(async () => {
   await page.waitForFunction((id) => new Promise((res) => { const rq = indexedDB.open('goodstanding', 1); rq.onsuccess = () => { const k = rq.result.transaction('pics').objectStore('pics').getAllKeys(); k.onsuccess = () => { rq.result.close(); res(k.result.some((x) => x.startsWith(id + ':'))); }; }; }), copy.gid);
   const here = (await pics(g)).filter((k) => k.startsWith('gtest:')).map((k) => k.slice(6)).sort(), there = (await pics(g)).filter((k) => k.startsWith(copy.gid + ':')).map((k) => k.slice(copy.gid.length + 1)).sort();
   ok('with its own copy of the pictures', here.length > 0 && J(here) === J(there), [here, there]);
-  queue = [gm('You go ashore.', { chronicle: 'You went ashore.' })]; await g.say('I go ashore');
+  queue = [gm('You go outside.', { chronicle: 'You went outside.' })]; await g.say('I go outside');
   ok('and can be made again once the story has moved', (await tool('Branch').count()) === 1);
-  ok('playing on changes only this one', J((await held(g)).find((s) => s.gid === copy.gid)) === J(copy) && /went ashore/.test(J(await g.saved())));
+  ok('playing on changes only this one', J((await held(g)).find((s) => s.gid === copy.gid)) === J(copy) && /went outside/.test(J(await g.saved())));
   await g.tab('more');
-  ok('the list tells them apart', /Split off at scene 7 at Cutler’s Rise, played today\./.test(await slip(g, 'Dov Harrow').textContent()), await slip(g, 'Dov Harrow').textContent());
+  ok('the list tells them apart', /Split off at scene 7 at the common room, played today\./.test(await slip(g, 'Dov Harrow').textContent()), await slip(g, 'Dov Harrow').textContent());
   await slip(g, 'Dov Harrow').locator('button', { hasText: 'Open' }).click(); await g.ready();
   now = await g.saved();
-  ok('opening it goes back to the moment it split', now.gid === copy.gid && !/go ashore/.test(await g.story()) && /The lamps go by/.test(await g.story()));
-  queue = [gm('You stay aboard.', { chronicle: 'You stayed aboard.' })]; await g.say('I stay aboard');
+  ok('opening it goes back to the moment it split', now.gid === copy.gid && !/go outside/.test(await g.story()) && /The lamps go by/.test(await g.story()));
+  queue = [gm('You stay in.', { chronicle: 'You stayed in.' })]; await g.say('I stay in');
   await g.tab('more');
   const both = await page.textContent('#shelfMore');
-  ok('one scene, two ways', /went ashore/.test(both) && !/stayed aboard/.test(both) && /stayed aboard/.test(J((await g.saved()).chronicle)) && !/went ashore/.test(J(await g.saved())));
+  ok('one scene, two ways', /went outside/.test(both) && !/stayed in/.test(both) && /stayed in/.test(J((await g.saved()).chronicle)) && !/went outside/.test(J(await g.saved())));
 
   // ---- deleting one ----
   await slip(g, 'Dov Harrow').locator('button', { hasText: 'Delete' }).click();
@@ -112,15 +112,15 @@ run(async () => {
 
   g = await world.open({ save: life('gtest', 'Dov Harrow') }); page = g.page; await put(g, [life('gb', 'Second One')]);
   await g.resume(); await g.say('I wait'); const safe = await g.saved();
-  await page.evaluate(() => { const real = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (String(k).startsWith('goodstanding.life.') && !window.__room) throw new DOMException('full', 'QuotaExceededError'); return real.call(this, k, v); }; });
+  await page.evaluate(() => { const real = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (String(k).startsWith('goodstanding.life.v2.') && !window.__room) throw new DOMException('full', 'QuotaExceededError'); return real.call(this, k, v); }; });
   await g.tab('more'); await page.click('#anotherBtn'); await begin(g, 'Nobody Yet');
   ok('a full browser refuses a new life and loses nothing', await page.isVisible('#roomWarn') && /no room left/.test(await page.textContent('#roomWarn')) && bare(await g.saved()) === bare(safe) && (await held(g)).length === 1);
   await page.click('#backBtn'); await titled(g);
-  await page.evaluate(() => { let n = 0; const real = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (String(k) === 'goodstanding.life.gb') window.__room = 1; const r = real.call(this, k, v); window.__room = 0; return r; }; });
+  await page.evaluate(() => { let n = 0; const real = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (String(k) === 'goodstanding.life.v2.gb') window.__room = 1; const r = real.call(this, k, v); window.__room = 0; return r; }; });
   await slip(g, 'Second One').locator('button', { hasText: 'Open' }).click(); await page.waitForFunction(() => /no room left/.test(document.querySelector('#shelfTitle').textContent));
   ok('nor does opening one lose either of them', bare(await g.saved()) === bare(safe) && (await held(g)).length === 1 && (await held(g))[0].pc.name === 'Second One');
   await page.click('#contBtn'); await g.ready();
-  await page.evaluate(() => { const real = Storage.prototype.setItem; window.__full = 1; Storage.prototype.setItem = function (k, v) { if (String(k) === 'goodstanding.save.v1' && window.__full) throw new DOMException('full', 'QuotaExceededError'); return real.call(this, k, v); }; });
+  await page.evaluate(() => { const real = Storage.prototype.setItem; window.__full = 1; Storage.prototype.setItem = function (k, v) { if (String(k) === 'goodstanding.save.v2' && window.__full) throw new DOMException('full', 'QuotaExceededError'); return real.call(this, k, v); }; });
   await g.say('I look around'); ok('a move that can’t be saved says so in the story', /aren’t saved/.test(await page.textContent('#tools')) && bare(await g.saved()) === bare(safe));
   await page.evaluate(() => { window.__full = 0; }); await g.say('I look again');
   ok('and stops saying so once it can', !/aren’t saved/.test(await page.textContent('#tools')) && /I look around/.test(J(await g.saved())));
@@ -131,7 +131,7 @@ run(async () => {
   await g.resume(); await g.say('I wait'); const first = await g.saved(); await g.tab('more');
   await slip(g, 'Broken One').locator('button', { hasText: 'Open' }).click(); await page.waitForSelector('#livesNote:visible');
   ok('a life that can’t be read stays closed, and nothing is lost', /can’t be read/.test(await page.textContent('#livesNote')) && bare(await g.saved()) === bare(first) && (await held(g)).length === 2);
-  await page.evaluate(() => { const real = Storage.prototype.setItem, raw = localStorage.getItem('goodstanding.life.gb'); Storage.prototype.setItem = function (k, v) { if (String(k) === 'goodstanding.save.v1' && v !== raw) throw new DOMException('full', 'QuotaExceededError'); return real.call(this, k, v); }; });
+  await page.evaluate(() => { const real = Storage.prototype.setItem, raw = localStorage.getItem('goodstanding.life.v2.gb'); Storage.prototype.setItem = function (k, v) { if (String(k) === 'goodstanding.save.v2' && v !== raw) throw new DOMException('full', 'QuotaExceededError'); return real.call(this, k, v); }; });
   await slip(g, 'Second One').locator('button', { hasText: 'Open' }).click(); await page.waitForSelector('#carryBtn:visible');
   ok('one whose next save doesn’t fit is still kept as it was', (await g.saved()).pc.name === 'Second One' && (await held(g)).some((s) => s.pc.name === 'Dov Harrow') && /aren’t saved/.test(await page.textContent('#tools')), [(await g.saved()).pc.name, (await held(g)).map((s) => s.pc.name)]);
   await g.ctx.close();
@@ -145,7 +145,7 @@ run(async () => {
   now = await g.saved(); list = await held(g);
   ok('a half-written reply is stopped, and lands in neither life', now.pc.name === 'Second One' && !/hatch/.test(J(now)) && !/hatch/.test(J(list)) && (await page.inputValue('#act')) === '' && list[0].turns.length === was.turns.length);
   await page.evaluate(() => { window.__fast = 1; }); await g.say('I look up');
-  ok('and the other life plays on', /Rain on the pier/.test(await g.story()) && !/Rain on the pier/.test(J(await held(g))));
+  ok('and the other life plays on', /Snow on the roof/.test(await g.story()) && !/Snow on the roof/.test(J(await held(g))));
 
   // ---- two tabs ----
   const p2 = await g.ctx.newPage(); await p2.route('https://api.venice.ai/**', (r) => r.fallback()); await p2.goto(page.url());

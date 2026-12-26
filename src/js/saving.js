@@ -1,7 +1,7 @@
   /* ---------- saving ---------- */
   function snap() { const s = JSON.parse(JSON.stringify(state)); s.log = s.log.slice(-120); s.savedAt = Date.now(); return s; }
   function loadLocal() {
-    try { const raw = localStorage.getItem(LS_KEY); if (!raw) return null; const s = JSON.parse(raw); if (!s || s.v !== 1 || !s.pc) return null; if (!s.gid) s.gid = 'g' + (s.savedAt || 0).toString(36); return s; }
+    try { const raw = localStorage.getItem(LS_KEY); if (!raw) return null; const s = JSON.parse(raw); if (!isLife(s)) return null; if (!s.gid) s.gid = 'g' + (s.savedAt || 0).toString(36); return s; }
     catch (e) { return null; }
   }
   function save() {
@@ -16,7 +16,7 @@
     const gid = state.gid; try { localStorage.removeItem(homeOf(gid)); } catch (e) { /* nothing stored */ }
     clearDesk(); Pics.forget(gid);
     state = Object.assign(newState(), { adult: state.adult, settings: state.settings });
-    stored = loadLocal(); if (!stored && !Shelf.keys().length) Pics.clear();
+    stored = loadLocal(); if (!stored && !Shelf.keys().length && !olderLives()) Pics.clear();
     show('title'); render();
   }
   /* wants and limits stay out of the file unless the player ticks the box beside the button */
@@ -33,7 +33,7 @@
     r.onload = async () => {
       const s = lifeOf(String(r.result)); let next = null;
       try { if (s) next = hydrate(s); } catch (e) { /* said below */ }
-      if (!next) { say('That file isn’t a Good Standing save.'); return; }
+      if (!next) { say(whyNot(String(r.result))); return; }
       await settled();
       if (!shelve()) { say(noRoom()); return; }
       /* pictures don't travel in the file. A copy of a life that is still here gets an id of its own, so that neither replaces the other */

@@ -2,9 +2,19 @@
      The life in play is saved where it always was, under LS_KEY. The others wait on the shelf, each under a key of its own, and their pictures
      stay with them. Nothing is ever replaced: a new life, an opened one or a loaded file puts the life in play on the shelf first. When that
      can't be done it says so, before anything has changed. */
-  const LS_LIFE = 'goodstanding.life.', LS_NOW = 'goodstanding.now', LIFE_CAP = 8, OF_LIFE = ['tone', 'style', 'styleText'];
+  const LS_LIFE = 'goodstanding.life.v2.', LS_NOW = 'goodstanding.now', LIFE_CAP = 8, OF_LIFE = ['tone', 'style', 'styleText'];
+  const CLOSED = 'This life can\u2019t be read, so it stays closed. Nothing has changed.';
   const newGid = () => newId('g');
-  const lifeOf = (raw) => { try { const s = JSON.parse(raw); return s && s.v === 1 && s.pc && Array.isArray(s.log) ? s : null; } catch (e) { return null; } };
+  /* a life lived in this house, and not in the city the starter still played */
+  const isLife = (s) => !!s && s.v === 2 && s.game === GAME && !!s.pc && Array.isArray(s.log);
+  const lifeOf = (raw) => { try { const s = JSON.parse(raw); return isLife(s) ? s : null; } catch (e) { return null; } };
+  /* why a file stays closed. A life from another game says so, because it looks like a save and would otherwise seem broken */
+  function whyNot(raw) {
+    let s = null; try { s = JSON.parse(raw); } catch (e) { /* not even that */ }
+    return 'That file isn’t a Good Standing save.' + (s && s.pc && s.game !== GAME ? ' It’s a life from another game, set in another city, so it can’t move into the house. Nothing has changed.' : '');
+  }
+  /* how many lives the starter left in this browser. They can't be opened here, and they are never touched */
+  function olderLives() { let n = 0; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k === 'goodstanding.save.v1' || (k.indexOf('goodstanding.life.') === 0 && k.indexOf(LS_LIFE) !== 0)) n++; } } catch (e) { /* nothing kept */ } return n; }
   const Shelf = (function () {
     /* a browser that keeps nothing at all has them until the page is closed. One that is only full says no instead */
     const loose = new Map();
@@ -51,7 +61,7 @@
   async function openLife(gid) {
     await settled();
     const raw = Shelf.read(gid), s = otherLives().find((x) => x.gid === gid); let next = null; if (!s) return;
-    try { next = hydrate(s); } catch (e) { lifeNote = 'This life can\u2019t be read, so it stays closed. Nothing has changed.'; renderLives(); return; }
+    try { next = hydrate(s); } catch (e) { lifeNote = CLOSED; renderLives(); return; }
     /* one comes off as the other goes on, so a full shelf is no obstacle */
     Shelf.drop(gid);
     if (!shelve()) { if (raw) Shelf.put(gid, raw); lifeNote = noRoom(); renderLives(); return; }
@@ -92,7 +102,7 @@
   }
   /* where a life has got to, and where it split off when it is a branch */
   function whereText(s, seen) {
-    const w = s.world || {}, n = Math.max(1, w.scenes | 0), at = ' at ' + (str(w.place, 60) || 'the Wrack') + (s.savedAt ? ', played ' + playedOn(s.savedAt) : '') + '.';
+    const w = s.world || {}, n = Math.max(1, w.scenes | 0), at = ' at ' + inText(str(w.spot, 60) || 'Marchbanks House') + (s.savedAt ? ', played ' + playedOn(s.savedAt) : '') + '.';
     return !s.split ? seen + n + at : s.split === n ? 'Split off at scene ' + n + at : seen + n + at + ' Split off at scene ' + s.split + '.';
   }
   function lifeFace(s) {

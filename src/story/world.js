@@ -1,6 +1,6 @@
   /* ---------- Vantry and Marchbanks House ----------
-     Takes the place of the story half of js/world.js in stage 1. The settings half of that file (tones, styles, storage names,
-     fixSettings) stays. */
+     Where it all happens, and who you can be there. Only data, so it can be tested without the page. What the player chooses about the page
+     itself is in js/settings.js */
   const STATS = ['nerve', 'charm', 'wits', 'hustle', 'heart'];
   const STAT_NOTE = { nerve: 'Dares, trespass, keeping a straight face', charm: 'Flirting, lies, working a room', wits: 'Research, noticing, fixing things', hustle: 'Money, bets, favours', heart: 'Honesty, comfort, saying the hard thing' };
   /* why you are here */

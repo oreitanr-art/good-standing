@@ -1,15 +1,17 @@
-/* The title stands in the harbour: KING above the waterline, TIDE under it. The letters are drawn by the water itself. */
-#title{--big:min(23vw,20vh,190px)}
-#title .wrap{max-width:620px;margin:0 auto;padding:0 20px 44px;display:flex;flex-direction:column;gap:18px}
-.mast{margin:max(0px,calc(43vh - var(--big) * .8 - 72px)) 0 6px;font:900 var(--big)/.76 var(--display);text-transform:uppercase}
+/* Move-in day: the house, nine bedrooms, and one letter that isn't standing. The white of the page is the snow in front of it */
+.sky{padding:calc(66px + env(safe-area-inset-top)) 20px 0;background:linear-gradient(#7cc3ff,#cfeaff 88%,#fff 88%)}
+/* on a short screen the name starts beside the two buttons, so that what the page has to say first is still in sight */
+@media(max-height:640px){.sky{padding-top:calc(22px + env(safe-area-inset-top))}}
+.mast{max-width:580px;margin:0 auto;font:400 min(18.7vw,17vh,124px)/.88 var(--display);white-space:nowrap;text-shadow:0 -.055em 0 #fff}
 .mast span{display:block}
-.mast span+span{margin-top:.13em}
-.mast span:first-child{color:var(--sodium)}
-.mast span:last-child{color:var(--tide)}
-#app.gl .mast span{color:transparent}
-.premise{margin:0;max-width:52ch;font-size:20px;line-height:1.45;text-wrap:pretty}
+.mast i{display:inline-block;font-style:normal;transform-origin:62% 100%;transform:rotate(17deg) translateX(.05em);margin-inline-end:.09em;animation:topple 1.3s .5s cubic-bezier(.36,0,.2,1) backwards}
+@keyframes topple{0%,18%{transform:none}30%{transform:rotate(-4deg)}62%{transform:rotate(22deg) translateX(.06em)}78%{transform:rotate(14deg) translateX(.04em)}}
+.house{display:block;width:calc(100% + 40px);max-width:620px;margin:-4px auto 0;position:relative;left:-20px}
+@media(min-width:660px){.house{left:0;width:100%}}
+#title .wrap{max-width:620px;margin:0 auto;padding:6px 20px 44px;display:flex;flex-direction:column;gap:18px}
+.premise{margin:0;max-width:44ch;font-size:20px;line-height:1.42;text-wrap:pretty}
 .keybox{display:flex;flex-direction:column;gap:8px;align-items:flex-start;max-width:520px}
-.keybox label{font:600 18px/1.25 var(--label)}
+.keybox label{font:700 18px/1.25 var(--text)}
 .keyrow{display:flex;gap:8px;width:100%}
 .keyrow .in{flex:1;min-width:0}
 .keybox .note{margin:0}

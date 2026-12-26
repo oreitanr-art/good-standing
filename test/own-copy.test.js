@@ -4,7 +4,7 @@ const { spawnSync } = require('child_process'), { pathToFileURL } = require('url
 const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..');
 
 run(async () => {
-  const world = await start({ reply: () => gm('Rain walks along the pier.'), allowed: [/status of 401/] }), { ok, chats } = world;
+  const world = await start({ reply: () => gm('Snow slides off the roof.'), allowed: [/status of 401/] }), { ok, chats } = world;
   const file = path.join(OUT, 'own-copy-with-my-key.html');
   const make = (key) => { const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/build.mjs'), '--mine', '--out', file], { env: Object.assign({}, process.env, { VENICE_API_KEY: key }), encoding: 'utf8' }); return { code: r.status, said: r.stdout + r.stderr }; };
 
@@ -25,7 +25,7 @@ run(async () => {
   ok('it never asks for a key', !(await page.isVisible('#keyTitle')) && !/Save a Venice API key/.test(await page.textContent('#titleNote')));
   await page.check('#adult'); await page.click('#newBtn');
   await page.fill('#pcName', 'Dov Harrow'); await page.fill('#pcLook', 'tall man in his forties'); await page.click('#beginBtn'); await g.ready();
-  ok('a new life starts straight away', chats.length === 1 && /Rain walks along the pier/.test(await g.story()));
+  ok('a new life starts straight away', chats.length === 1 && /Snow slides off the roof/.test(await g.story()));
   const held = () => page.evaluate(() => JSON.stringify(Object.assign({}, localStorage)));
   ok('the key isn’t copied into the browser’s storage or shown', !(await held()).includes(KEY) && !(await page.evaluate(() => document.body.innerText)).includes(KEY));
   await g.tab('more');
@@ -46,7 +46,7 @@ run(async () => {
   ok('typing the built-in key by hand doesn’t store it either', !(await held()).includes(KEY));
   await g.tab('story'); await g.say('I wait');
   await page.reload(); await g.resume();
-  ok('it still plays after a reload', chats.length === 2 && /Rain walks/.test(await g.story()) && !/rejected/.test(await g.story()));
+  ok('it still plays after a reload', chats.length === 2 && /Snow slides/.test(await g.story()) && !/rejected/.test(await g.story()));
 
   // ---- where the browser keeps nothing ----
   const c = await world.browser.newContext({ viewport: { width: 390, height: 760 } }), bare = await c.newPage();

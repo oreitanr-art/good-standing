@@ -32,15 +32,15 @@ const pngOf = (b) => {
   return png(w, h, [20 + ((b.model || b.modelId).length * 7) % 120, 90, 110]);
 };
 
-// a save in the middle of a game, ready to change
+// A save in the middle of a game, ready to change: the first weekend at Marchbanks House, by day, with two scenes to go before evening
 const midgame = (extra) => Object.assign({
-  v: 1, phase: 'play', adult: true, settings: { tone: 'explicit', pics: 'off' }, seq: 2, gid: 'gtest',
-  pc: { name: 'Dov Harrow', look: 'tall man', picLook: 'tall man in his forties, shaved head, brown skin', wear: 'a worn coat', origin: 'wrackborn', originName: 'Wrackborn', calling: 'slip', callingName: 'Slip', perk: 'Tide-sense.', stats: { brawn: 0, quick: 4, wits: 1, front: 1, draw: 0 }, hull: 6, hullMax: 6, salt: 0, heat: 0, scrip: 80, gear: ['Picks and shims'], conditions: [], marks: [], portrait: 0 },
-  world: { step: 5, king: false, kingNext: false, scenes: 6, district: 'wrack', place: 'Cutler’s Rise' }, job: { title: 'The Ledger Job', objective: 'Lift the ledger' }, jobsDone: [], chronicle: ['Ines offered the ledger job.'],
-  contacts: [{ name: 'Ines Varga-Holt', cast: 'ines', trust: 3, pull: 4 }],
-  log: [{ t: 'you', text: 'I hand her the envelope back.' }, { t: 'gm', id: 2, text: 'Ines turns the envelope over once. “You didn’t look,” she says.' }],
-  turns: [{ role: 'user', content: '[PLAYER] I hand her the envelope back.' }, { role: 'assistant', content: 'Ines turns the envelope over once. “You didn’t look,” she says.\n[[STATE]]\n{}', id: 2 }],
-  pending: null, suggestions: ['Follow her', 'Wait', 'Leave'], events: [], flags: {}, lastRequest: null
+  v: 2, game: 'good-standing', phase: 'play', adult: true, settings: { tone: 'explicit', pics: 'off' }, seq: 2, gid: 'gtest',
+  pc: { name: 'Dov Harrow', look: 'tall man', picLook: 'tall man in his forties, shaved head, brown skin', wear: 'a worn coat', origin: 'transfer', calling: 'daredevil', stats: { nerve: 4, charm: 1, wits: 0, hustle: 0, heart: 1 }, energy: 6, energyMax: 6, rumour: 1, scrutiny: 0, cash: 80, gear: ['Climbing rope'], conditions: [], portrait: 0 },
+  world: { scenes: 6, place: 'common', spot: 'The common room' }, job: { title: 'The wrong box', objective: 'Get every prop back before Amber’s inventory' }, jobsDone: [], chronicle: ['Maya asked for help with the burst box.'],
+  contacts: [{ name: 'Maya Serrano', cast: 'maya', trust: 3, pull: 4 }],
+  log: [{ t: 'you', text: 'I hand her the envelope back.' }, { t: 'gm', id: 2, text: 'Maya turns the envelope over once. “You didn’t look,” she says.' }],
+  turns: [{ role: 'user', content: '[PLAYER] I hand her the envelope back.' }, { role: 'assistant', content: 'Maya turns the envelope over once. “You didn’t look,” she says.\n[[STATE]]\n{}', id: 2 }],
+  pending: null, suggestions: ['Follow her', 'Wait', 'Leave'], events: [], flags: {}, secret: 'sofia', lastRequest: null
 }, extra);
 
 /* o.reply(last, body): what the game master answers, as text, { text, chunk } or { status } for an error. o.judge(kind, text): one word from a check,
@@ -74,8 +74,8 @@ async function start(o = {}) {
         if (/screen image descriptions/.test(sys)) { got.screens.push(last); word = await judge('picture', last); }
         else if (/You read passages/.test(sys)) { got.reads.push(last); word = await judge('story', last); }
         else if (/You check characters/.test(sys)) { got.vets.push(last); word = await judge('person', last); }
-        else if (/running summary/.test(sys)) { got.tales.push(last); word = (o.tale && await o.tale(last)) || 'You took a job from Ines Varga-Holt and carried it across the water. She has not said what she thinks of you yet.'; }
-        else if (/translate/i.test(sys)) { got.translations.push(last); word = 'A woman reads a map by lamplight on a ferry deck. Photorealistic, cinematic lighting'; }
+        else if (/running summary/.test(sys)) { got.tales.push(last); word = (o.tale && await o.tale(last)) || 'You carried Maya Serrano’s props back up the main stairs. She has not said what she thinks of you yet.'; }
+        else if (/translate/i.test(sys)) { got.translations.push(last); word = 'A woman reads a map by lamplight in a cable car. Photorealistic, cinematic lighting'; }
         return send(200, { choices: [{ message: { content: word } }], usage: { prompt_tokens: 120, completion_tokens: 2 } });
       }
       got.chats.push(body);
@@ -113,7 +113,7 @@ async function start(o = {}) {
     page.on('request', (r) => { const u = r.url(); if (!/^(file|blob|data):/.test(u) && !u.startsWith('https://api.venice.ai/')) got.other.push(u); });
     await page.route('https://api.venice.ai/**', handle);
     const held = q.blank ? {} : { 'goodstanding.venice': KEY, 'goodstanding.adult': '1' };
-    if (q.save) held['goodstanding.save.v1'] = J(q.save);
+    if (q.save) held['goodstanding.save.v2'] = J(q.save);
     if (q.settings || q.save) held['goodstanding.settings'] = J(Object.assign({}, q.save && q.save.settings, q.settings));
     if (q.wants) held['goodstanding.wants'] = J(q.wants);
     /* Put it there from another file on disk, which shares this storage. An init script must never touch storage: on a reload it runs
@@ -146,7 +146,7 @@ async function start(o = {}) {
     await page.goto(q.page || PAGE); await page.waitForFunction(() => document.fonts.status === 'loaded');
     const t = {
       page, ctx,
-      saved: () => page.evaluate(() => JSON.parse(localStorage.getItem('goodstanding.save.v1'))),
+      saved: () => page.evaluate(() => JSON.parse(localStorage.getItem('goodstanding.save.v2'))),
       seen: () => page.evaluate(() => window.__seen),
       story: () => page.textContent('#view-story'),
       overflow: () => page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth),

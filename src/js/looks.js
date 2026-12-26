@@ -4,7 +4,7 @@
   const LOOK_MAX = 260, WEAR_MAX = 120, NOUN = { she: 'woman', he: 'man', they: 'androgynous person' };
   const PERSON_WORD = /\b(woman|man|person|female|male|lady|guy|adult)\b/i;
   const AGE_WORD = /\b[2-9]\d\b|\b(twenties|thirties|forties|fifties|sixties|seventies|eighties|middle-aged|elderly)\b/i;
-  const CLOTHES = /\b(wearing|dressed|clothes|\w*coats?|jackets?|blazer|\w*suits?|t-?shirts?|shirts?|blouse|tops?(?! of)|turtleneck|roll-neck|corset|sweater|jumper|hoodie|cardigan|dress|gown|skirt|trousers|pants|jeans|shorts|leggings|overalls|coveralls|dungarees|uniform|apron|boots?|shoes|heels|gloves?|hat|cap|beanie|hood|scarf|shawl|cloak|robes?|vest|waistcoat|oilskins?|leathers|collar|sleeves?|belt|harness|stockings|tights|tie|kimono|poncho|parka|anorak|slacks|sandals|sneakers|trainers|bandana|goggles|mask|armou?r)\b/i;
+  const CLOTHES = /\b(wearing|dressed|clothes|\w*coats?|jackets?|blazer|\w*suits?|t-?shirts?|shirts?|blouse|tops?(?! of)|turtleneck|roll-neck|corset|sweater|jumper|hoodie|cardigan|dress|gown|skirt|trousers|pants|joggers|jeans|shorts|leggings|overalls|coveralls|dungarees|uniform|apron|boots?|shoes|heels|gloves?|hat|cap|beanie|hood|scarf|shawl|cloak|robes?|vest|waistcoat|oilskins?|leathers|collar|sleeves?|belt|harness|stockings|tights|tie|kimono|poncho|parka|anorak|slacks|sandals|sneakers|trainers|bandana|goggles|mask|armou?r)\b/i;
   const TRAIT = {
     skin: /\bskin(ned)?\b|\bcomplexion\b|^(very |deeply )?(pale|fair|tanned|dark)$|\b(black|white|asian|african|latin[ao]|hispanic|arab|indian|mediterranean|nordic) (woman|man|person|lady|guy)\b/i,
     hair: /\bhair(ed)?\b|\b(bald|balding|shaved head|bob|curls|curly|wavy|braids?|braided|plaits?|pigtails|ponytail|bun|topknot|chignon|cornrows|locs|dreads|dreadlocks|afro|crop(?! top)|cropped|buzz ?cut|mohawk|quiff|undercut|pixie|blonde?|brunette|redhead(ed)?)\b/i,
@@ -12,7 +12,7 @@
     eyes: /\beyes?\b|-eyed\b/i,
     bust: /\b(bust(y|ed)?|chest(ed)?|breast(s|ed)?|buxom)\b/i,
     glasses: /\b(glasses|spectacles|eyepatch|monocle)\b/i,
-    mark: /\b(freckle[sd]?|scars?|scarred|tattoo(s|ed)?|pierc\w+|earrings?|nose ring|birthmark|moles?|shoal-marks?|marks?|gills|webbed|pupils)\b/i
+    mark: /\b(freckle[sd]?|scars?|scarred|tattoo(s|ed)?|pierc\w+|earrings?|nose ring|birthmark|moles?|marks?)\b/i
   };
   const TALL = /\b(tall|short|petite|lanky|height|\d ?(ft|feet|foot|cm)|towering)\b/i;
   const BUILT = /\b(lean|slim|slender|thin|skinny|wiry|athletic|muscular|stocky|broad|broad-shouldered|heavy|heavyset|heavy-set|heavy-boned|fat|plump|curvy|petite|lanky|rangy|willowy|sturdy|strong|stout|slight|build|built|shoulders)\b/i;
@@ -110,7 +110,7 @@
       const f = firstName(p), names = [p.name];
       if (f.length > 2 && !used.has(f) && known.filter((x) => firstName(x) === f).length < 2) names.push(f);
       used.add(f);
-      const safe = names.filter((n) => n && n.length > 2).map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      const safe = names.filter((n) => n && n.length > 2).map(nameWord);
       /* what the player reads in the picture's text */
       const call = names[names.length - 1];
       return { p: p, call: call, re: safe.length ? new RegExp('(^|[^\\p{L}\\p{N}])(?:' + safe.join('|') + ')(?![\\p{L}\\p{N}])', 'gu') : null };
@@ -132,7 +132,7 @@
   const repeats = (part) => traitsOf(part).length > 0 && !OF_THE_SCENE.test(part) && !CLOTHES.test(part);
   const LOOK_NOUN = '(?:(?:a|an|her|his|their)\\s+)?(?:[\\w\u2019\'-]+\\s+){0,4}?(?:hair|bob|curls|braids?|ponytail|locs|beard|stubble|glasses|spectacles|freckles|eyes|skin)';
   const WITH_LOOKS = new RegExp('(\\u0001\\d+\\u0002)\\s+with\\s+' + LOOK_NOUN + '(?:\\s+and\\s+' + LOOK_NOUN + ')?\\b', 'gi');
-  const STRANGER = /\b(a|an|another|two|three|some|several|other)\s+([\w\u2019'-]+\s+){0,4}((wo)?m[ae]n|persons?|people|figures?|clerks?|guards?|officers?|sailors?|divers?|strangers?|crowd)\b/i;
+  const STRANGER = /\b(a|an|another|two|three|some|several|other)\s+([\w\u2019'-]+\s+){0,4}((wo)?m[ae]n|persons?|people|figures?|students?|residents?|guests?|rowers?|clerks?|guards?|officers?|waiters?|strangers?|crowd)\b/i;
   const IN = '\u0001', OUT = '\u0002';
   /* The game master lists who is in a picture. When it described one of them instead of naming them, the name goes in here, once, so
      that the record decides how they look and the player sees who it is */
@@ -189,7 +189,7 @@
       if (owns || full.has(i)) return tag(i) + (owns || '');
       full.add(i); return line(i);
     });
-    /* someone who only came up as "Juno's hand" */
+    /* someone who only came up as "Maya's hand" */
     order.forEach((i) => { if (!full.has(i)) text = trim(text) + '. ' + cap(tag(i)) + ': ' + line(i); });
     return { text: text.replace(/[^\S\n]{2,}/g, ' ').trim().replace(/(^|[.!?]\s+)(an?|the)\b/g, (m0, a, w) => a + cap(w)), people: order.map((i) => ({ p: met[i], tag: tag(i), changed: own[i].length > 0 })) };
   }

@@ -21,7 +21,7 @@
   }
   function personCard(p) {
     const face = faceNode(p, 'Portrait of ' + p.name, true), box = el('article', 'who' + (face ? '' : ' plain')), words = el('div', 'words'), P = pro(p), open = openCards.has(p.id); box.dataset.id = p.id;
-    if (face) { const f = el('div', 'face'); f.append(face); box.append(f); }
+    paintDoor(box, p); if (face) { const f = el('div', 'face'); f.append(face); box.append(f); }
     const h = el('h3', '', p.name); h.dir = 'auto'; words.append(h);
     const role = el('p', 'role', [p.age ? String(p.age) : '', p.note].filter(Boolean).join('. ')); role.dir = 'auto'; if (role.textContent) words.append(role);
     words.append(el('p', 'stand', standing(p)));
@@ -100,14 +100,15 @@
     return underage(look) || underage(on) || (said && said < PARTNER_AGE) ? null : { look: body.look, wear: on };
   }
   function aroundCard(c) {
-    const box = el('div', 'unmet'), coming = state.crossing === c.key;
-    box.append(artImg(c.key, '', 'Portrait of ' + c.name), el('b', '', c.name), el('span', '', c.note + '.'));
-    const b = btn('ghost', coming ? 'On the way' : 'Cross paths', () => {
+    const box = el('div', 'unmet'), coming = state.crossing === c.key, away = !isAbout(c);
+    const f = el('div', 'face'); f.append(artImg(c.key, '', 'Portrait of ' + c.name));
+    paintDoor(box, { cast: c.key }).append(f, el('b', '', c.name), el('span', '', c.note + '.'));
+    const b = btn('ghost', away ? 'Arrives in week ' + c.from : coming ? 'On the way' : 'Cross paths', () => {
       everywhere((s) => { s.crossing = c.key; });
       state.events.push(c.name + ' crosses the character’s path in the next scene or two, for a reason of their own. ' + c.name + ', ' + c.age + ', ' + c.pro + '. ' + c.note + '. ' + c.manner + ' Wants: ' + c.want + ' Add them with "contacts_add" when they appear.');
       save(); renderPeople(true);
     });
-    b.disabled = coming; b.setAttribute('aria-label', (coming ? 'On the way: ' : 'Cross paths with ') + c.name); box.append(b);
+    b.disabled = coming || away; b.setAttribute('aria-label', away ? c.name + ' arrives in week ' + c.from : (coming ? 'On the way: ' : 'Cross paths with ') + c.name); box.append(b);
     return box;
   }
   function writeForm() {
@@ -121,7 +122,7 @@
     const show = () => { const made = draftLook(body); line.textContent = cap(made.look) + '.' + (made.wear ? ' Usually in ' + made.wear + '.' : ''); mug.textContent = ''; mug.append(photofit(made.look, body.picks)); if (body.mark) body.mark(); };
     line.dir = 'auto'; line.id = 'wrLine'; text.append(el('p', 'formno', 'On file, word for word'), line); card.append(mug, text); f.append(card, picks); lookPicker(picks, 'wr', body, show); show();
     const own = smallField('Anything else, in your own words', 'wr-look', body.own, 200, 'Broken nose, leather apron'); own.lastChild.addEventListener('input', () => { body.own = own.lastChild.value; show(); }); f.append(own);
-    add('Who they are', 'note', 90, 'Runs the pawn counter under the bridge'); add('Manner', 'manner', 160, 'Quiet until you are wrong about something');
+    add('Who they are', 'note', 90, 'Keeps the pawnshop in town'); add('Manner', 'manner', 160, 'Quiet until you are wrong about something');
     add('What they want', 'want', 160, ''); add('What they won’t do', 'wont', 160, '');
     const c = el('label', 'check'), ci = el('input'); ci.type = 'checkbox'; ci.checked = draft.soon; ci.addEventListener('change', () => { draft.soon = ci.checked; }); c.append(ci, el('span', '', 'Bring them in soon')); f.append(c);
     const n = el('p', 'note' + (draftNote ? ' warn' : ''), draftNote || 'An invented adult. The text model reads this once before they can appear.'); n.id = 'wrNote'; if (draftNote) n.setAttribute('role', 'alert'); f.append(n);
@@ -157,6 +158,6 @@
     fill($('ppList'), list, personCard, 'Nobody yet. People turn up as the story goes.');
     const left = CAST.filter((c) => !state.contacts.some((p) => p.cast === c.key)), ar = $('ppAround');
     ar.textContent = '';
-    if (left.length) { const strip = el('div', 'strip'); left.forEach((c) => strip.append(aroundCard(c))); ar.append(el('h3', '', 'Around the city'), strip); }
+    if (left.length) { const strip = el('div', 'strip'); left.forEach((c) => strip.append(aroundCard(c))); ar.append(el('h3', '', 'Still to meet'), strip); }
     writeForm();
   }

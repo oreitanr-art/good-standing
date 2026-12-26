@@ -1,12 +1,12 @@
 // Looks: one line for each person, the same in every picture and every scene. The creation form, the cast, people the game master
 // brings in, pictures drawn from portraits, and changing a look by hand.
 const { start, run, gm, midgame, png, KEY, OUT, J } = require('./stand-in');
-const JUNO = 'white woman of 38, fair skin, black chin-length bob, dark brown eyes, thin round wire-rimmed glasses, average height, slender, medium bust';
-const juno = { id: 'p1', name: 'Juno Achterberg', cast: 'juno', trust: 2, pull: 2 };
+const HANNAH = 'woman of 26, fair skin, dark brown curly hair in a loose bun with stray curls, brown eyes, black-framed glasses, average height, slender, medium bust';
+const hannah = { id: 'p1', name: 'Hannah Weiss', cast: 'hannah', trust: 2, pull: 2 };
 const shot = (text, who, more) => ({ picture: Object.assign({ who, shot: text, frame: 'wide', adult: false }, more) });
 
 run(async () => {
-  let next = gm('Rain on tin.'), refuse = 0;
+  let next = gm('Snow on the roof.'), refuse = 0;
   const world = await start({ reply: () => next, judge: (kind, text) => (/Zelda Quorn/.test(text) ? 'REALPERSON' : 'CLEAR'), like: () => (refuse ? refuse : 200), allowed: [/status of (422|400|500)/] });
   const { ok, chats, images, likes, screens } = world;
   const last = (l) => l[l.length - 1];
@@ -16,7 +16,7 @@ run(async () => {
   let g = await world.open({ settings: { tone: 'explicit' } }), page = g.page;
   await page.click('#newBtn');
   const line = () => page.textContent('#idLine');
-  ok('the form shows the line on record, word for word', /^Woman of 32, light olive skin, shoulder-length dark brown hair, brown eyes, average height and lean, medium bust, faint glowing teal freckles across the cheekbones\.$/.test(await line()), await line());
+  ok('the form shows the line on record, word for word', /^Woman of 32, light olive skin, shoulder-length dark brown hair, brown eyes, average height and lean, medium bust\.$/.test(await line()), await line());
   await page.check('#pk-skin-1', { force: true }); await page.check('#pk-hair-0', { force: true }); await page.selectOption('#pk-cut', 'bob'); await page.check('#pk-eyes-3', { force: true });
   await page.selectOption('#pk-tall', 'tall'); await page.selectOption('#pk-build', 'slender'); await page.selectOption('#pk-bust', 'small bust'); await page.selectOption('#pk-glasses', { index: 1 }); await page.fill('#pk-age', '38');
   ok('every choice is in it', (await line()).startsWith('Woman of 38, fair skin, black chin-length bob, green eyes, tall and slender, small bust, round wire-rimmed glasses'), await line());
@@ -40,7 +40,7 @@ run(async () => {
   await page.selectOption('#pk-glasses', '');
   ok('change something and it says the portrait is out of date', /earlier version/.test(await page.textContent('#idNote')) && await page.locator('#idMug.old').count() === 1);
   await page.selectOption('#pk-glasses', { index: 1 });
-  next = gm('Rain on tin.', shot('The protagonist waits under a lamp.', ['the protagonist']));
+  next = gm('Snow on the roof.', shot('The protagonist waits under a lamp.', ['the protagonist']));
   await page.click('#beginBtn'); await g.ready(); await still(page);
   let s = await g.saved();
   ok('the game begins with that line, those clothes and that portrait', s.pc.picLook.startsWith('woman of 38, short red hair, fair skin') && s.pc.wear === 'a yellow raincoat' && s.pc.portrait === 1 && s.faces.me === s.pc.picLook && images.length === 1, s.pc);
@@ -48,32 +48,34 @@ run(async () => {
   await g.ctx.close();
 
   // ---- the woman with the glasses stays the woman with the glasses ----
-  /* a save from build 3, where the written look was wrong and the story had made it worse */
-  g = await world.open({ save: midgame({ settings: { tone: 'explicit', pics: 'all' }, contacts: [Object.assign({}, juno, { look: 'woman, 38, dark brown skin, natural curls, full bust' })], log: [{ t: 'gm', id: 2, text: 'Juno Achterberg closes the file.' }] }) }); page = g.page;
+  /* a save in which the written look is wrong, and the story has made it worse */
+  g = await world.open({ save: midgame({ settings: { tone: 'explicit', pics: 'all' }, contacts: [Object.assign({}, hannah, { look: 'woman, 26, dark brown skin, long blonde hair, full bust' })], log: [{ t: 'gm', id: 2, text: 'Hannah Weiss closes the file.' }] }) }); page = g.page;
   await g.resume();
-  ok('an old save gets the cast’s own looks back', (await g.saved()) && await page.evaluate(() => true));
+  await g.tab('people'); await page.locator('.who', { hasText: 'Hannah Weiss' }).locator('.words .tool').click();
+  ok('a save gets the cast’s own looks back', (await page.textContent('.who')).includes('black-framed glasses') && !/blonde/.test(await page.textContent('.who')), await page.textContent('.who'));
+  await g.tab('story');
   let n = likes.length, m = images.length;
-  next = gm('Juno takes off her glasses and looks at you.', Object.assign({ state: { contacts_add: [{ name: 'Juno Achterberg', age: 38, look: 'woman, 38, dark brown skin, blonde hair, huge bust' }] } }, shot('A slender woman with dark brown skin and long blonde hair sits at a steel desk in a charcoal suit under a green lamp, her pale eyes on the page, reading a file. A dark-skinned clerk waits at the door.', ['Juno Achterberg'])));
-  await g.say('I sit down across from Juno'); await still(page);
+  next = gm('Hannah takes off her glasses and looks at you.', Object.assign({ state: { contacts_add: [{ name: 'Hannah Weiss', age: 26, look: 'woman, 26, dark brown skin, blonde hair, huge bust' }] } }, shot('A slender woman with dark brown skin and long blonde hair sits at a steel desk in a charcoal jumper under a green lamp, her pale eyes on the page, reading a file. A dark-skinned clerk waits at the door.', ['Hannah Weiss'])));
+  await g.say('I sit down across from Hannah'); await still(page);
   s = await g.saved();
-  ok('the game master can’t rewrite her', s.contacts[0].look === JUNO && s.contacts[0].wear === 'charcoal suit, ivory high-necked blouse, grey gloves');
+  ok('the game master can’t rewrite her', s.contacts[0].look === HANNAH && s.contacts[0].wear === 'charcoal wool jumper, tartan skirt, ink on her hands');
   const p1 = last(likes);
-  ok('a picture that describes her wrongly is drawn from her record', p1.prompt.startsWith('A white woman of 38 (fair skin, black chin-length bob, dark brown eyes, thin round wire-rimmed glasses, average height, slender, medium bust) sits at a steel desk in a charcoal suit') && !/dark brown skin|blonde|pale eyes/.test(p1.prompt) && /her eyes on the page/.test(p1.prompt), p1.prompt);
+  ok('a picture that describes her wrongly is drawn from her record', p1.prompt.startsWith('A woman of 26 (fair skin, dark brown curly hair in a loose bun with stray curls, brown eyes, black-framed glasses, average height, slender, medium bust) sits at a steel desk in a charcoal jumper') && !/dark brown skin|blonde|pale eyes/.test(p1.prompt) && /her eyes on the page/.test(p1.prompt), p1.prompt);
   ok('a stranger beside her is left as described', /A dark-skinned clerk waits at the door/.test(p1.prompt));
   ok('and from her painting, without making a new portrait', likes.length === n + 1 && images.length === m && p1.images.length === 1 && /Picture 1 shows the woman/.test(p1.prompt));
-  ok('the player sees her name in the picture’s text, and none of the mistake', /^Juno sits at a steel desk in a charcoal suit/.test(last(s.log.filter((e) => e.pic)).pic.shot), last(s.log.filter((e) => e.pic)).pic);
+  ok('the player sees her name in the picture’s text, and none of the mistake', /^Hannah sits at a steel desk in a charcoal jumper/.test(last(s.log.filter((e) => e.pic)).pic.shot), last(s.log.filter((e) => e.pic)).pic);
   const direct = async (text) => { const f = page.locator('figure.plate').last(); if (!(await f.locator('.direct').count())) await f.locator('.ptools .pb', { hasText: 'Edit' }).click(); await f.locator('.direct textarea').fill(text); await f.locator('.direct .primary').click(); await still(page); };
   n = likes.length; m = images.length;
-  await direct('Juno at the window with long red hair, no glasses, laughing');
-  ok('in a picture you write yourself, your words win over the record', images.length === m + 1 && likes.length === n && /^A white woman of 38 \(fair skin, dark brown eyes, average height, slender, medium bust\) at the window with long red hair, no glasses, laughing/.test(last(images).prompt), last(images).prompt);
-  await direct('Juno at the window, laughing, her hair wet');
-  ok('and the next one is her again', likes.length === n + 1 && last(likes).prompt.startsWith('A white woman of 38 (fair skin, black chin-length bob, dark brown eyes, thin round') && /laughing, her hair wet/.test(last(likes).prompt), last(likes).prompt);
-  next = gm('She walks you to the lift.', shot('Juno and the protagonist wait at a lift, the protagonist in front. Juno’s hand rests on the rail.', ['Juno Achterberg', 'the protagonist']));
-  await g.say('I walk out with Juno'); await still(page);
-  const p2 = last(likes), body = (t) => (t.match(/white woman of 38 \([^)]*\)/) || [])[0];
+  await direct('Hannah at the window with long red hair, no glasses, laughing');
+  ok('in a picture you write yourself, your words win over the record', images.length === m + 1 && likes.length === n && /^A woman of 26 \(fair skin, brown eyes, average height, slender, medium bust\) at the window with long red hair, no glasses, laughing/.test(last(images).prompt), last(images).prompt);
+  await direct('Hannah at the window, laughing, her hair wet');
+  ok('and the next one is her again', likes.length === n + 1 && last(likes).prompt.startsWith('A woman of 26 (fair skin, dark brown curly hair in a loose bun with stray curls, brown eyes, black-framed glasses') && /laughing, her hair wet/.test(last(likes).prompt), last(likes).prompt);
+  next = gm('She walks you to the lift.', shot('Hannah and the protagonist wait at a lift, the protagonist in front. Hannah’s hand rests on the rail.', ['Hannah Weiss', 'the protagonist']));
+  await g.say('I walk out with Hannah'); await still(page);
+  const p2 = last(likes), body = (t) => (t.match(/woman of 26 \([^)]*\)/) || [])[0];
   ok('scene after scene she is the same, word for word', body(p2.prompt) && body(p2.prompt) === body(p1.prompt));
   ok('two people are told apart, with a portrait only for the one who has one', p2.images.length === 1 && /Picture 1 shows the woman\./.test(p2.prompt), p2.prompt);
-  ok('the game master is told her looks, and that they are fixed', g.rules().includes('Looks: ' + JUNO) && /Looks are fixed/.test(g.rules()) && g.last().includes('"look":"' + JUNO));
+  ok('the game master is told her looks, and that they are fixed', g.rules().includes('Looks: ' + HANNAH) && /Looks are fixed/.test(g.rules()) && g.last().includes('"look":"' + HANNAH));
   const older = last(chats).messages.filter((x) => x.role === 'assistant').map((x) => x.content).join('\n');
   ok('its own earlier slip isn’t repeated to it', /steel desk/.test(older) && !/with dark brown skin/.test(older), older);
 
@@ -85,7 +87,7 @@ run(async () => {
   let h1 = hesper(await g.saved());
   ok('what she left open is settled before the first picture', h1.look.startsWith('woman, 44, tan skin, grey braid') && [/eyes/, /height|tall|short/, /bust/].every((r) => r.test(h1.look)) && h1.wear === 'leather apron', h1);
   ok('once is not enough for a portrait', images.length === m + 1 && likes.length === n && /tan skin, grey braid/.test(last(images).prompt));
-  next = gm('Hesper waves.', Object.assign({ state: { contacts_add: [{ name: 'Hesper Lune', look: 'woman, 44, fair skin, black hair, blue eyes' }] } }, shot('Hesper waves from a skiff.', ['Hesper Lune'])));
+  next = gm('Hesper waves.', Object.assign({ state: { contacts_add: [{ name: 'Hesper Lune', look: 'woman, 44, fair skin, black hair, blue eyes' }] } }, shot('Hesper waves from a doorway.', ['Hesper Lune'])));
   await g.say('I wave back'); await still(page);
   const h2 = hesper(await g.saved());
   ok('later descriptions change nothing', h2.look === h1.look);
@@ -133,19 +135,19 @@ run(async () => {
   await card('Hesper Lune').locator('.looksbox .ghost', { hasText: 'Redo portrait' }).click(); await still(page);
   ok('and one tap makes a new one, read before it is sent', images.length === m + 1 && /silver crop, green eyes.*wearing a red coat/.test(last(images).prompt) && /silver crop/.test(last(screens)) && (await g.saved()).faces[h3.id] === h3.look);
   ok('nobody young has a portrait or a way to make one', (await card('Tess Arrow').locator('.face').count()) === 0 && (await card('Tess Arrow').locator('.words .tool').click(), await card('Tess Arrow').locator('.looksbox').count()) === 0);
-  await card('Juno Achterberg').locator('.words .tool').click();
-  await card('Juno Achterberg').locator('.looksbox .tool', { hasText: 'Change' }).click();
-  await page.fill('#lk-look', JUNO.replace('black chin-length bob', 'white chin-length bob')); await page.click('.looksbox .primary');
-  await g.tab('story'); await g.say('I think of Juno');
-  ok('the cast can be changed too, and the game master hears it everywhere', g.rules().includes('Looks: ' + JUNO.replace('black', 'white')) && !g.rules().includes('Looks: ' + JUNO));
+  if (!(await card('Hannah Weiss').locator('.looksbox').count())) await card('Hannah Weiss').locator('.words .tool').click();
+  await card('Hannah Weiss').locator('.looksbox .tool', { hasText: 'Change' }).click();
+  await page.fill('#lk-look', HANNAH.replace('dark brown curly', 'grey curly')); await page.click('.looksbox .primary');
+  await g.tab('story'); await g.say('I think of Hannah');
+  ok('the cast can be changed too, and the game master hears it everywhere', g.rules().includes('Looks: ' + HANNAH.replace('dark brown curly', 'grey curly')) && !g.rules().includes('Looks: ' + HANNAH));
   await g.tab('people');
   await g.shot('looks-people');
-  await card('Juno Achterberg').locator('.looksbox .tool', { hasText: 'Back to the original' }).click();
-  ok('and put back', (await g.saved()).contacts.find((p) => p.cast === 'juno').look === JUNO);
+  await card('Hannah Weiss').locator('.looksbox .tool', { hasText: 'Back to the original' }).click();
+  ok('and put back', (await g.saved()).contacts.find((p) => p.cast === 'hannah').look === HANNAH);
   ok('no sideways overflow (looks)', !(await g.overflow()));
   await g.ctx.close();
 
-  // ---- a life from build 3, with the player's own looks in free words ----
+  // ---- a life with the player's own looks in free words ----
   const old = midgame({ settings: { tone: 'explicit', pics: 'all' } }); old.pc = Object.assign({}, old.pc, { picLook: 'woman in her thirties, red hair, round glasses' }); delete old.pc.wear;
   g = await world.open({ save: old }); page = g.page; await g.resume();
   const tools = () => page.textContent('#tools'), hint = page.locator('#tools button', { hasText: 'Fill it in' });

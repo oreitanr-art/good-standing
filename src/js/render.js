@@ -5,20 +5,13 @@
     $('title').hidden = phase !== 'title'; $('create').hidden = phase !== 'create'; $('play').hidden = phase !== 'play';
     scenery();
   }
-  /* what the water behind the page shows */
+  /* the room behind the page, and what it sounds like */
   function scenery() {
-    /* the wants sheet is read by the lamp */
-    if ($('wantsSheet').open) { Water.set({ place: 'harbour', room: 1, title: 0, from: .06, to: .15, lid: .5, dim: .34, blur: 2.4 }); Sound.at('room'); return; }
-    const playing = state.phase === 'play' && !!state.pc, eff = playing ? effTide() : 1, near = playing && !!state.scene;
-    if (!playing) {
-      const t = state.phase === 'title';
-      Water.set({ place: 'harbour', line: .6, base: .6, tide: TIDE_RGB[1], room: 0, title: t ? 1 : 0, rip: 1, rain: 1, from: t ? .56 : .07, to: t ? .65 : .18, lid: t ? 4 : .5, dim: t ? .5 : .3, blur: t ? 1.9 : 2.6 });
-      Sound.at('harbour'); return;
-    }
-    /* bright behind the header, dimmed by the first line of the story. A king tide stands in the gap between them */
-    const wide = window.innerWidth > 760, H = window.innerHeight || 1, bar = $('hud').getBoundingClientRect(), foot = !near && bar.height ? clamp(bar.bottom / H, .1, .34) : .16;
-    Water.set({ place: state.world.district, line: eff === 3 ? foot + .005 : TIDE_LINE[eff], base: .8, tide: TIDE_RGB[eff], room: near ? 1 : 0, title: 0, rip: [.45, .8, 1.15, 1.7][eff], rain: state.world.district === 'sump' ? 0 : 1, from: near ? .1 : foot - .07, to: near ? .24 : foot + .02, lid: .46, dim: near ? .46 : wide ? .5 : .46, blur: near ? 2 : 1.7 });
-    Sound.at(near ? 'room' : state.world.district);
+    /* the wants sheet is read behind a closed door */
+    if ($('wantsSheet').open) { Backdrop.set({ back: 'house', level: 1, door: '#ffb6ca' }); Sound.at('room'); return; }
+    if (state.phase !== 'play' || !state.pc) { Backdrop.set({ back: state.phase === 'create' ? 'house' : 'title', level: 0 }); Sound.at('title'); return; }
+    const near = state.scene && personById(state.scene.who), back = placeNow().back;
+    Backdrop.set({ back: back, level: levelNow(), door: near ? doorOf(near) : '' }); Sound.at(near ? 'room' : back);
   }
   function pips(host, n, max) { host.textContent = ''; host.setAttribute('role', 'img'); host.setAttribute('aria-label', n + ' of ' + max); for (let i = 0; i < max; i++) host.append(el('i', i < n ? 'on' : '')); }
   function anchorScroll() {
@@ -48,7 +41,7 @@
   const btn = (cls, text, on) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', on); return b; };
   function doorLine(e) {
     const p = personById(e.who), n = el('div', 'door' + (e.open ? ' open' : ''));
-    n.append(el('p', '', e.open ? 'Slack water' : 'The tide comes back in'));
+    n.append(el('p', '', e.open ? 'The door closes' : 'The door opens again'));
     if (e.open) n.append(el('p', 'fine', 'You and ' + (p ? firstName(p) : 'company') + ', alone. Nothing outside needs you.'));
     return n;
   }
@@ -156,7 +149,7 @@
       state.suggestions.forEach((s) => { const b = btn('', s, () => playerAct(s)); b.dir = 'auto'; sugg.append(b); });
       const more = btn('plain', 'Carry on', carryOn); more.id = 'carryBtn'; sugg.append(more);
       const w = closeWith();
-      if (w) { const b = btn('alone', 'Be alone with ' + firstName(w), () => beginPrivate(w)); b.id = 'closeBtn'; const f = tinyFace(w); if (f) b.prepend(f); closer.append(b); }
+      if (w) { const b = btn('alone', 'Be alone with ' + firstName(w), () => beginPrivate(w)); b.id = 'closeBtn'; const f = tinyFace(w); if (f) b.prepend(f); closer.append(paintDoor(b, w)); }
     }
     if (closeNote) { const n = el('p', 'note warn', closeNote); n.setAttribute('role', 'alert'); closer.append(n); }
     if (state.note && !p) {
@@ -166,73 +159,57 @@
   }
   function growInput() { const act = $('act'); act.style.height = ''; if (act.value) act.style.height = Math.min(act.scrollHeight + 2, 150) + 'px'; }
   function renderHud() {
-    const pc = state.pc, w = state.world, p = state.scene && personById(state.scene.who), eff = p ? 0 : effTide(), f = forecast();
-    app.dataset.tide = String(eff); app.classList.toggle('near', !!p);
-    $('placeName').hidden = false; $('placeName').textContent = p ? firstName(p) : w.place;
-    const chip = $('tideChip'); chip.hidden = false; chip.disabled = !!p;
-    chip.textContent = p ? w.place : cap(LEVEL[eff]) + ' here. ' + f.label + ' in ' + f.scenes + (f.scenes === 1 ? ' scene' : ' scenes');
-    if (p) chip.removeAttribute('aria-label'); else chip.setAttribute('aria-label', chip.textContent + '. Open the city view');
-    pips($('hudHull'), pc.hull, pc.hullMax); $('hudHull').classList.toggle('low', pc.hull <= 2);
-    pips($('hudSalt'), pc.salt, 6); pips($('hudHeat'), pc.heat, 5);
-    $('hudScrip').textContent = String(pc.scrip);
+    const pc = state.pc, w = state.world, p = state.scene && personById(state.scene.who), at = nowAt(), big = isBig(at) && !p;
+    $('placeName').hidden = false; $('placeName').textContent = p ? firstName(p) : cap(w.spot.replace(/^the /i, ''));
+    const chip = $('clockChip'); chip.hidden = false; chip.disabled = !!p; chip.classList.toggle('big', big);
+    const week = at.over ? 'After term' : 'Week ' + at.week.n, hour = big ? 'Big night' : at.slot.name;
+    chip.textContent = ''; if (p) chip.append(w.spot); else chip.append(el('b', '', week), hour);
+    if (p) chip.removeAttribute('aria-label'); else chip.setAttribute('aria-label', week + '. ' + hour + '. Open the campus');
+    pips($('hudEnergy'), pc.energy, pc.energyMax); $('hudEnergy').classList.toggle('low', pc.energy <= 1);
+    pips($('hudRumour'), pc.rumour, RUMOUR_MAX); pips($('hudScrutiny'), pc.scrutiny, SCRUTINY_MAX);
+    $('hudCash').textContent = String(pc.cash);
     scenery();
   }
   function renderLedger() {
     const pc = state.pc;
     $('lgName').textContent = pc.name;
-    $('lgClass').textContent = pc.originName + ' ' + pc.callingName.toLowerCase();
+    $('lgClass').textContent = pc.originName + '. ' + pc.callingName + '.';
     fill($('lgStats'), STATS, (s) => { const tr = el('tr'); const th = el('th', '', cap(s)); th.scope = 'row'; tr.append(th, el('td', 'v', sign(pc.stats[s])), el('td', '', STAT_NOTE[s])); return tr; });
-    fill($('lgCarry'), ['Hull ' + pc.hull + ' of ' + pc.hullMax, 'Salt ' + pc.salt + ' of 6', 'Heat ' + pc.heat + ' of 5', 'Scrip ' + pc.scrip], (t) => el('li', '', t));
+    fill($('lgCarry'), ['Energy ' + pc.energy + ' of ' + pc.energyMax, 'Rumour ' + pc.rumour + ' of ' + RUMOUR_MAX, 'Scrutiny ' + pc.scrutiny + ' of ' + SCRUTINY_MAX, 'Cash ' + pc.cash], (t) => el('li', '', t));
     $('lgPerk').textContent = pc.perk;
     fill($('lgCond'), pc.conditions, (t) => el('li', '', t), 'None');
-    fill($('lgMarks'), pc.marks, (t) => el('li', '', t), 'Unmarked, so far');
     fill($('lgGear'), pc.gear, (t) => el('li', '', t), 'Nothing but your hands');
     renderMug();
   }
   function renderJob() {
     renderTale();
-    $('jbTitle').textContent = state.job ? state.job.title : 'No open docket';
-    $('jbObj').textContent = state.job ? state.job.objective : 'Work finds wreckers. Ask a pilot, or wait for trouble.';
+    $('jbTitle').textContent = state.job ? state.job.title : 'Nothing on the go';
+    $('jbObj').textContent = state.job ? state.job.objective : 'Something will come up. In this house it usually knocks.';
     $('jbRecord').start = state.lines;
     fill($('jbRecord'), state.chronicle.slice().reverse(), (t) => { const li = el('li', '', t); li.dir = 'auto'; return li; }, 'Nothing on the record yet');
-    fill($('jbDone'), state.jobsDone, (j) => el('li', '', j.title + (j.status === 'done' ? ', closed' : ', blown')), 'None yet');
+    fill($('jbDone'), state.jobsDone, (j) => el('li', '', j.title + (j.status === 'done' ? ', done' : ', fell through')), 'None yet');
   }
   const NS = 'http://www.w3.org/2000/svg';
   const sv = (tag, attrs, text) => { const n = document.createElementNS(NS, tag); Object.keys(attrs).forEach((k) => n.setAttribute(k, attrs[k])); if (text != null) n.textContent = text; return n; };
-  function buildCity() {
-    const svg = $('citySvg'); svg.textContent = '';
-    let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    let x = 4;
-    while (x < 246) {
-      const w = 7 + Math.floor(rnd() * 12), t = rnd(), h = 34 + Math.floor(t * t * 140);
-      svg.append(sv('rect', { x: x, y: 190 - h, width: w, height: h, 'class': 'tw' }));
-      if (190 - h < 60) for (let k = 0; k < 3; k++) svg.append(sv('rect', { x: x + 2 + Math.floor(rnd() * Math.max(1, w - 5)), y: 190 - h + 5 + Math.floor(rnd() * Math.max(1, 62 - (190 - h + 5))), width: 2, height: 2, 'class': 'win' }));
-      x += w + 3;
-    }
-    svg.append(sv('rect', { id: 'cityWater', x: 0, y: 152, width: 320, height: 38, 'class': 'water' }));
-    svg.append(sv('line', { x1: 0, x2: 320, y1: 70, y2: 70, 'class': 'rule' }), sv('line', { x1: 0, x2: 320, y1: 132, y2: 132, 'class': 'rule' }));
-    svg.append(sv('line', { id: 'cityLine', x1: 0, x2: 320, y1: 152, y2: 152, 'class': 'wline' }));
-    [['crown', 'Crown', 40], ['wrack', 'Wrack', 104], ['sump', 'Sump', 166]].forEach((b) => svg.append(sv('text', { id: 'cityLbl-' + b[0], x: 272, y: b[2] }, b[1])));
-    svg.append(sv('path', { id: 'cityHere', d: 'M-4 0 L0 -4 L4 0 L0 4 Z', 'class': 'here' }));
-    svg.append(sv('text', { id: 'cityTide', x: 6, y: 147, 'class': 'tide' }, 'Slack water'));
-  }
-  function renderCity() {
-    const w = state.world, base = baseTide(), eff = effTide(), f = forecast();
-    const y = [152, 130, 104, 76][base];
-    $('cityWater').setAttribute('y', y); $('cityWater').setAttribute('height', 190 - y);
-    $('cityLine').setAttribute('y1', y); $('cityLine').setAttribute('y2', y);
-    $('cityTide').setAttribute('y', y - 5); $('cityTide').textContent = baseLabel();
-    ['crown', 'wrack', 'sump'].forEach((d) => $('cityLbl-' + d).setAttribute('class', d === w.district ? 'cur' : ''));
-    $('cityHere').setAttribute('transform', 'translate(263 ' + ({ crown: 37, wrack: 101, sump: 163 }[w.district]) + ')');
-    let now = 'You are at ' + w.place + ', in ' + DISTRICTS[w.district].name.replace(/^The /, 'the ') + '. ' + baseLabel() + ' across the city';
-    if (eff !== base) now += ', running as ' + LEVEL[eff] + ' where you stand';
-    now += '. It turns to ' + f.label.toLowerCase() + ' in ' + f.scenes + ' scene' + (f.scenes === 1 ? '' : 's') + '.';
-    if (w.kingNext && f.label !== 'King tide') now += ' The next high water is forecast as a king tide.';
-    $('ctNow').textContent = now;
-    fill($('ctTable'), [0, 1, 2, 3], (i) => {
-      const tr = el('tr', i === eff ? 'now' : ''); const th = el('th', '', cap(LEVEL[i]) + (i === eff ? ' (here, now)' : '')); th.scope = 'row';
-      tr.append(th, el('td', 'n', sign(DRAW_MOD[i])), el('td', 'n', sign(WIRE_MOD[i]))); return tr;
+  /* the rooms of the house from the roof down, two to a floor where there are two */
+  const HOUSE_PLAN = ['greenhouse', 'rooms', 'common', 'laundry', 'quorum', 'bathhouse', 'tunnels'];
+  /* the Campus tab: the week, what the hour does to a roll, and where one can go. Below them is the canon, the same words the game master reads */
+  function renderCampus() {
+    const at = nowAt(), lvl = levelNow(), w = state.world, line = (host, l) => { const n = $(host); n.textContent = l; };
+    line('cpWeek', at.over ? 'After the term' : 'Week ' + at.week.n + ' of ' + WEEKS.length);
+    line('cpName', at.over ? 'Nobody has asked you to leave' : at.week.name);
+    line('cpNow', at.slot.name + (isBig(at) ? ', and a big night' : '') + '. ' + (at.over ? 'The days go on.' : 'The hour changes in ' + at.left + (at.left === 1 ? ' scene.' : ' scenes.'))
+      + (lvl !== (isBig(at) ? 3 : at.slot.level) ? ' Where you are it plays ' + (placeNow().off > 0 ? 'later' : 'earlier') + ' than the clock says.' : ''));
+    fill($('cpClauses'), clausesNow().slice().reverse(), (t, i) => el('li', i ? '' : 'now', t));
+    fill($('cpTable'), [0, 1, 2, 3], (i) => {
+      const tr = el('tr', i === lvl ? 'now' : ''), th = el('th', '', cap(LEVEL[i].replace(/^(by|in the|at|on a) /, '')) + (i === lvl ? ' (here, now)' : '')); th.scope = 'row';
+      tr.append(th, el('td', 'n', sign(MISCHIEF_MOD[i])), el('td', 'n', sign(FOCUS_MOD[i]))); return tr;
     });
+    const room = (k) => {
+      const p = PLACES[k], here = k === w.place, open = isOpen(k), n = el('li', here ? 'here' : open ? '' : 'shut'); n.dataset.place = k; n.dataset.back = p.back;
+      n.append(el('b', '', p.name), el('span', '', here ? 'You are here' : open ? 'Open' : at.week.n < (p.from || 1) ? 'Locked' : 'Shut now'), el('p', '', p.line)); return n;
+    };
+    fill($('cpHouse'), HOUSE_PLAN, room); fill($('cpOut'), Object.keys(PLACES).filter((k) => HOUSE_PLAN.indexOf(k) < 0), room);
   }
   function codex(host, rows) { host.textContent = ''; rows.forEach((r) => host.append(el('dt', '', r[0]), el('dd', '', r[1]))); }
   function seg(host, name, options, value, onPick) {
@@ -257,7 +234,7 @@
     seg($('mSpeed'), 'mSpeed', SPEEDS, S.speed, set('speed'));
     seg($('mStyle'), 'mStyle', STYLES, S.styleText === STYLE[S.style] ? S.style : '', (v) => { S.style = v; S.styleText = STYLE[v]; saveSettings(); renderSettings(); });
     setMark('mStyleText', S.styleText); setMark('mNote', state.note); setMark('mVol', String(S.volume));
-    $('mRead').checked = S.read; $('mMotion').checked = S.motion; $('mLike').checked = S.like;
+    $('mRead').checked = S.read; $('mLike').checked = S.like;
     const st = $('mText'), sc = $('mScene'), si = $('mImage'), vm = $('mVoiceModel');
     if (models.loaded && !models.drawn) {
       const story = models.text.slice().sort(storySort);
@@ -305,19 +282,22 @@
     if (back) { c.disabled = !ok; c.textContent = 'Continue as ' + stored.pc.name; }
     $('contNote').hidden = !back; $('contNote').textContent = back ? whereText(stored, 'Scene ') : '';
     $('titleNote').textContent = (!apiKey ? 'Save a Venice API key above to begin. ' : '') + (back ? 'A new life starts beside the one you have. ' : '') + 'The game master and the pictures run on your Venice key. Adults only: everyone in a sexual scene is an adult, and no real people.';
+    /* lives from the starter are still here, and "gone" would be the wrong thing to think */
+    const old = olderLives(), one = old === 1;
+    if (old) $('titleNote').textContent += ' ' + (one ? 'A life' : old + ' lives') + ' from the first starter, which played in another city, ' + (one ? 'is' : 'are') + ' still kept in this browser. This build can’t open ' + (one ? 'it' : 'them') + ', and leaves ' + (one ? 'it' : 'them') + ' alone.';
     renderLives(); renderWhere();
   }
   function render() {
     renderSettings(); renderKey(); renderWantsLine();
     if (state.phase !== 'play' || !state.pc) {
-      app.dataset.tide = '1'; app.classList.remove('near'); $('tideChip').hidden = true; $('placeName').hidden = true; renderTitle(); scenery(); return;
+      $('clockChip').hidden = true; $('placeName').hidden = true; renderTitle(); scenery(); return;
     }
-    renderHud(); renderLog(); renderComposer(); renderPeople(); renderLedger(); renderJob(); renderCity(); renderSaveNote(); if (tab === 'more') renderLives();
+    renderHud(); renderLog(); renderComposer(); renderPeople(); renderLedger(); renderJob(); renderCampus(); renderSaveNote(); if (tab === 'more') renderLives();
   }
   function setTab(t) {
     if (state.scene && t !== 'story') return;
     tab = t;
-    ['story', 'people', 'ledger', 'city', 'more'].forEach((n) => { $('view-' + n).hidden = n !== t; $('tab-' + n).setAttribute('aria-selected', String(n === t)); });
+    ['story', 'people', 'ledger', 'campus', 'more'].forEach((n) => { $('view-' + n).hidden = n !== t; $('tab-' + n).setAttribute('aria-selected', String(n === t)); });
     $('composer').hidden = t !== 'story';
     if (t === 'story') anchorScroll(); else { if (t === 'people') renderPeople(true); if (t === 'more') renderLives(); $('view-' + t).scrollTop = 0; }
   }

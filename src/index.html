@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Good Standing solo RPG</title>
-<meta name="description" content="Good Standing: a solo role-playing game in a flooded neon megacity, run by an AI game master on your own Venice key. Adults only.">
+<meta name="description" content="Good Standing: a solo campus comedy for adults, in a condemned house with twelve weeks to save it, run by an AI game master on your own Venice key. Adults only.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#061318">
+<meta name="theme-color" content="#7cc3ff">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src blob: data:; connect-src https://api.venice.ai; base-uri 'none'; form-action 'none'">
 <style>
 /* include styles/fonts.css */
@@ -19,18 +19,23 @@
 <style>
 /* include styles/shell.css */
 </style>
-<canvas id="water" aria-hidden="true"></canvas>
-<div id="waterStill" aria-hidden="true" hidden></div>
-<div id="app" data-tide="1" data-phase="title">
+<div id="backdrop" aria-hidden="true"></div>
+<div id="app" data-phase="title">
 <header class="top" id="top">
   <div class="where">
     <span class="brand">Good Standing</span>
     <h2 class="place" id="placeName" dir="auto" hidden></h2>
-    <button type="button" class="tidechip" id="tideChip" hidden></button>
+    <button type="button" class="clockchip" id="clockChip" hidden></button>
   </div>
   <div class="quick">
     <button type="button" class="icon" id="sndBtn" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.7 7.7 0 0 1 0 11"/><path class="mute" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button>
     <button type="button" class="icon" id="hideBtn" aria-label="Hide the game. Escape does the same"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.3-5.5 9-5.5S21 12 21 12s-3.3 5.5-9 5.5S3 12 3 12z"/><circle cx="12" cy="12" r="2.3"/><path d="M4.5 19.5l15-15"/></svg></button>
+  </div>
+  <div class="hud" id="hud">
+    <div class="meter"><span>Energy</span><div class="pips" id="hudEnergy"></div></div>
+    <div class="meter"><span>Rumour</span><div class="pips" id="hudRumour"></div></div>
+    <div class="meter"><span>Scrutiny</span><div class="pips" id="hudScrutiny"></div></div>
+    <div class="meter cash"><span>Cash</span><b id="hudCash">0</b></div>
   </div>
 </header>
 
@@ -64,14 +69,16 @@
 /* include js/helpers.js */
 /* include js/where.js */
 /* include js/assets.js */
-/* include js/world.js */
-/* include js/tide.js */
+/* include js/settings.js */
+/* include story/world.js */
+/* include story/term.js */
+/* include js/clock.js */
 /* include js/state.js */
-/* include js/water.js */
+/* include js/backdrop.js */
 /* include js/saving.js */
 /* include js/picture-store.js */
 /* include js/limits.js */
-/* include js/cast.js */
+/* include story/cast.js */
 /* include js/looks.js */
 /* include js/people.js */
 /* include js/arcs.js */
@@ -99,26 +106,22 @@
 })();
 </script>
 
-<!-- asset art/harbour.webp -->
-<!-- asset art/crown.webp -->
-<!-- asset art/wrack.webp -->
-<!-- asset art/sump.webp -->
-<!-- asset art/room.webp -->
-<!-- asset art/ines.webp -->
-<!-- asset art/tomas.webp -->
-<!-- asset art/oriel.webp -->
-<!-- asset art/maren.webp -->
-<!-- asset art/juno.webp -->
-<!-- asset art/kestrel.webp -->
+<!-- asset cast/maya.webp -->
+<!-- asset cast/lexi.webp -->
+<!-- asset cast/riley.webp -->
+<!-- asset cast/sofia.webp -->
+<!-- asset cast/hannah.webp -->
+<!-- asset cast/amber.webp -->
+<!-- asset cast/zoe.webp -->
+<!-- asset cast/imogen.webp -->
+<!-- asset cast/theo.webp -->
+<!-- asset cast/dot.webp -->
 <!-- asset sound/rain.mp3 -->
 <!-- asset sound/water.mp3 -->
 <!-- asset sound/drips.mp3 -->
 <!-- asset sound/hum.mp3 -->
 <!-- asset sound/bed.mp3 -->
 <!-- asset sound/title.mp3 -->
-<!-- asset sound/horn.mp3 -->
-<!-- asset sound/siren.mp3 -->
-<!-- asset sound/surge.mp3 -->
 <!-- asset sound/settle.mp3 -->
 <!-- asset sound/dice.mp3 -->
 <!-- asset sound/stamp.mp3 -->

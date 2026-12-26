@@ -1,13 +1,13 @@
   /* ---------- the term ----------
      Twelve weeks of six slots, two scenes to a slot. Everything here is either data or a sum with no side effects, so it can be tested
-     without the page. Stage 1 builds js/clock.js on top of it, in place of js/tide.js. */
+     without the page. js/clock.js turns it into the hour on the page. */
   const SCENES_PER_SLOT = 2;
   /* level: 0 day, 1 evening, 2 late, 3 a big night */
   const SLOTS = [
     { id: 'midday', name: 'Midweek, day', hour: 'day', level: 0 }, { id: 'midevening', name: 'Midweek, evening', hour: 'evening', level: 1 }, { id: 'midlate', name: 'Midweek, late', hour: 'late', level: 2 },
     { id: 'endday', name: 'Weekend, day', hour: 'day', level: 0 }, { id: 'endevening', name: 'Weekend, evening', hour: 'evening', level: 1 }, { id: 'endlate', name: 'Weekend, late', hour: 'late', level: 2 }
   ];
-  /* what the hour does to a roll, by level. The same sums as Kingtide's DRAW_MOD and WIRE_MOD */
+  /* what the hour does to a roll, by level: mischief goes better late, and careful work goes worse */
   const MISCHIEF_MOD = [-1, 0, 1, 2], FOCUS_MOD = [0, 0, -1, -2];
   /* big: the weekend's late slot is a big night. clause: what comes into force. sets: what it leaves behind. event: for the game master */
   const WEEKS = [

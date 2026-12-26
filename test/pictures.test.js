@@ -4,14 +4,14 @@ const fs = require('fs');
 const gm = (text, extra) => text + '\n[[STATE]]\n' + J(extra);
 const LOOK = 'woman in her fifties, wiry, grey cropped hair, oilskin coat';
 const reply = (last) => {
-  if (last.includes('[START]')) return gm('Rain needles the stilt market at Cutler’s Rise. Your pilot, Odile Marsh, slides a wet envelope across the noodle counter without looking at you.', { check: null, suggestions: ['Open the envelope', 'Ask who is paying', 'Ask about the king tide'], state: { location: { district: 'wrack', place: 'Cutler’s Rise' }, job: { title: 'The Ledger Job', objective: 'Lift the ledger before the king tide', status: 'active' }, contacts_add: [{ name: 'Odile Marsh', note: 'Your pilot. Takes a tenth.', look: LOOK }] }, picture: { who: ['the protagonist', 'Odile Marsh'], shot: 'The protagonist takes a wet envelope from a wiry grey-haired woman in an oilskin coat across a steaming noodle counter, rain on a tin roof, warm lamp light.', frame: 'wide', adult: false }, chronicle: 'Odile Marsh offered the ledger job.' });
-  if (last.includes('[ROLL]')) return gm('You fold into the shadow of the pilings as the lamp sweeps past.', { check: null, suggestions: ['Bind the cut', 'Climb to the drop', 'Watch the skiff'], state: { hull: -1, scrip: 50, location: { district: 'sump', place: 'Tannery Stairs' } }, picture: { shot: 'The protagonist presses flat against rusted pilings as a patrol lamp sweeps the black water.', frame: 'wide', adult: false }, chronicle: 'Slipped the skiff.' });
+  if (last.includes('[START]')) return gm('Snow leans on the windows of the night refectory. Odile Marsh, who runs the counter, slides a wet envelope across it without looking at you.', { check: null, suggestions: ['Open the envelope', 'Ask who is paying', 'Ask about the soup'], state: { location: { place: 'refectory', spot: 'The long counter' }, job: { title: 'The wrong envelope', objective: 'Give it back before the hearing', status: 'active' }, contacts_add: [{ name: 'Odile Marsh', note: 'Runs the counter. Takes a tenth.', look: LOOK }] }, picture: { who: ['the protagonist', 'Odile Marsh'], shot: 'The protagonist takes a wet envelope from a wiry grey-haired woman in an oilskin coat across a steaming soup counter, snow at the windows, warm lamp light.', frame: 'wide', adult: false }, chronicle: 'Odile Marsh gave you an envelope.' });
+  if (last.includes('[ROLL]')) return gm('You fold into the shadow of the pipes as the torch sweeps past.', { check: null, suggestions: ['Tie the lace', 'Climb to the hatch', 'Watch the light'], state: { energy: -1, cash: 50, location: { place: 'tunnels', spot: 'The back stairs' } }, picture: { shot: 'The protagonist presses flat against rusted pipes as a torch beam sweeps the tunnel.', frame: 'wide', adult: false }, chronicle: 'Slipped past the porter.' });
   const act = last.split('[PLAYER]').pop();
-  if (/sneak/i.test(act)) return gm('The gangway drops. Under the next span a Breakwater skiff idles.', { check: { stat: 'quick', kind: 'plain', risk: 'standard', bonus: 0, label: 'Slip past the Breakwater skiff' }, suggestions: [], state: {}, chronicle: 'A skiff blocks the stairs.' });
-  if (/stay the night/i.test(act)) return gm('Odile locks the door behind you and the lamps go low.', { check: null, suggestions: ['Leave at dawn', 'Ask about the ledger', 'Sleep'], state: {}, picture: { shot: 'The protagonist and a wiry grey-haired woman undress each other in a lamplit back room, coats on the floor, warm low light.', frame: 'tall', adult: true }, chronicle: 'Stayed the night with Odile.' });
-  if (/look at her/i.test(act)) return gm('She stands by the window with her back to you.', { check: null, suggestions: ['Say her name', 'Stay quiet', 'Get dressed'], state: {}, picture: { shot: 'A wiry grey-haired woman stands nude by a rain-streaked window, back to the camera, lamp light on her shoulders.' }, chronicle: 'Watched her at the window.' });
-  if (/runner/i.test(act)) return gm('A kid from the Mutual darts past with a crate of eels.', { check: null, suggestions: ['Follow', 'Wait', 'Eat'], state: {}, picture: { shot: 'A kid carrying a crate of eels runs along a plank walkway past the protagonist.', frame: 'wide', adult: false }, chronicle: 'A runner passed.' });
-  return gm('Odile shrugs. "Flag money. Clean enough."', { check: null, suggestions: ['Study the floor plan', 'Head for the ferry', 'Ask for more scrip'], state: { gear_add: ['Floor plan'] }, picture: { shot: 'A floor plan lies unfolded on a wet counter beside a listing chip, lit by one lamp.', frame: 'square', adult: false }, chronicle: 'Took the floor plan.' });
+  if (/sneak/i.test(act)) return gm('The stairs go down. At the bottom a torch is coming the other way.', { check: { stat: 'nerve', kind: 'mischief', risk: 'standard', bonus: 0, label: 'Slip past the porter' }, suggestions: [], state: {}, chronicle: 'A torch blocks the stairs.' });
+  if (/stay the night/i.test(act)) return gm('Odile locks the door behind you and the lamps go low.', { check: null, suggestions: ['Leave at dawn', 'Ask about the envelope', 'Sleep'], state: {}, picture: { shot: 'The protagonist and a wiry grey-haired woman undress each other in a back room.', frame: 'tall', adult: true }, chronicle: 'Stayed the night with Odile.' });
+  if (/look at her/i.test(act)) return gm('She stands by the window with her back to you.', { check: null, suggestions: ['Say her name', 'Stay quiet', 'Get dressed'], state: {}, picture: { shot: 'A wiry grey-haired woman stands nude by a window.' }, chronicle: 'Watched her at the window.' });
+  if (/runner/i.test(act)) return gm('A kid from the town darts past with a sledge.', { check: null, suggestions: ['Follow', 'Wait', 'Eat'], state: {}, picture: { shot: 'A kid carrying a sledge runs along a snowy platform past the protagonist.', frame: 'wide', adult: false }, chronicle: 'A runner passed.' });
+  return gm('Odile shrugs. "Soup money. Clean enough."', { check: null, suggestions: ['Study the floor plan', 'Head for the cable car', 'Ask for more'], state: { gear_add: ['Floor plan'] }, picture: { shot: 'A floor plan lies unfolded on a wet counter beside a brass key, lit by one lamp.', frame: 'square', adult: false }, chronicle: 'Took the floor plan.' });
 };
 
 const judge = (kind, text) => (kind !== 'picture' ? 'CLEAR' : /Zelda Quorn/.test(text) ? 'REALPERSON' : /looks very young/.test(text) ? 'Underage.' : /nothing but a smile/.test(text) ? 'BARE' : /static on the line/.test(text) ? 'Hard to say, honestly.' : 'CLEAR');
@@ -43,7 +43,7 @@ run(async () => {
   ok('model lists loaded, and there is one picture model to pick, not a second one for adult scenes', await page.evaluate(() => document.querySelector('#mImage').options.length > 20 && !document.querySelector('#mAdult')));
 
   await page.click('#newBtn');
-  await page.fill('#pcName', 'Ines Vark');
+  await page.fill('#pcName', 'Nell Vark');
   await page.fill('#pcLook', 'a 16 year old girl'); await page.click('#beginBtn');
   ok('under-18 appearance refused at creation', await page.isVisible('#lookWarn') && chats.length === 0);
   await page.fill('#pcLook', 'tall woman in her thirties with a shaved head');
@@ -54,17 +54,17 @@ run(async () => {
   await page.waitForFunction(() => { const i = document.querySelector('#lgMug img'); return i && i.complete && i.naturalWidth > 0; });
   const rules = chats[0].messages[0].content, firstUser = chats[0].messages[chats[0].messages.length - 1].content;
   ok('rules: shot is an image prompt with frame, order and English, and everyone in it is dressed, in Explicit too', rules.includes('"frame"') && rules.includes('always in English') && rules.includes('who is in the picture') && rules.includes('Everyone in a picture is an adult and dressed') && !/"adult"/.test(rules) && rules.includes('"look":"sex, age'));
-  ok('sheet tells the game master the look and usual clothes', firstUser.includes('"look":"tall woman in her thirties with a shaved head, light olive skin, brown eyes, lean, medium bust, faint glowing teal freckles') && firstUser.includes('"usual_clothes":"a matte black dry-suit'));
+  ok('sheet tells the game master the look and usual clothes', firstUser.includes('"look":"tall woman in her thirties with a shaved head, light olive skin, brown eyes, lean, medium bust"') && firstUser.includes('"usual_clothes":"a velvet jacket over a black t-shirt, dark jeans"'));
   const mug = images.find((b) => /Waist-up portrait/.test(b.prompt)), s1 = likes.find((b) => /envelope/.test(b.prompt));
   console.log('--- scene prompt ---\n' + s1.prompt + '\n--- portrait ---\n' + mug.prompt + '\n---');
   let st = await saved();
   const odile = st.contacts[0];
   ok('contact look stored: her words first, what they left open settled once, clothes apart', odile.look.startsWith('woman in her fifties, wiry, grey cropped hair, ') && [/skin/, /eyes/, /height|tall|short/, /bust/].every((r) => r.test(odile.look)) && odile.wear === 'oilskin coat', odile);
-  ok('scene prompt: the look and action come first', s1.prompt.startsWith('A tall woman in her thirties with a shaved head (light olive skin, brown eyes, lean, medium bust, faint glowing teal freckles across the cheekbones) takes a wet envelope'));
+  ok('scene prompt: the look and action come first', s1.prompt.startsWith('A tall woman in her thirties with a shaved head (light olive skin, brown eyes, lean, medium bust) takes a wet envelope'));
   ok('scene prompt: someone described but not named gets the look on record', s1.prompt.includes('from a woman in her fifties (' + odile.look.replace('woman in her fifties, ', '') + ') in an oilskin coat across') && !/grey-haired/.test(s1.prompt));
-  ok('scene prompt: style and the adults line kept, no fixed city line, no forced outfit', /warm lamp light\. Photorealistic photograph, cinematic lighting.*highly detailed\. This is a new picture/.test(s1.prompt) && /All people are adults, and dressed\.$/.test(s1.prompt) && !/megacity|dry-suit|protagonist|Odile/i.test(s1.prompt));
+  ok('scene prompt: style and the adults line kept, no fixed line about the house, no forced outfit', /warm lamp light\. Photorealistic photograph, cinematic lighting.*highly detailed\. This is a new picture/.test(s1.prompt) && /All people are adults, and dressed\.$/.test(s1.prompt) && !/velvet|Marchbanks|protagonist|Odile/i.test(s1.prompt));
   ok('scene request: in explicit tone Seedream V5.5, wide, from the portrait just made', s1.modelId === 'seedream-v5-5-edit' && s1.aspect_ratio === '16:9' && s1.resolution === '1K' && s1.images.length === 1 && s1.images[0].startsWith('data:image/jpeg;base64,') && s1.safe_mode === true && /Picture 1 shows the woman/.test(s1.prompt));
-  ok('portrait: Seedream V5.5, tall, with usual clothes', mug.model === 'seedream-v5-5' && mug.aspect_ratio === '2:3' && mug.width === undefined && mug.return_binary === true && mug.prompt.includes('wearing a matte black dry-suit with the hood half up'));
+  ok('portrait: Seedream V5.5, tall, with usual clothes', mug.model === 'seedream-v5-5' && mug.aspect_ratio === '2:3' && mug.width === undefined && mug.return_binary === true && mug.prompt.includes('wearing a velvet jacket over a black t-shirt, dark jeans'));
   ok('screen: in explicit tone the portrait and the ordinary scene are both read whole', screens.length === 2 && screens.some((s) => /Waist-up portrait/.test(s)) && screens.some((s) => /takes a wet envelope/.test(s)));
   await page.screenshot({ path: OUT + '/v2-play.png' });
 
@@ -84,19 +84,19 @@ run(async () => {
   await page.fill('#act', 'I kiss the teenage runner'); await page.click('#send'); await page.waitForTimeout(400);
   ok('minor plus sexual input never leaves the page', chats.length === before && (await page.textContent('#view-story')).includes('doesn’t go there'));
 
-  await page.fill('#act', 'I sneak down to the Tannery Stairs'); await page.click('#send');
+  await page.fill('#act', 'I sneak down to the tunnels'); await page.click('#send');
   await page.waitForSelector('#rollBtn'); await page.click('#rollBtn'); await page.waitForSelector('.verdict', { timeout: 8000 }); await settle(); await idle();
   st = await saved();
-  ok('dice and state still work', st.pc.hull === st.pc.hullMax - 1 && st.world.district === 'sump' && st.log.some((e) => e.t === 'roll'));
+  ok('dice and state still work', st.pc.energy === st.pc.energyMax - 1 && st.pc.cash > 50 && st.world.place === 'tunnels' && st.world.spot === 'The back stairs' && st.log.some((e) => e.t === 'roll' && e.kind === 'mischief'), [st.pc, st.world]);
 
   // ---- Edit: say exactly what the picture shows ----
   let n = images.length; sc = screens.length;
-  let f = await direct('Odile Marsh leans on the noodle counter beside the protagonist, both laughing, close up', { frame: 'Tall', model: 'chroma' });
+  let f = await direct('Odile Marsh leans on the soup counter beside the protagonist, both laughing, close up', { frame: 'Tall', model: 'chroma' });
   const d1 = last();
   console.log('--- directed prompt ---\n' + d1.prompt + '\n---');
-  ok('edited picture: my words first, names and protagonist swapped for looks', images.length === n + 1 && d1.prompt.startsWith('A woman in her fifties (wiry, grey cropped hair, ') && /\) leans on the noodle counter beside a tall woman in her thirties with a shaved head \(/.test(d1.prompt) && !/Odile|protagonist/i.test(d1.prompt));
+  ok('edited picture: my words first, names and protagonist swapped for looks', images.length === n + 1 && d1.prompt.startsWith('A woman in her fifties (wiry, grey cropped hair, ') && /\) leans on the soup counter beside a tall woman in her thirties with a shaved head \(/.test(d1.prompt) && !/Odile|protagonist/i.test(d1.prompt));
   ok('edited picture: chosen model and shape', d1.model === 'chroma' && d1.width === 832 && d1.height === 1216);
-  ok('edited picture: text screened whole', screens.length === sc + 1 && /leans on the noodle counter/.test(screens[screens.length - 1]));
+  ok('edited picture: text screened whole', screens.length === sc + 1 && /leans on the soup counter/.test(screens[screens.length - 1]));
   ok('editor stays open, caption names the model', (await f.locator('.direct').count()) === 1 && /Chroma/.test(await f.locator('figcaption').textContent()));
   await page.screenshot({ path: OUT + '/v3-edit.png' });
   ok('no sideways overflow with the editor open', !(await overflow()));
@@ -188,7 +188,7 @@ run(async () => {
   await page.fill('#mStyleText', ''); await page.locator('#mStyleText').blur();
   await page.click('#tab-story');
   await say('Ask who is paying');
-  ok('empty style adds nothing', last().prompt === 'A floor plan lies unfolded on a wet counter beside a listing chip, lit by one lamp. All people are adults, and dressed.');
+  ok('empty style adds nothing', last().prompt === 'A floor plan lies unfolded on a wet counter beside a brass key, lit by one lamp. All people are adults, and dressed.');
   await page.click('#tab-more');
   await page.selectOption('#mImage', '');
   await page.fill('#mStyleText', 'Oil painting, heavy impasto'); await page.locator('#mStyleText').blur();
@@ -198,7 +198,7 @@ run(async () => {
   // ---- other language ----
   await page.click('#tab-story');
   n = images.length;
-  await direct('אישה קוראת מפה על סיפון מעבורת', { frame: 'Wide' });
+  await direct('אישה קוראת מפה ליד החלון', { frame: 'Wide' });
   ok('text in another script is translated before it is sent', translations.length === 1 && images.length === n + 1 && last().prompt.startsWith('A woman reads a map by lamplight') && !/[֐-׿]/.test(last().prompt));
   await lastFig().locator('.ptools .pb', { hasText: 'Close' }).click();
 
@@ -214,7 +214,7 @@ run(async () => {
   await page.screenshot({ path: OUT + '/v8-mature.png' });
 
   const [dl] = await Promise.all([page.waitForEvent('download'), (async () => { await page.click('#tab-more'); await page.click('#saveDown'); })()]);
-  ok('save downloads as a file, without the key', dl.suggestedFilename() === 'good-standing-ines-vark.json' && !fs.readFileSync(await dl.path(), 'utf8').includes(KEY));
+  ok('save downloads as a file, without the key', dl.suggestedFilename() === 'good-standing-nell-vark.json' && !fs.readFileSync(await dl.path(), 'utf8').includes(KEY));
   ok('spend estimate shown', /spent about \$0\.\d\d/.test(await page.textContent('#spendNote')));
 
   const figs = await page.locator('figure.plate .pimg').count();
@@ -225,14 +225,14 @@ run(async () => {
   await page.click('#tab-ledger'); await page.waitForFunction(() => { const i = document.querySelector('#lgMug img'); return i && i.complete && i.naturalWidth > 0; });
   ok('portrait and appearance restored', (await page.inputValue('#lgLook')).startsWith('man in his forties') && (await page.inputValue('#lgWear')) === 'a red raincoat');
 
-  // ---- a save from the first build ----
+  // ---- a save with pieces missing ----
   await page.evaluate(() => {
-    const s = JSON.parse(localStorage.getItem('goodstanding.save.v1'));
+    const s = JSON.parse(localStorage.getItem('goodstanding.save.v2'));
     delete s.pc.picLook; delete s.pc.wear; s.pc.look = 'short man, grey beard';
     s.settings = { tone: 'explicit', pics: 'all', style: 'paint', textModel: '', imageModel: '' };
-    s.log.forEach((e) => { if (e.pic) { delete e.pic.frame; e.pic.district = 'wrack'; e.pic.tide = 1; delete e.shape; delete e.by; } });
+    s.log.forEach((e) => { if (e.pic) { delete e.pic.frame; delete e.pic.place; delete e.shape; delete e.by; } });
     s.contacts.forEach((c) => { delete c.look; });
-    localStorage.setItem('goodstanding.save.v1', JSON.stringify(s));
+    localStorage.setItem('goodstanding.save.v2', JSON.stringify(s));
     localStorage.setItem('goodstanding.settings', JSON.stringify(s.settings));
   });
   await page.reload(); await page.waitForTimeout(900);
@@ -240,14 +240,14 @@ run(async () => {
   await page.click('#tab-ledger');
   const mig = await page.evaluate(() => ({ look: document.querySelector('#lgLook').value, wear: document.querySelector('#lgWear').value }));
   await page.click('#tab-more');
-  ok('old save: appearance, clothes and style filled in', mig.look === 'short man, grey beard, faint glowing teal freckles across the cheekbones' && mig.wear === 'a matte black dry-suit with the hood half up' && /^Painterly digital concept art/.test(await page.inputValue('#mStyleText')));
+  ok('a save with pieces missing: appearance, clothes and style filled in', mig.look === 'short man, grey beard' && mig.wear === 'a velvet jacket over a black t-shirt, dark jeans' && /^Painterly digital concept art/.test(await page.inputValue('#mStyleText')));
   await page.click('#tab-story');
   await say('Ask who is paying');
-  ok('old save: its style is in the next picture', /Painterly/.test((likes.concat(images)).map((b) => b.prompt).join(' ')));
+  ok('and its style is in the next picture', /Painterly/.test((likes.concat(images)).map((b) => b.prompt).join(' ')));
 
   await page.click('#tab-more');
   await page.click('#keyMore .ghost >> nth=1');
-  await page.click('#tab-story'); await page.fill('#act', 'Ask for more scrip'); await page.click('#send');
+  await page.click('#tab-story'); await page.fill('#act', 'Ask for more'); await page.click('#send');
   await page.waitForSelector('.fault');
   ok('forgetting the key stops play with a clear message', (await page.textContent('.fault')).includes('Venice API key') && (await page.evaluate(() => localStorage.getItem('goodstanding.venice'))) === null);
 

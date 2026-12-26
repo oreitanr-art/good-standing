@@ -31,15 +31,12 @@
   const imgLabel = (m) => m.name + (m.unc ? ' · 18+' : '') + ' · $' + m.usd;
 
   /* what the prompt says about people. How a name turns into a look is in looks.js */
-  function defaultLook(look, origin) {
-    const t = ORIGIN_LOOK[origin] || '', mine = trim(clip(look, LOOK_MAX - t.length - 2));
-    return (mine || 'an adult') + (t ? ', ' + t : '');
-  }
+  const defaultLook = (look) => trim(clip(look, LOOK_MAX)) || 'an adult';
   function pcLook() { return trim(clip(state.pc.picLook, LOOK_MAX)) || 'an adult'; }
   /* everyone is photographed the same way: dressed, and to the waist, so that build shows as well as face */
   function portraitOf(p) {
     const wear = trim(str(p.wear, WEAR_MAX)) || 'plain dark clothes';
-    return { subject: 'Waist-up portrait of ' + lookText(p) + ', wearing ' + wear + ', three-quarter view, looking past the camera, soft key light, blurred city lights behind', people: [], frame: 'tall', pick: '', mine: true };
+    return { subject: 'Waist-up portrait of ' + lookText(p) + ', wearing ' + wear + ', three-quarter view, looking past the camera, soft key light, blurred lamplight behind', people: [], frame: 'tall', pick: '', mine: true };
   }
   const pcPortrait = () => portraitOf({ me: 1, look: pcLook(), pro: readPro('', pcLook()), wear: state.pc.wear });
   /* subject first, style last, and the adults line always survives the length limit */
@@ -386,7 +383,7 @@
   function saveLook() {
     const pc = state.pc, made = bodyOf($('lgLook').value, $('lgWear').value), note = $('lookNote');
     if (!made) { note.hidden = false; note.textContent = 'Characters here are adults, ' + PARTNER_AGE + ' or over. Change the description to save it.'; note.className = 'note warn'; return; }
-    pc.picLook = whoFirst(made.look) || defaultLook(pc.look, pc.origin); pc.wear = made.wear;
+    pc.picLook = whoFirst(made.look) || defaultLook(pc.look); pc.wear = made.wear;
     note.className = 'note'; $('lgLook').value = pc.picLook; $('lgWear').value = pc.wear;
     save(); renderMug();
     note.textContent = 'Saved. Every new picture and scene goes by it. ' + (note.hidden ? '' : note.textContent); note.hidden = false;
