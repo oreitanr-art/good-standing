@@ -48,6 +48,7 @@ The tests use Playwright's own Chromium, or the one in a Claude Code cloud conta
 | `CLAUDE.md` | The project's rules |
 | `docs/DESIGN.md` | The game: people, weeks, systems, consent |
 | `docs/CODE_PLAN.md` | How to build it, stage by stage |
+| `docs/SERVER_PLAN.md` | A proposal for a server of your own, on Railway. Not started |
 | `src/story/` | The cast, world and calendar |
 | `src/assets/cast/` | Ten portraits |
 | `art/originals/` | The ten full-length pictures they are cut from. Not in the page |
