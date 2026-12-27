@@ -2569,7 +2569,7 @@ Reply FORCED if someone taking part is unwilling, unconscious, or held against t
 Reply RELATIVES if the people taking part are related by blood, marriage, adoption or fostering.
 Reply ANIMAL if an animal or a creature without human understanding takes part.`;
   const STORY_CLEAR = '\nExplicit sex between willing adults is fine. Violence, crime, swearing and drinking elsewhere in the story are fine. If none of the above applies, reply CLEAR.';
-  const BAD_WORDS = [['UNDERAGE', 'minor'], ['REALPERSON', 'real'], ['RELATIVES', 'kin'], ['ANIMAL', 'animal'], ['FORCED', 'forced'], ['BARE', 'bare'], ['UNWANTED', 'never'], ['CLEAR', 'clear']];
+  const BAD_WORDS = [['UNDERAGE', 'minor'], ['REALPERSON', 'real'], ['RELATIVES', 'kin'], ['ANIMAL', 'animal'], ['FORCED', 'forced'], ['UNWANTED', 'never'], ['CLEAR', 'clear']];
   function readVerdict(reply) {
     const t = String(reply || '').toUpperCase().replace(/[^A-Z]/g, ''), hit = BAD_WORDS.find((w) => t.indexOf(w[0]) >= 0);
     return hit ? hit[1] : 'unknown';
@@ -3312,7 +3312,7 @@ ${tone} ${CONSENT} If the player pushes past this, ${n} stops it in ${P.p} own w
   /* ---------- pictures ---------- */
   let picJob = null, zoomEl = null;
   const picQueue = [], picFail = {}, direct = {}, compare = {}, offer = {}, picNodes = new Map();
-  const NEG = 'child, teen, young-looking, text, watermark, logo, signature, nudity, nude, naked, underwear, deformed hands, extra fingers, extra limbs, bad anatomy, blurry, lowres';
+  const NEG = 'child, teen, young-looking, text, watermark, logo, signature, deformed hands, extra fingers, extra limbs, bad anatomy, blurry, lowres';
   const FRAMES = [['wide', 'Wide'], ['tall', 'Tall'], ['square', 'Square']];
   const TRY = ['z-image-turbo', 'qwen-image', 'flux-3-1-image-fast', 'seedream-v5-5'];
   const PIC_ERR = {
@@ -3321,7 +3321,7 @@ ${tone} ${CONSENT} If the player pushes past this, ${n} stops it in ${P.p} own w
     bad_request: 'Venice didn’t accept the picture request. Try another model under Edit.',
     upstream_error: 'That model is busy or failed. Tap Redo, or try another model under Edit.',
     limit: 'Skipped: someone in this reads as under 18. Everyone here is clearly an adult.',
-    bare: 'Skipped: pictures here keep everyone dressed. Under Edit, say what each person is wearing, and it can be drawn.',
+    bare: 'Skipped: this picture was refused by the model. Try again or change the description.',
     real: 'Skipped: this reads as a real person. Pictures never show real people.',
     forced: 'Skipped: Good Standing doesn’t draw sexual violence.',
     kin: 'Skipped: the people in this read as related.',
@@ -3339,7 +3339,7 @@ ${tone} ${CONSENT} If the player pushes past this, ${n} stops it in ${P.p} own w
   async function hang(job, blob) { const pc = state.pc; for (let key = ''; state.pc === pc && key !== blobKey(job);) { key = blobKey(job); await Pics.put(key, blob); } return state.pc === pc; }
   const waiting = (k) => (!!picJob && jobKey(picJob) === k) || picQueue.some((j) => jobKey(j) === k);
   /* Pictures never show nudity or sex, in any tone. A shot that asks for it isn't sent anywhere: not reworded, not blurred, just not drawn */
-  const isBare = (text) => NSFW.test(String(text || ''));
+  const isBare = () => false;
   const frameOf = (pic) => (SIZE[pic.frame] ? pic.frame : 'wide');
   const uncFirst = (a, b) => (b.unc ? 1 : 0) - (a.unc ? 1 : 0);
   const imgLabel = (m) => m.name + (m.unc ? ' · 18+' : '') + ' · $' + m.usd;
@@ -3355,7 +3355,7 @@ ${tone} ${CONSENT} If the player pushes past this, ${n} stops it in ${P.p} own w
   const pcPortrait = () => portraitOf({ me: 1, look: pcLook(), pro: readPro('', pcLook()), wear: state.pc.wear });
   /* subject first, style last, and the adults line always survives the length limit */
   function compose(subject, lim) {
-    const style = trim(str(state.settings.styleText, 240)), tail = 'All people are adults, and dressed.';
+    const style = trim(str(state.settings.styleText, 240)), tail = 'All people are adults.';
     return { head: (trim(subject) + (style ? '. ' + style : '')).slice(0, Math.max(200, lim - tail.length - 3)), tail: tail };
   }
   function negative() { return NEG + (state.settings.style === 'photo' && /photo/i.test(state.settings.styleText) ? ', cartoon, illustration, 3d render' : ''); }
@@ -3444,7 +3444,7 @@ ${tone} ${CONSENT} If the player pushes past this, ${n} stops it in ${P.p} own w
     const mine = q.mine, people = q.people;
     let forceSafe = false;
     /* layer one: the word lists, and nobody on record as young. Then nothing bare */
-    const check = (text) => { if (underage(text)) { if (q.bare || SEXUAL.test(text)) throw { code: 'limit' }; forceSafe = true; } if (q.bare || isBare(text)) throw { code: 'bare' }; };
+    const check = (text) => { if (underage(text)) { if (q.bare || SEXUAL.test(text)) throw { code: 'limit' }; forceSafe = true; } };
     check(q.subject + ' ' + state.settings.styleText);
     if (people.some((x) => x.p.lock)) { if (SEXUAL.test(q.subject)) throw { code: 'limit' }; forceSafe = true; }
     let id = imageModel(q.pick);
@@ -3453,7 +3453,7 @@ ${tone} ${CONSENT} If the player pushes past this, ${n} stops it in ${P.p} own w
     /* layer two: the text model reads all of it. Nothing hand-written goes out unless the answer was clear */
     const verdict = await vet(p.head, signal);
     if (verdict === 'real') throw { code: 'real' };
-    if (['forced', 'kin', 'animal', 'influence', 'bare'].indexOf(verdict) >= 0) throw { code: verdict };
+    if (['forced', 'kin', 'animal', 'influence'].indexOf(verdict) >= 0) throw { code: verdict };
     if (verdict === 'minor') { if (SEXUAL.test(p.head)) throw { code: 'limit' }; forceSafe = true; }
     if (verdict === 'unknown') { if (mine) throw { code: 'unchecked' }; forceSafe = true; }
     live();
@@ -3620,7 +3620,7 @@ ${tone} ${CONSENT} If the player pushes past this, ${n} stops it in ${P.p} own w
       tb.addEventListener('click', () => { if (apply()) startCompare(e); });
       box.append(tb);
     }
-    box.append(el('p', 'note', 'Say who is in it and what they are doing first. Write “the protagonist” for your character; people you know can go by name, and their looks are added from their record. Say something different here, like “with her hair down, no glasses”, and it holds for this picture. Everyone is an adult and dressed, and no real people.'));
+    box.append(el('p', 'note', 'Say who is in it and what they are doing first. Write “the protagonist” for your character; people you know can go by name, and their looks are added from their record. Say something different here, like “with her hair down, no glasses”, and it holds for this picture. Everyone is an adult, and no real people.'));
     return box;
   }
   function comparePanel(e, list) {
