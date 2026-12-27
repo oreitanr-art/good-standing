@@ -109,7 +109,7 @@
     if (h.id === 'someone') addPerson(fromCast(first)); else if (first) state.crossing = first.key;
     show('play'); setTab('story'); Sound.play('stamp');
     runTurn('[START] New campaign. Opening premise: ' + brief + (h.id === 'someone'
-      ? '\nOpen in the middle of this. It belongs to the two of them: let ' + firstName(first) + ' speak first, let them talk, and let it take its time. There is no job yet. Leave "job" out of the state block until one comes up by itself, and put the location in.'
+      ? '\nOpen in the middle of this. It belongs to the two of them: let ' + firstName(first) + ' speak first and let them talk. There is no job yet. Leave "job" out of the state block until one comes up by itself, and put the location in.'
       : '\nOpen in a specific place in or around Marchbanks House with the character already in the middle of something. Put the location and the job into the state block.'
         + (first ? '\nBring in ' + first.name + ' in this scene or the next, with a reason of their own to be there, and add them with "contacts_add" when they appear.' : ''))
       /* the perk of whoever transferred under a cloud */
@@ -139,6 +139,32 @@
     $('beginBtn').addEventListener('click', beginGame); onEnter($('createSheet'), beginGame);
     const act = $('act'), go = () => { if (!busy) playerAct(act.value); else if (ctl) ctl.abort(); };
     $('send').addEventListener('click', go);
+    const jarBtn = $('jarBtn'), jarCard = $('jarCard'), jarText = $('jarText');
+    if (jarBtn) jarBtn.addEventListener('click', () => {
+      const d = drawDare();
+      jarText.textContent = d ? d.text + (d.with ? ' (needs someone here who says yes)' : '') : 'The jar is empty for this week.';
+      jarCard.hidden = false;
+    });
+    if ($('jarPass')) $('jarPass').addEventListener('click', () => { jarText.textContent = passDare(); });
+    if ($('jarDo')) $('jarDo').addEventListener('click', () => {
+      const line = doDare();
+      if (line) { act.value = line.replace(/^\[DARE\] /, ''); jarCard.hidden = true; }
+    });
+    if ($('jarClose')) $('jarClose').addEventListener('click', () => { jarCard.hidden = true; });
+    if ($('jarWrite')) $('jarWrite').addEventListener('click', () => {
+      const ok = writeDare($('jarOwn').value);
+      jarText.textContent = ok ? 'Your dare is in the jar. Do it or pass.' : 'That dare can’t be kept.';
+    });
+    const chatBtn = $('chatBtn'), chatCard = $('chatCard'), chatList = $('chatList');
+    if (chatBtn) chatBtn.addEventListener('click', () => {
+      if (!state.settings.chat) { state.settings.chat = true; saveSettings(); chatSeed(); }
+      chatCard.hidden = !chatCard.hidden;
+      chatList.innerHTML = '';
+      (state.chat || []).slice(-8).forEach((m) => {
+        const p = document.createElement('p'); p.className = 'note'; p.textContent = m.from + ': ' + m.text; chatList.appendChild(p);
+      });
+      $('chatNote').textContent = chatOn() ? 'House chat is on.' : 'Chat is off.';
+    });
     act.addEventListener('input', growInput);
     act.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !thumbs()) { e.preventDefault(); if (!$('send').disabled) go(); }
