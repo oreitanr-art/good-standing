@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path'), os = require('os');
 run(async () => {
   let queue = [];
   const world = await start({ reply: () => (queue.length ? queue.shift() : gm('Snow on the roof.')) });
-  const { ok, chats } = world;
+  const { ok, chats, images, likes, asks } = world, spent = () => chats.length + images.length + likes.length + asks.length;
   const life = (gid, name, extra) => { const s = midgame(Object.assign({ gid, savedAt: Date.now() - 864e5 }, extra)); s.pc = Object.assign({}, s.pc, { name }); return s; };
   const held = (g) => g.page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('goodstanding.life.v2.')).map((k) => JSON.parse(localStorage.getItem(k))));
   const put = (g, list) => g.page.evaluate((l) => l.forEach((s) => localStorage.setItem('goodstanding.life.v2.' + s.gid, JSON.stringify(s))), list);
@@ -159,6 +159,105 @@ run(async () => {
   ok('and it lists that one', (await slip(g, 'Dov Harrow').count()) === 1);
   await page.click('#wipeAsk'); await page.click('#wipeYes'); await titled(g);
   ok('ending a life in the old tab leaves the other tab’s alone', (await g.saved()).pc.name === 'Dov Harrow' && (await held(g)).length === 0);
+  await g.ctx.close();
+
+  // ---- the same life in two windows, a tab and the app on the home screen ----
+  /* a window that nobody looks at does nothing by itself, and neither does this */
+  const look = (w, yes) => w.page.evaluate((y) => { Object.defineProperty(document, 'visibilityState', { value: y ? 'visible' : 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }, yes);
+  const moves = (s) => s.log.filter((e) => e.t === 'you').map((e) => /(\w+)\W*$/.exec(e.text)[1]).join();
+  queue = []; g = await world.open({ save: life('gtest', 'Dov Harrow', { settings: { tone: 'mature', pics: 'all' } }) }); page = g.page; await g.resume(); await look(g, false);
+  queue = [gm('Maya climbs. The lamps go by.', { picture: { shot: 'Maya on the stairs.', frame: 'wide' } })]; await g.say('I carry it upstairs'); await page.waitForSelector('figure.plate img'); await page.waitForFunction(() => /"img":1/.test(localStorage.getItem('goodstanding.save.v2')));
+  const app = await world.open({ beside: g }); await app.resume(); await app.say('I knock twice');
+  await app.tab('more'); await app.page.click('#wantsBtn'); await app.page.fill('#wsNeverOwn', 'marzipan'); await app.page.click('#wsDone');
+  const paid = spent(); await look(g, true); ok('a window that is looked at again goes on from what the other one played', /knock twice/.test(await g.story()) && /in another window\. Here it has caught up/.test(await g.story()), (await g.story()).slice(-400));
+  await page.waitForTimeout(300); ok('and that alone asks Venice for nothing', spent() === paid, spent() - paid);
+  await look(app, false); await g.say('I count slowly');
+  ok('it is still one life, and a limit set over there counts here', (await held(g)).length === 0 && moves(await g.saved()) === 'back,upstairs,twice,slowly' && /marzipan/.test(J(chats[chats.length - 1])), moves(await g.saved()));
+
+  await app.tab('story'); await app.say('I whistle'); now = await g.saved(); list = await held(g);
+  ok('when both have gone on, both stay', list.length === 1 && moves(now) === 'back,upstairs,twice,slowly' && moves(list[0]) === 'back,upstairs,twice,whistle' && now.gid === 'gtest' && list[0].gid !== 'gtest', [moves(now), list.map(moves)]);
+  await app.page.waitForFunction(() => document.querySelectorAll('figure.plate img[src^="blob:"]').length === 3); const drawn = (await pics(app)).filter((k) => k.startsWith(list[0].gid + ':'));
+  ok('and the one that came second says so. Every picture it shows came along', /in two windows at once, so now there are two of it/.test(await app.story()) && (await app.page.locator('figure.plate').count()) === 3 && drawn.length === 3, drawn);
+  await app.page.locator('#tools .tool', { hasText: 'Another take' }).click(); await app.ready(); await app.page.locator('#tools .tool', { hasText: 'Undo' }).click();
+  ok('neither another take nor undo brings the old name back', J(await g.saved()) === J(now) && (await held(g)).length === 1 && moves((await held(g))[0]) === 'back,upstairs,twice', [(await held(g)).map((s) => [s.gid, moves(s)])]);
+  await look(g, false); await look(g, true); ok('a window that has missed nothing says nothing', !/another window|two windows/.test(await g.story()));
+
+  await g.ctx.close(); g = await world.open({ save: life('gtest', 'Dov Harrow') }); page = g.page; await put(g, [life('gb', 'Second One')]); await page.reload(); await titled(g); await look(g, false);
+  const over = await world.open({ beside: g }); await over.resume(); await over.say('I climb out');
+  await page.click('#contBtn'); await g.ready(); ok('going on from the title starts where the other window has got to', moves(await g.saved()) === 'back,out' && /climb out/.test(await g.story()));
+  await page.reload(); await titled(g); await look(g, false); await over.say('I climb back in'); await slip(g, 'Second One').locator('button', { hasText: 'Open' }).click(); await g.ready();
+  list = await held(g); ok('and opening another life there keeps all of it', (await g.saved()).pc.name === 'Second One' && list.length === 1 && moves(list[0]) === 'back,out,in', list.map(moves));
+
+  /* an old window that has nothing of its own to add */
+  const open = async (w, name) => { await w.tab('more'); await slip(w, name).locator('button', { hasText: 'Open' }).click(); await w.ready(); await w.tab('story'); };
+  await look(over, false); await open(g, 'Dov Harrow'); await g.say('I sneeze'); await open(over, 'Second One');
+  list = await held(g); ok('an old window that only puts its life aside leaves the newer one there, and doesn’t make two of it', (await over.saved()).pc.name === 'Second One' && list.length === 1 && list[0].gid === 'gtest' && moves(list[0]) === 'back,out,in,sneeze', list.map((s) => [s.gid, moves(s)]));
+  await open(over, 'Dov Harrow'); await over.say('I nod'); await g.tab('more'); await page.click('#wipeAsk'); await page.click('#wipeYes'); await titled(g);
+  now = await g.saved(); ok('erasing a life in an old window doesn’t take what was played in the other one since', now.gid === 'gtest' && moves(now) === 'back,out,in,sneeze,nod' && /Dov Harrow’s life had gone further in another window/.test(await page.textContent('#shelfTitle')) && /Continue as Dov Harrow/.test(await page.textContent('#contBtn')), [moves(now), await page.textContent('#title')]);
+
+  /* side by side on a computer */
+  await look(g, true); await look(over, true); await g.resume(); await over.say('I yawn'); await page.waitForFunction(() => /I yawn[^]*Snow on the roof/.test(document.querySelector('#view-story').textContent));
+  await page.fill('#act', 'half a thought'); await over.say('I stretch'); await page.waitForFunction(() => /I stretch/.test(document.querySelector('#view-story').textContent));
+  ok('two windows side by side stay one life, and what is being typed stays', (await page.inputValue('#act')) === 'half a thought' && (await held(g)).length === 1 && moves(await g.saved()).endsWith('nod,yawn,stretch'), (await held(g)).map(moves));
+  /* a picture is still being drawn in one while the other goes on */
+  let come; const waits = new Promise((r) => { come = r; }); await page.fill('#act', ''); await page.evaluate(() => document.querySelector('#mPics-all').click()); await look(over, false); await page.route(/\/image\//, async (r) => { await waits; await r.fallback(); });
+  queue = [gm('Maya waves from the landing.', { picture: { shot: 'Maya on the landing.', frame: 'wide' } })]; await g.say('I wave up'); await look(g, false); await look(over, true); await over.say('I walk on'); come();
+  await page.waitForFunction(() => /I walk on/.test(document.querySelector('#view-story').textContent)); const wave = (await g.saved()).log.find((e) => /from the landing/.test(e.text));
+  for (const w of [g, over]) await w.page.waitForSelector('.plate[data-id="' + wave.id + '"] img[src^="blob:"]'); now = await g.saved();
+  ok('a picture that is finished in an old window comes along into the newer story, and shows in both', (await held(g)).length === 1 && moves(now).endsWith('stretch,up,on') && now.log.find((e) => e.id === wave.id).img === 1, [(await held(g)).map(moves), moves(now)]);
+  /* and the other way round: this one goes on while the other is still drawing */
+  let come2; const waits2 = new Promise((r) => { come2 = r; }); await over.page.route(/\/image\//, async (r) => { await waits2; await r.fallback(); }); await look(g, false);
+  queue = [gm('Theo looks up from the stove.', { picture: { shot: 'Theo at the stove.', frame: 'wide' } })]; await over.say('I look in'); await look(over, false); await look(g, true); await page.waitForFunction(() => /I look in/.test(document.querySelector('#view-story').textContent));
+  let answer; queue = [new Promise((r) => { answer = () => r(gm('You sit. The kettle takes its time.')); })]; await g.send('I sit down'); come2(); await over.page.waitForFunction(() => /"img":1/.test(JSON.stringify(JSON.parse(localStorage.getItem('goodstanding.save.v2')).log.slice(-2)))); answer(); await g.ready();
+  now = await g.saved(); const stove = now.log.find((e) => /from the stove/.test(e.text));
+  ok('nor does one that is finished in the other window while this one is already writing on make two of it', (await held(g)).length === 1 && moves(now).endsWith('on,in,down') && stove.img === 1, [(await held(g)).map(moves), moves(now), stove]);
+  await page.waitForSelector('.plate[data-id="' + stove.id + '"] img[src^="blob:"]'); await look(over, true); await over.page.waitForFunction(() => /I sit down/.test(document.querySelector('#view-story').textContent));
+  await over.tab('more'); await over.page.click('#wipeAsk'); await over.page.click('#wipeYes'); await titled(over); ok('and one that is erased with both open is gone', !/gtest/.test(J([await g.page.evaluate(() => localStorage.getItem('goodstanding.save.v2'))].concat(await held(g)))), await held(g));
+  /* Both write at the very same instant, each without having seen the other. Chrome lets the later text stand, so the other window has to notice */
+  await g.ctx.close(); g = await world.open({ save: life('gtest', 'Dov Harrow') }); page = g.page; await g.resume(); const twin = await world.open({ beside: g }), from = await g.saved(); await g.say('I look down');
+  await twin.page.evaluate(([k, s]) => { s.log.push({ t: 'you', text: 'I look up' }, { t: 'gm', id: 900, text: 'A gull looks back.' }); Object.assign(s, { seq: 900, savedAt: Date.now(), hands: { wtwin1: 1 } }); localStorage.setItem(k, JSON.stringify(s)); }, ['goodstanding.save.v2', from]);
+  await page.waitForFunction(() => /in two windows at once/.test(document.querySelector('#view-story').textContent)); now = await g.saved(); list = await held(g);
+  ok('two windows that write at the same instant lose nothing either', moves(now) === 'back,up' && now.gid === 'gtest' && list.length === 1 && moves(list[0]) === 'back,down', [moves(now), list.map(moves)]);
+  await twin.resume(); await twin.page.locator('#act').fill(''); await twin.say('I wave at it'); await look(g, true); ok('and each goes on by itself', moves(await g.saved()) === 'back,up,it' && (await held(g)).length === 1 && moves((await held(g))[0]) === 'back,down', [moves(await g.saved()), (await held(g)).map(moves)]);
+  /* the same, but the later text is only an older one, put back by the other window for a reason of its own. That needs no second life */
+  const older = await g.saved(); await twin.say('I whistle'); await page.evaluate(([k, s]) => localStorage.setItem(k, JSON.stringify(s)), ['goodstanding.save.v2', older]);
+  await twin.page.waitForFunction(() => /I whistle/.test(localStorage.getItem('goodstanding.save.v2'))); await page.waitForTimeout(100); ok('nor does an older version that comes to stand over a newer one', moves(await g.saved()) === 'back,up,it,whistle' && (await held(g)).length === 1, [moves(await g.saved()), (await held(g)).map(moves)]);
+  /* rewriting over there what was played here is not such a case */
+  await open(g, 'Dov Harrow'); await g.say('I hum'); await twin.page.waitForFunction(() => /I hum/.test(document.querySelector('#view-story').textContent)); await twin.page.locator('#tools .tool', { hasText: 'Edit' }).click(); await twin.page.fill('#editText', 'The hum carries.'); await twin.page.click('.edit .primary');
+  await page.waitForFunction(() => /The hum carries/.test(document.querySelector('#view-story').textContent)); ok('a reply that is rewritten in the other window is rewritten here as well', moves(await g.saved()) === 'back,up,it,whistle,hum' && (await held(g)).length === 1, [moves(await g.saved()), (await held(g)).map(moves)]);
+  await g.ctx.close();
+
+  /* The move that was written over is in this window alone, and it can be closed at any moment. So nothing makes it wait: not a picture that is
+     still being drawn, and not that somebody is looking at the other window */
+  for (const seen of [true, false]) {
+    g = await world.open({ save: life('gonce', 'Dov Harrow', { settings: { tone: 'explicit', pics: 'all' } }) }); page = g.page; await g.resume(); const second = await world.open({ beside: g }), start = await g.saved(); await page.route(/\/image\//, () => { /* it never comes */ });
+    queue = [gm('Riley waves from the roof.', { picture: { shot: 'Riley on the roof.', frame: 'wide' } })]; await g.say('I look down'); await look(g, seen);
+    await second.page.evaluate(([k, s]) => { s.log.push({ t: 'you', text: 'I look up' }, { t: 'gm', id: 900, text: 'A gull looks back.' }); Object.assign(s, { seq: 900, savedAt: Date.now(), hands: { wtwin1: 1 } }); localStorage.setItem(k, JSON.stringify(s)); }, ['goodstanding.save.v2', start]);
+    await second.page.waitForTimeout(400); list = (await held(second)).concat(await second.saved()).map(moves).sort(); ok(seen ? 'a move that was written over is kept at once, even while a picture is still being drawn' : 'and in a window nobody looks at', J(list) === J(['back,down', 'back,up']), list); await g.ctx.close();
+  }
+
+  /* Two windows that write at the same instant can leave two versions under one name, one in play and one on the shelf. Nobody sees the second one,
+     but what only that one knows isn't written over */
+  for (const [more, count] of [[{ wtwin1: 2 }, 2], [{}, 1]]) {
+    g = await world.open({ save: life('gtwo', 'Dov Harrow', { hands: { wtwin1: 1 } }) }); page = g.page; const stray = life('gtwo', 'Dov Harrow', { hands: Object.assign({ wtwin1: 1 }, more) }); stray.log.push({ t: 'you', text: 'I look away' }, { t: 'gm', id: 900, text: 'A gull looks back.' });
+    await put(g, [stray]); await g.resume(); await g.say('I look down'); await g.tab('more'); await page.click('#anotherBtn'); await begin(g, 'Second Try'); await g.ready(); list = (await held(g)).map(moves).sort();
+    ok(count > 1 ? 'a version that another window left under the same name is kept as well' : 'unless it knows nothing new', J(list) === J(count > 1 ? ['back,away', 'back,down'] : ['back,down']), list); await g.ctx.close();
+  }
+
+  /* The disk takes its time over a picture, and just then the life splits off under a name of its own */
+  g = await world.open({ save: life('gslow', 'Dov Harrow', { settings: { tone: 'explicit', pics: 'all' } }) }); page = g.page; await g.resume(); const near = await world.open({ beside: g }); await near.resume();
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put, begin = IDBDatabase.prototype.transaction, set = Storage.prototype.setItem, there = new Set(); Object.assign(window, { __drawn: 0, __early: [] });
+    /* listens before the page itself does */
+    IDBDatabase.prototype.transaction = function (...a) { const t = begin.apply(this, a); t.names = []; t.addEventListener('complete', () => t.names.forEach((k) => there.add(k))); return t; };
+    IDBObjectStore.prototype.put = function (v, k) { const r = put.call(this, v, k), s = this, hold = () => { if (!window.__go) s.get('nothing').onsuccess = hold; }; window.__drawn++; s.transaction.names.push(k); hold(); return r; };
+    /* every life that is written down with a picture that isn't on the disk yet */
+    Storage.prototype.setItem = function (k, v) { if (/"img":1/.test(v)) { const l = JSON.parse(v); l.log.forEach((e) => { if (e.img && !there.has(l.gid + ':' + e.id)) window.__early.push(l.gid + ':' + e.id); }); } return set.call(this, k, v); };
+  });
+  queue = [gm('Riley waves from the roof.', { picture: { shot: 'Riley on the roof.', frame: 'wide' } })]; await g.say('I look up'); await page.waitForFunction(() => window.__drawn > 0); await page.waitForTimeout(100);
+  await near.page.waitForFunction(() => /I look up/.test(document.querySelector('#view-story').textContent)); await look(g, false); await near.say('I wave'); await g.say('I climb'); await page.evaluate(() => { window.__go = 1; });
+  await page.waitForSelector('figure.plate img[src^="blob:"]'); await page.waitForTimeout(100); const early = await page.evaluate(() => window.__early); ok('no life says it has a picture before that is on the disk', !early.length, early);
+  now = (await held(g)).concat(await g.saved()).find((s) => /climb$/.test(moves(s))); const roof = now.log.find((e) => /from the roof/.test(e.text)); ok('and it goes along into a life that splits off at that moment', now.gid !== 'gslow' && roof.img === 1 && (await pics(g)).indexOf(now.gid + ':' + roof.id) >= 0, [now.gid, roof, await pics(g)]);
   await g.ctx.close();
 
   // ---- a browser that keeps nothing ----

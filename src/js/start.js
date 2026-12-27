@@ -1,5 +1,5 @@
   function start() {
-    stored = loadLocal();
+    reread();
     state = newState();
     try { state.adult = localStorage.getItem(LS_ADULT) === '1'; } catch (e) { state.adult = false; }
     try { const s = JSON.parse(localStorage.getItem(LS_SET) || 'null'); if (s && typeof s === 'object') state.settings = fixSettings(Object.assign({}, s)); } catch (e) { /* defaults */ }

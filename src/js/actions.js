@@ -121,14 +121,17 @@
   }
 
   function wire() {
-    const adult = $('adult');
+    const adult = $('adult'), again = () => { if (document.visibilityState === 'visible') follow(); else holdOn(); };
+    /* this window is looked at again, or another one has just kept something */
+    document.addEventListener('visibilitychange', again); ['focus', 'pageshow', 'storage'].forEach((ev) => window.addEventListener(ev, again));
     adult.checked = state.adult;
     adult.addEventListener('change', () => { state.adult = adult.checked; try { localStorage.setItem(LS_ADULT, adult.checked ? '1' : '0'); } catch (e) { /* not kept */ } renderTitle(); });
     $('newBtn').addEventListener('click', () => { if ($('adult').checked && apiKey) anotherLife(); });
     $('anotherBtn').addEventListener('click', anotherLife);
     $('branchBtn').addEventListener('click', branchLife);
     $('contBtn').addEventListener('click', () => {
-      if (!$('adult').checked || !apiKey || !stored) return;
+      /* another window may have put another life here since. The button says so now, and that one wasn't asked for */
+      const who = stored && stored.gid; follow(); if (!$('adult').checked || !apiKey || !stored || stored.gid !== who) return;
       let next = null; try { next = hydrate(JSON.parse(JSON.stringify(stored))); } catch (e) { lifeNote = CLOSED; renderTitle(); return; }
       enter(next); render();
     });

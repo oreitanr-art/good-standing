@@ -1,26 +1,29 @@
   /* ---------- saving ---------- */
   /* At the owner's own address every life is also kept in a safe, sealed. js/safe.js does that, and only the page there has it: it takes all of
      these over. In the file they do nothing, and what happens in this browser stays in it */
-  const none = () => null, Safe = { on: false, start: none, show: none, aside: none, looking: () => false, kept: none, erased: none, drew: none, branched: none, find: async () => null };
+  const none = () => null, Safe = { on: false, start: none, show: none, aside: none, looking: () => false, kept: none, erased: none, drew: none, branched: none, nowCalled: () => [], find: async () => null };
   function snap() { const s = JSON.parse(JSON.stringify(state)); s.log = s.log.slice(-120); s.savedAt = Date.now(); return s; }
+  function textAt(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function loadLocal() {
     try { const raw = localStorage.getItem(LS_KEY); if (!raw) return null; const s = JSON.parse(raw); if (!isLife(s)) return null; if (!s.gid) s.gid = 'g' + (s.savedAt || 0).toString(36); return s; }
     catch (e) { return null; }
   }
   function save() {
     if (state.phase !== 'play' || !state.pc || redoing) return;
-    const s = snap(); state.savedAt = s.savedAt; stored = s;
-    try { localStorage.setItem(homeOf(s.gid), JSON.stringify(s)); localOK = true; } catch (e) { localOK = false; }
+    const other = theirs(), on = wentOn(); if (other) { if (!on && !blind(other)) { stored = other; setTimeout(follow, 0); return; } apart(); }
+    if (on) count(); const s = snap(), raw = JSON.stringify(s); state.savedAt = s.savedAt; stored = s;
+    try { localStorage.setItem(homeOf(s.gid), raw); localOK = true; wrote = raw; stood = s; } catch (e) { localOK = false; }
     Safe.kept();
   }
   function saveSettings() { try { localStorage.setItem(LS_SET, JSON.stringify(state.settings)); } catch (e) { /* not kept */ } save(); Safe.kept(); }
-  /* ends the life in play. The others stay */
+  /* ends the life in play. The others stay, and so does this one when another window has played on with it: that wasn't what was erased here */
   async function wipe() {
     await settled();
-    const gid = state.gid; try { localStorage.removeItem(homeOf(gid)); } catch (e) { /* nothing stored */ }
-    clearDesk(); Pics.forget(gid); Safe.erased(gid);
+    const further = theirs(), gid = state.gid, name = state.pc.name;
+    if (!further) { Safe.erased(gid); try { localStorage.removeItem(homeOf(gid)); } catch (e) { /* nothing stored */ } Pics.forget(gid); }
+    clearDesk(); if (further) lifeNote = name + '’s life had gone further in another window before you erased it here, so it stays.';
     state = Object.assign(newState(), { adult: state.adult, settings: state.settings });
-    stored = loadLocal(); if (!stored && !Shelf.keys().length && !olderLives()) Pics.clear();
+    reread(); if (!stored && !Shelf.keys().length && !olderLives()) Pics.clear();
     show('title'); render();
   }
   /* wants and limits stay out of the file unless the player ticks the box beside the button */

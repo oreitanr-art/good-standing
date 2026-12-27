@@ -129,8 +129,17 @@ Every stage ends with `npm test` green, the server's tests included. They run it
 - **No settings file for Railway.** It stops reading `railway.json` on 1 January 2027, so the healthcheck and the backups are switched on by hand, once.
 - **An open page renews itself** when a new build is there: on the title, or when you come back to it. Never while you type or in a private scene.
 - **A forgotten passphrase** has a way out: a new disk, and every device brings its lives back.
+- **Two windows count like two devices.** A tab and the app on the home screen can have the same life open. The one behind catches up, and when both went on there are two lives. This is in the file version too, because it could lose moves the same way.
+- **Erasing takes a life only as far as this device knew it.** When it was played further somewhere else, it comes back with those moves.
+- **After an older copy of the disk is put back,** every device adds what it has that is newer, limits included. No limit is lost that way.
+- **The wait at the door** is for whoever guessed wrong, so a stranger who keeps guessing can't lock you out of a new device. After thousands of wrong tries from many places everybody waits, for a minute at most.
 
-**Still open:** logging out your other devices ends their login, and can't take away what they already hold.
+**Still open:**
+
+- It has not run on Railway or on a real phone yet.
+- Logging out your other devices ends their login, and can't take away what they already hold.
+- When a life is erased on one device and goes on in another, that one keeps its story. Pictures it had never shown are gone and can be drawn again.
+- Two windows of one browser can write within the same few hundredths of a second. The one that was written over puts its move back at once. Only if it is closed in that very moment is the move gone.
 
 ### S2. The switchboard
 

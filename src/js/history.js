@@ -1,7 +1,8 @@
   /* ---------- going back: undo, other takes, edits ----------
      Snapshots are kept in memory only, as text. A move is what the player does plus everything that follows from it, its roll
-     included, so taking a move back returns every number, and asking for another take never re-rolls the dice. */
-  const UNDO_CAP = 10, TAKE_CAP = 3, NOT_STORY = ['settings', 'adult', 'phase', 'savedAt', 'faces', 'kept'];
+     included, so taking a move back returns every number, and asking for another take never re-rolls the dice. What a life is called stays out
+     of them: it can become a second life in the middle of a move, and nothing may bring the old name back. */
+  const UNDO_CAP = 10, TAKE_CAP = 3, NOT_STORY = ['gid', 'split', 'settings', 'adult', 'phase', 'savedAt', 'faces', 'kept', 'hands'];
   /* redoing: while a reply is written again the story has stepped back, and nothing is saved until it is whole once more */
   let past = [], takes = null, redoing = false;
   const seen = new Map();

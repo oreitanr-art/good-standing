@@ -1,7 +1,7 @@
 // The server on its own, without a browser: the one login, the safe, what is written to its disk, and the daily copy.
 // test/safe.test.js plays the game on it. Nothing here leaves this machine.
 const fs = require('fs'), os = require('os'), path = require('path'), http = require('http'), crypto = require('crypto');
-const { test, before, after } = require('node:test'), assert = require('node:assert/strict');
+const { test, before, after } = require('node:test'), assert = require('node:assert/strict'), { DatabaseSync } = require('node:sqlite');
 const ROOT = path.join(__dirname, '..'), SITE = path.join(ROOT, 'dist', 'server'), DAY = 864e5;
 const PASS_KEY = 'k'.repeat(43), MARK = 'm'.repeat(22), CODE = '4821 7731';
 
@@ -73,6 +73,19 @@ test('whoever asks is told apart by the address the front door names, and never 
   assert.equal((await plain.enter()).status, 429, 'without a front door the header counts for nothing');
 });
 
+test('a stranger who goes on guessing from many addresses never keeps the owner out', async () => {
+  const from = (n) => ({ cookie: '', 'x-real-ip': '203.0.' + (n >> 8) + '.' + (n & 255) }), home = (n) => ({ cookie: '', 'x-real-ip': '198.51.100.' + n }), t = await open({ more: { proxied: true } }); await t.first();
+  for (let i = 0; i < 130; i++) await t.enter('w'.repeat(43), from(i));
+  assert.equal((await t.enter(PASS_KEY, home(1))).status, 200, 'whoever hasn’t been wrong gets in');
+  const slip = await t.enter('w'.repeat(43), home(2)); assert.equal(slip.status, 403); assert.ok(slip.said.wait > 0 && slip.said.wait <= 60, 'one slip meanwhile costs a minute, not an hour');
+  assert.equal((await t.enter(PASS_KEY, home(2))).status, 429); t.clock += 61e3; assert.equal((await t.enter(PASS_KEY, home(2))).status, 200);
+  /* thousands of addresses in a day are no longer somebody with a few of them. Then everyone gets one try a minute between them */
+  const db = new DatabaseSync(path.join(t.dir, 'safe.db')); db.exec("UPDATE tries SET wrong = 6000 WHERE who = CAST('everyone' AS BLOB)"); db.close();
+  await t.enter('w'.repeat(43), from(900)); assert.equal((await t.enter('w'.repeat(43), from(901))).status, 429); assert.equal((await t.enter(PASS_KEY, home(3))).status, 429); t.clock += 61e3; assert.equal((await t.enter(PASS_KEY, home(3))).status, 200);
+  const bare = await open({ more: { proxied: true } }), guess = (code, n) => bare.knock({ code, mark: MARK, rounds: 600000, key: PASS_KEY }, from(n)); for (let i = 0; i < 100; i++) await guess('0000 0000', i);
+  assert.equal((await guess(CODE, 200)).status, 429, 'the short code of the first visit is guarded more strictly'); bare.clock += 61e3; assert.equal((await guess(CODE, 200)).status, 200);
+});
+
 test('the login is a cookie no script can read, and it can be ended here or everywhere else', async () => {
   const t = await settled(), first = t.cookie, set = (await t.enter()).heads.get('set-cookie');
   assert.match(set, /^__Host-door=[\w-]{43}; Path=\/; Secure; HttpOnly; SameSite=Strict; Max-Age=7776000$/);
@@ -116,9 +129,25 @@ test('it keeps the last twenty versions of a life, and the last one of each day 
   const kept = (await t.ask('GET', '/safe/life/g1/versions')).said; assert.deepEqual([kept.length, kept[0].n, kept[19].n, kept[0].label], [20, 26, 7, 'label25']); assert.equal((await t.ask('GET', '/safe/life/g1/3')).status, 404);
 });
 
+test('it can say whether a version a device still has came before the one it holds, however long ago, and also after a copy was put back', async () => {
+  const t = await settled(), after = async (base) => (await t.ask('GET', '/safe/life/g1', undefined, { 'x-base': base })).heads.get('x-follows'), last = () => 'tag-number-' + n; let n = 0;
+  await t.put('g1', '', last()); for (let i = 0; i < 60; i++) { t.clock += 60e3; const base = last(); n++; await t.put('g1', base, last()); }
+  assert.equal((await t.ask('GET', '/safe/life/g1/1')).status, 404, 'the first one itself is long gone'); assert.deepEqual([await after('tag-number-0'), await after('tag-number-59'), await after('tag-of-another'), await after('')], ['1', '1', null, null]);
+  fs.mkdirSync(t.dir + '/copy'); await t.close(); fs.copyFileSync(path.join(t.dir, 'safe.db'), path.join(t.dir, 'copy', 'safe.db'));
+  const u = await open({ dir: t.dir }); await u.enter(); await u.put('g1', last(), 'tag-on-monday'); await u.close(); fs.copyFileSync(path.join(t.dir, 'copy', 'safe.db'), path.join(t.dir, 'safe.db'));
+  const v = await open({ dir: t.dir }); await v.enter(); await v.put('g1', last(), 'tag-after-the-copy'); const says = (base) => v.ask('GET', '/safe/life/g1', undefined, { 'x-base': base }).then((r) => r.heads.get('x-follows'));
+  assert.deepEqual([await says(last()), await says('tag-on-monday')], ['1', null], 'what was played before the copy was put back isn’t taken for an earlier version of this');
+});
+
+test('erasing takes only the version the device knew. One that was played somewhere else since stays', async () => {
+  const t = await settled(), erase = (base) => t.ask('DELETE', '/safe/life/g1', undefined, base ? { 'x-base': base } : {}); await t.put('g1', '', 'tag-aaaaaa'); await t.put('g1', 'tag-aaaaaa', 'tag-bbbbbb');
+  for (const base of ['tag-aaaaaa', '']) assert.deepEqual([(await erase(base)).status, (await t.ask('GET', '/safe/life/g1')).heads.get('x-tag')], [409, 'tag-bbbbbb']);
+  assert.deepEqual([(await erase('tag-bbbbbb')).status, (await t.ask('GET', '/safe')).said.gone], [200, ['g1']]); assert.equal((await erase('tag-bbbbbb')).status, 200, 'and twice is no trouble');
+});
+
 test('a life that was erased is gone for good, pictures and all, and stays gone when an old device brings it back', async () => {
   const t = await settled(); await t.put('g1', '', 'tag-aaaaaa'); await t.ask('PUT', '/safe/pic/g1/12', sealed('pic'), { 'x-tag': 'pic-tag-1' });
-  assert.equal((await t.ask('DELETE', '/safe/life/g1')).status, 200);
+  assert.equal((await t.ask('DELETE', '/safe/life/g1', undefined, { 'x-base': 'tag-aaaaaa' })).status, 200);
   assert.equal((await t.ask('GET', '/safe/life/g1')).status, 404); assert.equal((await t.ask('GET', '/safe/pic/g1/12')).status, 404);
   assert.equal((await t.put('g1', 'tag-aaaaaa', 'tag-bbbbbb')).status, 410); assert.equal((await t.ask('PUT', '/safe/pic/g1/12', sealed('pic'), { 'x-tag': 'pic-tag-1' })).status, 410);
   const list = (await t.ask('GET', '/safe')).said; assert.deepEqual([list.lives, list.gone, list.used], [[], ['g1'], 0]);
@@ -142,7 +171,7 @@ test('lives that split off from each other share their pictures, and one stays u
   await t.put('g1', '', 'tag-aaaaaa', undefined, { 'x-names': '12' }); await t.put('g2', '', 'tag-bbbbbb', undefined, { 'x-names': '12' }); await put('g1/12', 'pic-tag-1', pic);
   assert.deepEqual((await put('g2/12', 'pic-tag-2')).said, { new: true }, 'one it doesn’t have, it asks for'); assert.deepEqual((await put('g2/12', 'pic-tag-1')).said, {});
   assert.ok((await t.ask('GET', '/safe/pic/g2/12')).raw.equals(pic)); assert.equal(await used(), pic.length + 2 * size, 'kept once');
-  await t.ask('DELETE', '/safe/life/g1'); assert.ok((await t.ask('GET', '/safe/pic/g2/12')).raw.equals(pic));
+  assert.equal((await t.ask('DELETE', '/safe/life/g1', undefined, { 'x-base': 'tag-aaaaaa' })).status, 200); assert.ok((await t.ask('GET', '/safe/pic/g2/12')).raw.equals(pic));
   await put('g2/12', 'pic-tag-3', sealed('another', 10)); assert.equal((await t.ask('GET', '/safe/pic/g2/12')).heads.get('x-tag'), 'pic-tag-3'); assert.equal(await used(), sealed('another', 10).length + size, 'and the old one is gone');
 });
 

@@ -6,9 +6,9 @@ run(async () => {
   const reply = async () => { if (hold) await hold; return queue.length ? queue.shift() : gm('The snow goes on.'); };
   const world = await start({ reply, traits: { default: 'test-passed-on' }, allowed: [/net::ERR/] });
   const { ok, chats, speeches, asks } = world;
-  /* everything in a save but the clock and the counter, in a fixed order */
+  /* everything in a save but the clock and the two counters that only ever go up, in a fixed order */
   const sorted = (v) => (Array.isArray(v) ? v.map(sorted) : v && typeof v === 'object' ? Object.keys(v).sort().reduce((o, k) => { o[k] = sorted(v[k]); return o; }, {}) : v);
-  const plain = (s) => { const c = Object.assign({}, s); ['savedAt', 'seq'].forEach((k) => delete c[k]); return JSON.stringify(sorted(c)); };
+  const plain = (s) => { const c = Object.assign({}, s); ['savedAt', 'seq', 'hands'].forEach((k) => delete c[k]); return JSON.stringify(sorted(c)); };
 
   let g = await world.open({ save: midgame() }), page = g.page;
   await g.resume();

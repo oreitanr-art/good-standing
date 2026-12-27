@@ -53,11 +53,13 @@ On any other device, open the address, type the six words and paste the key.
 
 - **A life from the file version** comes along with **Download save** there and **Load a save file** at the address. Its pictures stay behind.
 - **While your server is away,** the game still opens and you play on. Your moves go up later. With no connection at all it opens too, but the story comes from Venice and has to wait.
-- **The same life played on two devices at once** becomes two lives. Nothing is overwritten.
+- **The same life played on two devices at once,** or in two windows of one browser, becomes two lives. Nothing is overwritten.
+- **Erasing a life** erases it everywhere. Only when you had played further on another device, and this one didn't know it yet, does the life come back, with those moves.
+- **A lost phone:** log in somewhere else, open More, and press **Log out my other devices**. It gets nothing new after that, but it keeps what it already had.
 - **An earlier moment** of a life opens under More, **Earlier moments of this life**.
 - **A new version** is there by itself after every change on the branch Railway follows. That is `main`, unless you pick another in the service's settings.
 - **If you lose the six words,** nobody can open the safe any more, but every device still has its own lives. Delete the volume, add a new one as in step 2, deploy, and go on from step 6. Each device brings its lives back when you log in on it.
-- **If the disk is lost,** or you want last week back: **Backups**, **Restore**, **Deploy**. Lives that are further along on your phone go up again by themselves.
+- **If the disk is lost,** or you want last week back: **Backups**, **Restore**, **Deploy**. Lives that are further along on your phone go up again by themselves, and so do limits you have set since.
 
 **A second copy, outside that disk (optional).** Press **Create** on the canvas and add a **Bucket**. In the service's **Variables** tab, open the **RAW Editor**, add these lines and deploy. `Bucket` is what the bucket is called in your project.
 

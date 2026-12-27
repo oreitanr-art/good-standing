@@ -105,10 +105,11 @@ async function start(o = {}) {
 
   /* q.save, q.settings, q.wants: what the browser already holds. q.blank: not even a key. q.page: another page than the ordinary
      build. q.at: the address of a server of our own, instead of the file. q.motion: let things move. q.mouse: a computer, not a phone. q.agent: how the browser names itself.
-     q.forgets: it refuses to keep anything.
+     q.forgets: it refuses to keep anything. q.beside: what open() returned before, for a second window of that same browser.
      q.slow: story replies arrive only as the test feeds them, through window.__feed and window.__end */
   async function open(q = {}) {
-    const ctx = await browser.newContext({ userAgent: q.agent, viewport: q.viewport || { width: 390, height: 760 }, deviceScaleFactor: 2, hasTouch: !q.mouse, isMobile: !q.mouse, acceptDownloads: true, reducedMotion: q.motion ? 'no-preference' : 'reduce' });
+    if (q.beside) q = Object.assign({ at: q.beside.at }, q);
+    const ctx = q.beside ? q.beside.ctx : await browser.newContext({ userAgent: q.agent, viewport: q.viewport || { width: 390, height: 760 }, deviceScaleFactor: 2, hasTouch: !q.mouse, isMobile: !q.mouse, acceptDownloads: true, reducedMotion: q.motion ? 'no-preference' : 'reduce' });
     const page = await ctx.newPage();
     page.setDefaultTimeout(10000);
     page.on('console', (m) => { if (m.type() === 'error') got.errors.push(m.text()); });
@@ -121,8 +122,10 @@ async function start(o = {}) {
     if (q.wants) held['goodstanding.wants'] = J(q.wants);
     /* Put it there from another file on disk, which shares this storage. An init script must never touch storage: on a reload it runs
        before the page has taken over, and Chromium may then give that page an empty storage */
-    await page.goto(q.at ? q.at + '/health' : pathToFileURL(path.join(__dirname, 'fixtures', 'tts.json')).href);
-    await page.evaluate((d) => Object.keys(d).forEach((k) => localStorage.setItem(k, d[k])), held);
+    if (!q.beside) {
+      await page.goto(q.at ? q.at + '/health' : pathToFileURL(path.join(__dirname, 'fixtures', 'tts.json')).href);
+      await page.evaluate((d) => Object.keys(d).forEach((k) => localStorage.setItem(k, d[k])), held);
+    }
     await page.addInitScript(() => {
       /* everything the story ever showed, even for a moment */
       window.__seen = '';

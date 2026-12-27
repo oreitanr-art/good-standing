@@ -1,6 +1,6 @@
   /* ---------- state ----------
      Every field a later stage fills is here from the start, so that a life begun now still opens when the term can be played to its end. */
-  const RUMOUR_MAX = 6, SCRUTINY_MAX = 5;
+  const RUMOUR_MAX = 6, SCRUTINY_MAX = 5, FROM_MAX = 200, HANDS_MAX = 40;
   function newState() {
     return {
       v: 2, game: GAME, phase: 'title', adult: false, settings: fixSettings({}), pc: null, seq: 0, gid: '',
@@ -27,8 +27,10 @@
       split: 0,
       /* whose portrait is kept, and the look it shows: { me: '...', p1a2b: '...' } */
       faces: {},
-      /* which version in the owner's safe this life was built on, see safe.js. In the file there is no safe, and it stays empty */
-      kept: { n: 0, tag: '', print: '', from: [] }
+      /* which version in the owner's safe this life was built on, and the ones before it, see safe.js. In the file there is no safe, and it stays empty */
+      kept: { n: 0, tag: '', print: '', from: [] },
+      /* how often each window of a browser has gone on with this life, the latest last, see lives.js */
+      hands: {}
     };
   }
   const pickLeak = () => { const all = Object.keys(LEAKS); return all[Math.floor(Math.random() * all.length)]; };
@@ -79,7 +81,8 @@
     const faces = obj(out.faces), base = obj(s.kept), word = (v) => (typeof v === 'string' && /^[\w.-]{1,60}$/.test(v) ? v : ''); out.faces = {};
     Object.keys(faces).slice(0, 60).forEach((k) => { if (typeof faces[k] === 'string') out.faces[k] = faces[k].slice(0, LOOK_MAX); });
     if (out.pc.portrait && !('me' in faces)) out.faces.me = trim(str(out.pc.picLook, LOOK_MAX));
-    out.kept = { n: within(base.n, 0, 1e9, 0), tag: word(base.tag), print: word(base.print), from: (Array.isArray(base.from) ? base.from : []).map(word).filter(Boolean).slice(0, 40) };
+    out.hands = {}; Object.keys(obj(s.hands)).filter((k) => /^w[a-z\d]{1,12}$/.test(k)).slice(-HANDS_MAX).forEach((k) => { out.hands[k] = within(s.hands[k], 0, 1e9, 0); });
+    out.kept = { n: within(base.n, 0, 1e9, 0), tag: word(base.tag), print: word(base.print), from: (Array.isArray(base.from) ? base.from : []).map(word).filter(Boolean).slice(0, FROM_MAX) };
     return out;
   }
   /* the player's character. Someone who reads as under 21 is given no look at all, and the Ledger asks for one */

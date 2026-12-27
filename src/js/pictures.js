@@ -23,6 +23,9 @@
   const trim = (s) => String(s || '').replace(/[.,;\s]+$/, '');
   const jobKey = (j) => (j.kind === 'mug' ? 'mug' : j.kind === 'face' ? 'f' + j.id : j.kind === 'cmp' ? 'c' + j.id + ':' + j.model : 's' + j.id);
   const blobKey = (j) => state.gid + ':' + (j.kind === 'mug' ? 'mug' : j.kind === 'face' ? 'p:' + j.id : j.kind === 'cmp' ? j.id + ':c:' + j.model : j.id);
+  /* Puts a finished picture in its place. The life on the page may get another name meanwhile, see apart() in lives.js, and then it goes there too.
+     False when that life has left the page */
+  async function hang(job, blob) { const pc = state.pc; for (let key = ''; state.pc === pc && key !== blobKey(job);) { key = blobKey(job); await Pics.put(key, blob); } return state.pc === pc; }
   const waiting = (k) => (!!picJob && jobKey(picJob) === k) || picQueue.some((j) => jobKey(j) === k);
   /* Pictures never show nudity or sex, in any tone. A shot that asks for it isn't sent anywhere: not reworded, not blurred, just not drawn */
   const isBare = (text) => NSFW.test(String(text || ''));
@@ -173,9 +176,9 @@
       live();
       if (job.kind === 'cmp') {
         const it = tryItem(job);
-        if (it) { await Pics.put(blobKey(job), out.blob); it.state = 'done'; it.shape = q.frame; }
+        if (it) { await hang(job, out.blob); live(); it.state = 'done'; it.shape = q.frame; }
       } else {
-        await Pics.put(blobKey(job), out.blob); live();
+        await hang(job, out.blob); live();
         if (e) { e.img = 1; e.shape = q.frame; e.by = out.model; prunePics(); }
         else { state.faces[job.kind === 'mug' ? 'me' : job.id] = shows; if (job.kind === 'mug') state.pc.portrait = 1; }
       }
@@ -269,7 +272,7 @@
   async function keepTake(e, c) {
     const blob = await Pics.get(state.gid + ':' + e.id + ':c:' + c.id);
     if (!blob || !compare[e.id] || state.log.indexOf(e) < 0) return;
-    await Pics.put(state.gid + ':' + e.id, blob);
+    if (!(await hang({ kind: 'scene', id: e.id }, blob)) || state.log.indexOf(e) < 0) return;
     e.img = 1; e.shape = c.shape; e.by = c.id; e.pic.model = c.id;
     if (direct[e.id]) direct[e.id].model = c.id;
     closeCompare(e);

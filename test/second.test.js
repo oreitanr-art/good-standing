@@ -8,7 +8,8 @@ run(async () => {
   const { ok, chats, images, likes } = world, drawn = () => images.length + likes.length;
   const settings = (g) => g.page.evaluate(() => JSON.parse(localStorage.getItem('goodstanding.settings')));
   const tool = (g, t) => g.page.locator('#tools .tool', { hasText: t }), slips = (g) => g.page.locator('.slip');
-  const bare = (s) => { const c = JSON.parse(J(s)); ['savedAt', 'settings', 'seq'].forEach((k) => delete c[k]); return J(c); };
+  /* a save without the clock, the settings and the two counters that only ever go up */
+  const bare = (s) => { const c = JSON.parse(J(s)); ['savedAt', 'settings', 'seq', 'hands'].forEach((k) => delete c[k]); return J(c); };
   /* the same, without what a picture adds when it arrives */
   const told = (s) => bare(Object.assign({}, s, { log: s.log.map((e) => { const c = Object.assign({}, e); ['pic', 'img', 'blur', 'shape', 'by'].forEach((k) => delete c[k]); return c; }), faces: 0, contacts: s.contacts.map((p) => Object.assign({}, p, { shown: 0, look: '' })) }));
   const paired = (g) => g.page.waitForFunction(() => document.querySelectorAll('.slip button').length === 2);

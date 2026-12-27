@@ -8,8 +8,8 @@ const DAY = 864e5, SESSION = 90 * DAY;
 /* how many versions of a life stay: the last 20, and the last one of each day for 30 days. Of several within a minute only the last one counts:
    a reply goes up as soon as it is there, and once more when its picture is */
 export const KEEP = { last: 20, days: 30 };
-/* five wrong tries, then a wait that doubles from half a minute to an hour. All addresses together get a hundred before the same happens */
-const FREE = 5, FREE_ALL = 100, STEP = 30e3, MOST = 3600e3;
+/* five wrong tries, then a wait that doubles from half a minute to an hour. All addresses together get a hundred, and one a minute after that */
+const FREE = 5, FREE_ALL = 100, STEP = 30e3, MOST = 3600e3, MOST_ALL = 60e3, CROWD = 5000;
 /* a picture no kept version of its life mentions any more goes after two days. A life comes up before its pictures, so a new one may look unwanted for a while */
 const LOOSE = 2 * DAY;
 
@@ -40,6 +40,7 @@ export function openSafe(dir, o = {}) {
     CREATE TABLE IF NOT EXISTS sessions (token BLOB PRIMARY KEY, seen INTEGER NOT NULL) STRICT, WITHOUT ROWID;
     CREATE TABLE IF NOT EXISTS tries (who BLOB PRIMARY KEY, wrong INTEGER NOT NULL, until INTEGER NOT NULL, at INTEGER NOT NULL) STRICT, WITHOUT ROWID;
     CREATE TABLE IF NOT EXISTS versions (life TEXT NOT NULL, n INTEGER NOT NULL, at INTEGER NOT NULL, tag TEXT NOT NULL, label TEXT NOT NULL, names TEXT NOT NULL, body BLOB NOT NULL, PRIMARY KEY (life, n)) STRICT;
+    CREATE TABLE IF NOT EXISTS trail (life TEXT NOT NULL, tag TEXT NOT NULL, PRIMARY KEY (life, tag)) STRICT, WITHOUT ROWID;
     CREATE TABLE IF NOT EXISTS gone (life TEXT PRIMARY KEY, at INTEGER NOT NULL) STRICT, WITHOUT ROWID;
     CREATE TABLE IF NOT EXISTS sheet (one INTEGER PRIMARY KEY CHECK (one = 1), n INTEGER NOT NULL, tag TEXT NOT NULL, body BLOB NOT NULL) STRICT;`);
   const pics = open('pictures.db', `
@@ -76,17 +77,23 @@ export function openSafe(dir, o = {}) {
   /* who is knocking is kept as a fingerprint, never as an address */
   const EVERYONE = Buffer.from('everyone'), caller = (from) => createHmac('sha256', get('pepper')).update(from).digest();
   const tries = (who) => { const r = ask('SELECT wrong, until, at FROM tries WHERE who = ?').get(who); return r && (now() - r.at < DAY || r.until > now()) ? r : { wrong: 0, until: 0 }; };
-  const waitFor = (from) => Math.max(0, tries(caller(from)).until - now(), tries(EVERYONE).until - now());
+  /* The wait that everybody shares holds only for those who have been wrong themselves. Otherwise a stranger who goes on guessing would keep the
+     owner out of every new device. It holds for all once the guesses come from thousands of addresses, and until there is a passphrase, because the
+     code of the first visit is short */
+  function waitFor(from) {
+    const own = tries(caller(from)), all = tries(EVERYONE), shared = own.wrong || all.wrong > CROWD || !get('check');
+    return Math.max(0, own.until - now(), shared ? all.until - now() : 0);
+  }
   /* returns how many tries are left before the first wait */
   function missed(from) {
     return whole(() => {
       ask('DELETE FROM tries WHERE at < ? AND until < ?').run(now() - DAY, now());
-      const count = (who, free) => {
-        const wrong = tries(who).wrong + 1, until = wrong < free ? 0 : now() + Math.min(MOST, STEP * 2 ** Math.min(20, wrong - free));
+      const count = (who, free, most) => {
+        const wrong = tries(who).wrong + 1, until = wrong < free ? 0 : now() + Math.min(most, STEP * 2 ** Math.min(20, wrong - free));
         ask('INSERT INTO tries (who, wrong, until, at) VALUES (?, ?, ?, ?) ON CONFLICT (who) DO UPDATE SET wrong = excluded.wrong, until = excluded.until, at = excluded.at').run(who, wrong, until, now());
         return Math.max(0, free - wrong);
       };
-      count(EVERYONE, FREE_ALL); return count(caller(from), FREE);
+      count(EVERYONE, FREE_ALL, MOST_ALL); return count(caller(from), FREE, MOST);
     });
   }
   const forgive = (from) => { ask('DELETE FROM tries WHERE who = ?').run(caller(from)); };
@@ -109,7 +116,8 @@ export function openSafe(dir, o = {}) {
   const life = (id, n) => (n ? ask('SELECT n, tag, body FROM versions WHERE life = ? AND n = ?').get(id, n) : ask('SELECT n, tag, body FROM versions WHERE life = ? ORDER BY n DESC LIMIT 1').get(id));
   /* Every version has a tag its device made up. A save says by that tag which version it was built on, or '' for a new life. When that isn't the
      newest one any more, nothing is written, and the device is told so. A number wouldn't do: after a copy has been put back, the same number can
-     stand for something else. The tag also lets an upload whose answer got lost come again without counting twice */
+     stand for something else. The tag also lets an upload whose answer got lost come again without counting twice. The trail keeps every tag a life
+     has had here, long after the version itself has gone, so that a device can ask whether the one it holds came before this one */
   function putLife(id, base, tag, label, names, body) {
     const out = whole(() => {
       if (isGone(id)) return { gone: true };
@@ -118,6 +126,7 @@ export function openSafe(dir, o = {}) {
       if (base !== (head ? head.tag : '')) return { behind: true, n };
       if (used() + body.length > room) return { full: true };
       ask('INSERT INTO versions (life, n, at, tag, label, names, body) VALUES (?, ?, ?, ?, ?, ?, ?)').run(id, n + 1, now(), tag, label, names.join(), body);
+      ask('INSERT OR IGNORE INTO trail (life, tag) VALUES (?, ?)').run(id, tag);
       toDrop(ask('SELECT n, at FROM versions WHERE life = ?').all(id), now()).forEach((old) => ask('DELETE FROM versions WHERE life = ? AND n = ?').run(id, old));
       changed(); return { n: n + 1, stored: true };
     });
@@ -129,10 +138,17 @@ export function openSafe(dir, o = {}) {
     const loose = ask('SELECT name FROM pics WHERE life = ? AND at < ?', pics).all(id, now() - LOOSE).filter((p) => !wanted.has(p.name));
     if (loose.length) whole(() => { loose.forEach((p) => ask('DELETE FROM pics WHERE life = ? AND name = ?', pics).run(id, p.name)); sweep(); }, pics);
   }
-  /* for good: every version and every picture. What stays is the bare id, so that the owner's other devices let go of it too */
-  function erase(id) {
-    whole(() => { ask('DELETE FROM versions WHERE life = ?').run(id); ask('INSERT OR REPLACE INTO gone (life, at) VALUES (?, ?)').run(id, now()); changed(); });
-    whole(() => { ask('DELETE FROM pics WHERE life = ?', pics).run(id); sweep(); }, pics);
+  const came = (id, tag) => !!ask('SELECT 1 FROM trail WHERE life = ? AND tag = ?').get(id, tag);
+  /* for good: every version and every picture. What stays is the bare id, so that the owner's other devices let go of it too. base: the version that
+     was meant. When another device has played on since, nothing is erased */
+  function erase(id, base) {
+    const out = whole(() => {
+      const head = headOf(id); if (head && head.tag !== base) return { behind: true, n: head.n };
+      for (const table of ['versions', 'trail']) ask('DELETE FROM ' + table + ' WHERE life = ?').run(id);
+      ask('INSERT OR REPLACE INTO gone (life, at) VALUES (?, ?)').run(id, now()); changed(); return {};
+    });
+    if (!out.behind) whole(() => { ask('DELETE FROM pics WHERE life = ?', pics).run(id); sweep(); }, pics);
+    return out;
   }
 
   /* ---------- pictures ---------- */
@@ -163,7 +179,7 @@ export function openSafe(dir, o = {}) {
 
   return {
     owner, claim, knows, enter, session, leave, leaveOthers, waitFor, missed, forgive,
-    list, versions, life, putLife, erase, pic, putPic, sheet, putSheet,
+    list, versions, life, came, putLife, erase, pic, putPic, sheet, putSheet,
     note: get, keep: set,
     /* a copy of one of the files, taken while the server goes on working */
     copy: (which, file) => backup(which === 'pictures' ? pics : db, file),

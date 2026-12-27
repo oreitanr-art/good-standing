@@ -190,9 +190,9 @@
     if (bad) $(/age to/.test(bad) && !ageSaid(born.own) ? 'pk-age' : 'pcLook').focus();
     return !bad;
   }
-  function keepFace(d, blob, look) {
-    if (state.pc !== d.pc) return;
-    Pics.put(state.gid + ':mug', blob); state.pc.portrait = 1; state.faces.me = look; save(); renderMug();
+  async function keepFace(d, blob, look) {
+    if (state.pc !== d.pc || !(await hang({ kind: 'mug' }, blob))) return;
+    state.pc.portrait = 1; state.faces.me = look; save(); renderMug();
   }
   async function bornPortrait() {
     const d = born; if (d.busy || !checkForm()) return;

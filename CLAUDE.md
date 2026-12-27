@@ -27,10 +27,12 @@ Step S1 of `docs/SERVER_PLAN.md` is built as well: the address and the safe. The
 
 - **The game works without it.** The file knows nothing of a server, and the page at the address plays on when the server is away. Neither ever waits for it in a private scene: Cut away and the quick hide work at once.
 - **Sealed on the phone.** Lives, pictures, wants and settings are sealed before they leave the browser. The passphrase and what opens the safe never reach the server. The Venice key, the 18+ tick and what was spent never go there at all, sealed or not.
-- **Nothing is overwritten.** A version replaces only the one it was built on. When two have moved on, both stay, as two lives.
+- **Nothing is overwritten.** A version replaces only the one it was built on. When two have moved on, both stay, as two lives. That goes for two devices and for two windows of one browser, so `save()` looks first whether another window was there. An erase takes a life only as far as this device knew it.
 - **Its log is silent about people:** never who asked, for what, or what was in it.
 - **One player, one login.** No sign-up, no public page, nothing for a search engine.
-- **When a save changes without anybody playing,** because of a time or a counter for example, leave that field out in `bare()` in `safe.js`. Otherwise the same life looks as if it had been played on two devices.
+- **When a save changes without anybody playing,** because of a time or a counter for example, leave that field out in `gist()` in `lives.js`. What arrives by itself after a move, as a picture does, goes into `playedIn()` there. Otherwise the same life looks as if it had been played on two devices.
+- **`hands` in a save counts the moves of every window.** It tells which version of a life goes on from which (`ahead()` in `lives.js`), so it only ever goes up, on Undo as well. Leave it out wherever two saves are compared as stories.
+- **A life says it has a picture only once `Pics.put()` is done.** The page can be closed at any moment, and then it would show a frame with nothing in it.
 - **Railway belongs to the owner.** Kingtide's service, disk and keys there are never touched, and nothing is put there without a yes.
 
 ## Where things are
@@ -60,7 +62,7 @@ Step S1 of `docs/SERVER_PLAN.md` is built as well: the address and the safe. The
 | What goes into the safe and when, and what happens when two devices differ | `safe.js`, shown by `safe-view.js` and `src/styles/safe.css`. Only in the page at the address |
 | The server: pages and login; the safe on its disk; the daily copy | `server/server.mjs`; `server/safe.mjs`; `server/bucket.mjs` |
 | The front door, the copy for offline, the icons | `server/site/`; `scripts/icons.mjs` draws the icons |
-| The story so far; several lives; saving | `tale.js`; `lives.js`; `saving.js` |
+| The story so far; several lives, and one life in two windows; saving | `tale.js`; `lives.js`; `saving.js` |
 | Venice calls, model choice, the picture-text check | `venice.js` |
 | Picture prompts, queue, editor, model comparison | `pictures.js` |
 | Sound, reading aloud, the quick hide | `sound.js`, `voice.js`, `hide.js` |

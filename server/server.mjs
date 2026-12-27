@@ -127,9 +127,9 @@ export function openServer(o) {
         const body = await sealed(MOST.life), names = String(req.headers['x-names'] || '').split(',').filter((n) => PIC.test(n)).slice(0, 400), label = String(req.headers['x-label'] || '');
         return verdict(res, safe.putLife(id, base, tag, TEXT.test(label) ? label : '', names, body));
       }
-      if (how === 'DELETE' && !more) { safe.erase(id); return tell(res, 200, {}); }
+      if (how === 'DELETE' && !more) return verdict(res, safe.erase(id, base));
       if (how === 'GET' && more === 'versions') return tell(res, 200, safe.versions(id));
-      if (how === 'GET' && (!more || /^\d{1,9}$/.test(more))) { const v = safe.life(id, Number(more || 0)); return v ? tell(res, 200, v.body, { 'X-Version': v.n, 'X-Tag': v.tag }) : tell(res, 404, {}); }
+      if (how === 'GET' && (!more || /^\d{1,9}$/.test(more))) { const v = safe.life(id, Number(more || 0)); return v ? tell(res, 200, v.body, { 'X-Version': v.n, 'X-Tag': v.tag, ...(base && !more && safe.came(id, base) ? { 'X-Follows': '1' } : null) }) : tell(res, 404, {}); }
     }
     if (what === 'pic' && PIC.test(more || '')) {
       if (how === 'PUT') return verdict(res, safe.putPic(id, more, tag, await sealed(MOST.pic, true)));
