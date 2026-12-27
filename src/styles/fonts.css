@@ -1,0 +1,3 @@
+/* Fonts travel inside the page, so it contacts no font host. Latin only: other scripts use the reader's own fonts. */
+@font-face{font-family:"Caprasimo";font-weight:400;font-display:block;src:url(asset:fonts/caprasimo.woff2) format("woff2")}
+@font-face{font-family:"Gabarito";font-weight:400 900;font-display:block;src:url(asset:fonts/gabarito.woff2) format("woff2")}

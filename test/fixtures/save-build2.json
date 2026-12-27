@@ -1,0 +1,199 @@
+{
+ "v": 1,
+ "phase": "play",
+ "adult": true,
+ "settings": {
+  "tone": "explicit",
+  "pics": "off",
+  "style": "photo",
+  "styleText": "Photorealistic photograph, cinematic lighting, 35mm film, shallow depth of field, highly detailed",
+  "textModel": "",
+  "imageModel": "",
+  "adultModel": ""
+ },
+ "pc": {
+  "name": "Dov Harrow",
+  "look": "tall man in his forties, shaved head, brown skin",
+  "picLook": "tall man in his forties, shaved head, brown skin, faint glowing teal freckles across the cheekbones",
+  "wear": "a matte black dry-suit with the hood half up",
+  "origin": "wrackborn",
+  "originName": "Wrackborn",
+  "calling": "slip",
+  "callingName": "Slip",
+  "perk": "Tide-sense: always knows what the Tide is doing and feels a draw nearby.",
+  "stats": {
+   "brawn": 0,
+   "quick": 4,
+   "wits": 1,
+   "front": 1,
+   "draw": 0
+  },
+  "hull": 5,
+  "hullMax": 6,
+  "salt": 0,
+  "heat": 0,
+  "scrip": 80,
+  "gear": [
+   "Picks and shims",
+   "Climbing line",
+   "Matte dry-suit"
+  ],
+  "conditions": [],
+  "marks": [],
+  "portrait": 0
+ },
+ "seq": 4,
+ "gid": "gmy3jvifi",
+ "world": {
+  "step": 0,
+  "king": false,
+  "kingNext": true,
+  "scenes": 3,
+  "district": "sump",
+  "place": "Tannery Stairs"
+ },
+ "job": {
+  "title": "The Ledger Job",
+  "objective": "Lift the adjuster’s ledger before the king tide"
+ },
+ "jobsDone": [],
+ "contacts": [
+  {
+   "name": "Odile Marsh",
+   "note": "Your pilot. Takes a tenth",
+   "look": "woman of 55, wiry, grey cropped hair, oilskin coat"
+  }
+ ],
+ "chronicle": [
+  "Ines Varga-Holt offered the ledger job at Cutler’s Rise.",
+  "Something happened.",
+  "Something happened.",
+  "Something happened."
+ ],
+ "log": [
+  {
+   "t": "sys",
+   "text": "Written off. Still breathing"
+  },
+  {
+   "t": "gm",
+   "text": "Rain needles the tin roof of the noodle bar at Cutler’s Rise. The ferry is late and the whole pier smells of diesel and star anise.\n\nInes Varga-Holt doesn’t sit. She sets a wet envelope on the counter, one finger still on it. “You’re the one who gets into places,” she says. “I need something out of the Crown before the water comes up. You’ll want to say no. Hear the number first.”\n\nBehind her, the first siren of the evening winds up over the rooftops.",
+   "id": 1,
+   "pic": {
+    "shot": "Rain needles the tin roof of the noodle bar at Cutler’s Rise. The ferry is late and the whole pier smells of diesel and star anise. Ines Varga-Holt doesn’t sit. She sets a wet envelope on the counter, one finger still on it. “You’re the one who gets into places,” she says. “I need something out of t",
+    "frame": "",
+    "adult": false,
+    "place": "Cutler’s Rise"
+   }
+  },
+  {
+   "t": "you",
+   "text": "I sneak down the pier"
+  },
+  {
+   "t": "gm",
+   "text": "The gangway drops. Under the next span a Breakwater skiff idles, its lamp combing the waterline.",
+   "id": 2
+  },
+  {
+   "t": "roll",
+   "stat": "quick",
+   "label": "Slip past the Breakwater skiff",
+   "d1": 6,
+   "d2": 6,
+   "parts": [
+    {
+     "name": "QUICK",
+     "v": 4
+    },
+    {
+     "name": "Risky",
+     "v": -1
+    }
+   ],
+   "total": 15,
+   "tier": "CLEAN",
+   "surge": false,
+   "eff": 0
+  },
+  {
+   "t": "gm",
+   "text": "You fold into the shadow of the pilings as the lamp sweeps past.",
+   "id": 3,
+   "pic": {
+    "shot": "You fold into the shadow of the pilings as the lamp sweeps past.",
+    "frame": "",
+    "adult": false,
+    "place": "Tannery Stairs"
+   }
+  },
+  {
+   "t": "you",
+   "text": "Ask who is paying"
+  },
+  {
+   "t": "gm",
+   "text": "Odile shrugs without looking up. “Flag money. Clean enough.” The siren drops to a moan and quits. Water slaps the pilings under your stool, a hand’s width closer than it was.",
+   "id": 4,
+   "pic": {
+    "shot": "Odile shrugs without looking up. “Flag money. Clean enough.” The siren drops to a moan and quits. Water slaps the pilings under your stool, a hand’s width closer than it was.",
+    "frame": "",
+    "adult": false,
+    "place": "Tannery Stairs"
+   }
+  },
+  {
+   "t": "sys",
+   "text": "The tide is rising"
+  }
+ ],
+ "turns": [
+  {
+   "role": "user",
+   "content": "[START] New campaign. Opening premise: A pilot offers salvage: lift a Meridian Assurance adjuster’s private ledger (names due to be re-listed, and names due to be erased) from an office in the Crown before tonight’s king tide. The client is flying a flag.\nOpen in a specific place in Port Marrow with the character already in the middle of something. Put the place and the job into the state block."
+  },
+  {
+   "role": "assistant",
+   "content": "Rain needles the tin roof of the noodle bar at Cutler’s Rise. The ferry is late and the whole pier smells of diesel and star anise.\n\nInes Varga-Holt doesn’t sit. She sets a wet envelope on the counter, one finger still on it. “You’re the one who gets into places,” she says. “I need something out of the Crown before the water comes up. You’ll want to say no. Hear the number first.”\n\nBehind her, the first siren of the evening winds up over the rooftops.\n[[STATE]]\n{\"check\":null,\"suggestions\":[\"Open the envelope\",\"Ask who is paying\",\"Look for another way out\"],\"state\":{\"location\":{\"district\":\"wrack\",\"place\":\"Cutler’s Rise\"},\"job\":{\"title\":\"The Ledger Job\",\"objective\":\"Lift the adjuster’s ledger before the king tide\",\"status\":\"active\"},\"contacts_add\":[{\"name\":\"Odile Marsh\",\"age\":55,\"pronouns\":\"she\",\"note\":\"Your pilot. Takes a tenth\",\"look\":\"woman of 55, wiry, grey cropped hair, oilskin coat\",\"manner\":\"Never looks up from the noodles\"}]},\"people\":[],\"private\":\"\",\"picture\":{},\"chronicle\":\"Ines Varga-Holt offered the ledger job at Cutler’s Rise.\"}"
+  },
+  {
+   "role": "user",
+   "content": "[PLAYER] I sneak down the pier"
+  },
+  {
+   "role": "assistant",
+   "content": "The gangway drops. Under the next span a Breakwater skiff idles, its lamp combing the waterline.\n[[STATE]]\n{\"check\":{\"stat\":\"quick\",\"kind\":\"plain\",\"risk\":\"risky\",\"bonus\":0,\"label\":\"Slip past the Breakwater skiff\"},\"suggestions\":[],\"state\":{},\"people\":[],\"private\":\"\",\"picture\":{},\"chronicle\":\"Something happened.\"}"
+  },
+  {
+   "role": "user",
+   "content": "[ROLL] QUICK check, \"Slip past the Breakwater skiff\". Dice 6 and 6; QUICK +4, Risky -1; total 15. Result: CLEAN. Narrate the outcome now and record what changed."
+  },
+  {
+   "role": "assistant",
+   "content": "You fold into the shadow of the pilings as the lamp sweeps past.\n[[STATE]]\n{\"check\":null,\"suggestions\":[\"Open the envelope\",\"Ask who is paying\",\"Look for another way out\"],\"state\":{\"hull\":-1,\"location\":{\"district\":\"sump\",\"place\":\"Tannery Stairs\"}},\"people\":[],\"private\":\"\",\"picture\":{},\"chronicle\":\"Something happened.\"}"
+  },
+  {
+   "role": "user",
+   "content": "[PLAYER] Ask who is paying"
+  },
+  {
+   "role": "assistant",
+   "content": "Odile shrugs without looking up. “Flag money. Clean enough.” The siren drops to a moan and quits. Water slaps the pilings under your stool, a hand’s width closer than it was.\n[[STATE]]\n{\"check\":null,\"suggestions\":[\"Open the envelope\",\"Ask who is paying\",\"Look for another way out\"],\"state\":{},\"people\":[],\"private\":\"\",\"picture\":{},\"chronicle\":\"Something happened.\"}"
+  }
+ ],
+ "pending": null,
+ "suggestions": [
+  "Open the envelope",
+  "Ask who is paying",
+  "Look for another way out"
+ ],
+ "events": [
+  "The tide has turned. It is now Rising tide across the city. Work it into the scene."
+ ],
+ "flags": {
+  "down": false,
+  "claimed": false
+ },
+ "lastRequest": null,
+ "savedAt": 1798236991218
+}

@@ -1,0 +1,70 @@
+{
+ "object": "list",
+ "data": [
+  {
+   "id": "tts-kokoro",
+   "type": "tts",
+   "object": "model",
+   "model_spec": {
+    "name": "Kokoro",
+    "offline": false,
+    "privacy": "private",
+    "pricing": {
+     "input": {
+      "usd": 3.5
+     }
+    },
+    "default_format": "mp3",
+    "voices": [
+     "af_alloy",
+     "af_aoede",
+     "af_bella",
+     "af_heart",
+     "af_jessica",
+     "af_kore",
+     "af_nicole",
+     "af_nova",
+     "af_river",
+     "af_sarah",
+     "af_sky",
+     "am_adam",
+     "am_echo",
+     "am_eric",
+     "am_fenrir",
+     "am_liam",
+     "am_michael",
+     "am_onyx",
+     "am_puck",
+     "bf_alice",
+     "bf_emma",
+     "bf_isabella",
+     "bf_lily",
+     "bm_daniel",
+     "bm_fable",
+     "bm_george",
+     "bm_lewis"
+    ]
+   }
+  },
+  {
+   "id": "test-voices",
+   "type": "tts",
+   "object": "model",
+   "model_spec": {
+    "name": "Test Voices",
+    "offline": false,
+    "privacy": "anonymized",
+    "pricing": {
+     "input": {
+      "usd": 60
+     }
+    },
+    "default_format": "mp3",
+    "voices": [
+     "Lily",
+     "Charlotte"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,92 @@
+@property --wall{syntax:"<color>";inherits:true;initial-value:#8fcbff}
+@property --rail{syntax:"<color>";inherits:true;initial-value:#5fb0f2}
+@property --dusk{syntax:"<color>";inherits:true;initial-value:#ccbcff}
+@property --late{syntax:"<color>";inherits:true;initial-value:#8c99f5}
+/* The room at the top of the page. Every one has a wallpaper, a rail and three paints: by day, at dusk and late. White on the paint, so that dark
+   type reads over all of them, at every hour */
+[data-back]{--bar:var(--wall)}
+[data-back="house"]{--wall:#ffb6ca;--rail:#ff8fb0;--dusk:#ff9a80;--late:#bd8ce6;--paper:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='92'%3E%3Cpath fill='%23fff' fill-opacity='.36' transform='translate(4 14)' d='M20 5c-3-5-10-5-13 0-1 3-4 4-7 2 2 8 15 9 20 3 5 6 18 5 20-3-3 2-6 1-7-2-3-5-10-5-13 0z'/%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.36' stroke-linecap='round' stroke-linejoin='round' stroke-width='4' transform='translate(52 14)'%3E%3Ccircle cx='6' cy='7' r='5.5'/%3E%3Cpath d='M12 7h18v6M24 7v5'/%3E%3C/g%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.36' stroke-linecap='round' stroke-linejoin='round' stroke-width='4' transform='translate(8 58)'%3E%3Ccircle cx='6' cy='7' r='5.5'/%3E%3Cpath d='M12 7h18v6M24 7v5'/%3E%3C/g%3E%3Cpath fill='%23fff' fill-opacity='.36' transform='translate(48 60)' d='M20 5c-3-5-10-5-13 0-1 3-4 4-7 2 2 8 15 9 20 3 5 6 18 5 20-3-3 2-6 1-7-2-3-5-10-5-13 0z'/%3E%3C/svg%3E") 0 0/92px 92px}
+[data-back="bathhouse"]{--wall:#7fe0db;--rail:#3fc6c1;--dusk:#93c9ff;--late:#62a4ee;--paper:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='68'%3E%3Cpath fill='%23fff' fill-opacity='.26' d='M4 4h26v26H4zM38 38h26v26H38z'/%3E%3Cpath fill='none' stroke='%23fff' stroke-opacity='.36' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M38 4h26v26H38zM4 38h26v26H4zM43 17c3-4 6-4 8 0s6 4 8 0M9 51c3-4 6-4 8 0s6 4 8 0'/%3E%3C/svg%3E") 0 0/68px 68px}
+[data-back="bar"]{--wall:#ffab7d;--rail:#f5834c;--dusk:#ff8f7c;--late:#ec7fa8;--paper:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='84'%3E%3Cpath fill='%23fff' fill-opacity='.36' transform='translate(4 8)' d='M0 0h32L18.5 16v12h7v4h-19v-4h7V16z'/%3E%3Ccircle cx='38' cy='7' r='4' fill='%23fff' fill-opacity='.36'/%3E%3Cpath fill='%23fff' fill-opacity='.36' transform='translate(46 50)' d='M0 0h32L18.5 16v12h7v4h-19v-4h7V16z'/%3E%3Ccircle cx='80' cy='49' r='4' fill='%23fff' fill-opacity='.36'/%3E%3C/svg%3E") 0 0/84px 84px}
+[data-back="greenhouse"]{--wall:#c9ec72;--rail:#a2d13c;--dusk:#ffdf6b;--late:#5fc9a0;--paper:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='84'%3E%3Cg transform='translate(4 12) rotate(-14 17 14)'%3E%3Cpath fill='%23fff' fill-opacity='.36' d='M2 15C2 6 10 1 19 2c6 1 10 4 12 7 2 1 5 1 5 4s-3 4-5 4c-2 5-7 9-13 9C9 26 2 22 2 15z'/%3E%3Cpath fill='%23fff' fill-opacity='.36' d='M14 0c4-9 13-9 18-5-4 6-11 9-18 5z'/%3E%3C/g%3E%3Cg transform='translate(46 54) rotate(22 17 14)'%3E%3Cpath fill='%23fff' fill-opacity='.36' d='M2 15C2 6 10 1 19 2c6 1 10 4 12 7 2 1 5 1 5 4s-3 4-5 4c-2 5-7 9-13 9C9 26 2 22 2 15z'/%3E%3Cpath fill='%23fff' fill-opacity='.36' d='M14 0c4-9 13-9 18-5-4 6-11 9-18 5z'/%3E%3C/g%3E%3C/svg%3E") 0 0/84px 84px}
+[data-back="library"]{--wall:#ffd75c;--rail:#f0b81e;--dusk:#ffae62;--late:#f2946a;--paper:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='118' height='54'%3E%3Cpath fill='%23fff' fill-opacity='.36' d='M4 12h9v34H4zM16 6h12v40H16zM31 14h8v32h-8zM42 9h11v37H42zM66 12h8v34h-8zM77 7h13v39H77zM93 15h8v31h-8zM104 10h10v36h-10z'/%3E%3Cpath fill='%23fff' fill-opacity='.36' transform='rotate(-12 60 46)' d='M56 12h7v34h-7z'/%3E%3Cpath fill='none' stroke='%23fff' stroke-opacity='.36' stroke-linecap='round' stroke-linejoin='round' stroke-width='4' d='M0 50h118'/%3E%3C/svg%3E") 0 0/118px 54px}
+[data-back="town"]{--wall:#a6daff;--rail:#6bbcf5;--dusk:#ccbcff;--late:#8c99f5;--paper:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='92'%3E%3Cpath fill='none' stroke='%23fff' stroke-opacity='.36' stroke-linecap='round' stroke-linejoin='round' stroke-width='3.5' transform='translate(8 8)' d='M14 0v28M1.9 7l24.2 14M1.9 21L26.1 7M10 2l4 4 4-4M10 26l4-4 4 4'/%3E%3Cpath fill='none' stroke='%23fff' stroke-opacity='.36' stroke-linecap='round' stroke-linejoin='round' stroke-width='3.5' transform='translate(54 54)' d='M14 0v28M1.9 7l24.2 14M1.9 21L26.1 7M10 2l4 4 4-4M10 26l4-4 4 4'/%3E%3Cg fill='%23fff' fill-opacity='.36'%3E%3Ccircle cx='66' cy='20' r='4'/%3E%3Ccircle cx='22' cy='66' r='5'/%3E%3Ccircle cx='46' cy='40' r='3'/%3E%3Ccircle cx='84' cy='38' r='3'/%3E%3C/g%3E%3C/svg%3E") 0 0/92px 92px}
+[data-back="tunnels"]{--wall:#cbbcff;--rail:#a893f2;--dusk:#f4aee6;--late:#a08af2;--paper:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='76'%3E%3Cpath fill='%23fff' fill-opacity='.36' d='M0 14h120v14H0zM30 9h12v24H30zM0 52h120v10H0zM88 47h12v20H88z'/%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.36' stroke-linecap='round' stroke-linejoin='round' stroke-width='4'%3E%3Ccircle cx='72' cy='21' r='13'/%3E%3Cpath d='M59 21h26M72 8v26'/%3E%3C/g%3E%3C/svg%3E") 0 0/120px 76px}
+/* what the hour hangs on the wall, over the paper: nothing, stars, or a party */
+[data-level="0"]{--hour:linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,0));--bits:linear-gradient(transparent,transparent)}
+[data-level="1"]{--hour:linear-gradient(205deg,var(--dusk) 12%,transparent 82%);--bits:linear-gradient(transparent,transparent)}
+[data-level="2"]{--hour:linear-gradient(var(--late),var(--late));--bits:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='90'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='18' cy='20' r='1.8'/%3E%3Ccircle cx='64' cy='8' r='1.3'/%3E%3Ccircle cx='104' cy='32' r='2.2'/%3E%3Ccircle cx='46' cy='50' r='1.5'/%3E%3Ccircle cx='88' cy='68' r='1.6'/%3E%3Ccircle cx='134' cy='12' r='1.6'/%3E%3Ccircle cx='150' cy='56' r='1.9'/%3E%3Ccircle cx='14' cy='74' r='1.4'/%3E%3C/g%3E%3C/svg%3E") 0 0/160px 90px;--bar:var(--late)}
+[data-level="3"]{--hour:linear-gradient(200deg,var(--dusk),var(--late) 74%);--bits:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='108' height='18'%3E%3Cpath d='M0 1.5h108' stroke='%232b1650' stroke-width='2'/%3E%3Cpath fill='%23fff' d='M4 2h18l-9 15z'/%3E%3Cpath fill='%23ffc629' d='M31 2h18l-9 15z'/%3E%3Cpath fill='%23ff5f4f' d='M58 2h18l-9 15z'/%3E%3Cpath fill='%232fc4bd' d='M85 2h18l-9 15z'/%3E%3C/svg%3E") 0 0/108px 18px repeat-x,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='92'%3E%3Cpath fill='%23ffe27a' transform='translate(150 42) rotate(12)' d='M0 0h11v5H0z'/%3E%3Cpath fill='%23fff' transform='translate(38 86) rotate(80)' d='M0 0h11v5H0z'/%3E%3Cpath fill='%239ff5ef' transform='translate(88 80) rotate(-18)' d='M0 0h11v5H0z'/%3E%3Cpath fill='%23fff' transform='translate(126 34) rotate(38)' d='M0 0h11v5H0z'/%3E%3Cpath fill='%23ffe27a' transform='translate(8 64) rotate(-24)' d='M0 0h11v5H0z'/%3E%3C/svg%3E") 0 0/160px 92px;--bar:var(--dusk)}
+/* the title is out of doors */
+[data-back="title"]{--bar:#7cc3ff}
+/* behind everything: white. A private scene paints it in the colour of the door that has just closed, and stage 6 hangs its pictures here */
+#backdrop{position:fixed;inset:0;background:var(--page)}
+#backdrop.near{background:radial-gradient(120% 46% at 24% 0,rgba(255,244,196,.95),transparent 72%),linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,.76) 46%),var(--door)}
+#app{position:relative;height:100%;display:flex;flex-direction:column;min-height:0}
+/* the papered wall: where you are, when it is, and how you are doing */
+header.top{position:relative;z-index:2;overflow:hidden;display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 10px;flex:none;padding:calc(12px + env(safe-area-inset-top)) 12px 10px 18px;background:var(--bits),var(--paper),var(--hour),var(--wall);border-bottom:5px solid var(--rail);transition:--wall 1s,--rail 1s,--dusk 1s,--late 1s}
+/* room for the bunting */
+[data-level="3"] header.top{padding-top:calc(21px + env(safe-area-inset-top))}
+/* on a wide screen the header lines up with the column under it */
+#app[data-phase="play"] header.top{padding-inline:max(18px,calc(50% - 362px)) max(12px,calc(50% - 368px))}
+#app[data-phase="create"] header.top{padding-inline:max(18px,calc(50% - 302px)) max(12px,calc(50% - 308px))}
+/* the title has the sky for a header */
+#app[data-phase="title"] header.top{position:absolute;inset:0 0 auto;background:none;border:0}
+#app.near header.top{background:none;border-bottom-color:transparent}
+.where{flex:1;min-width:0}
+.brand{display:block;padding-top:7px;font:400 25px/1.1 var(--display)}
+#app[data-phase="title"] .brand,#app[data-phase="play"] .brand{display:none}
+.place{margin:0;font:400 30px/1.04 var(--display);overflow-wrap:anywhere;text-wrap:balance}
+.clockchip{display:flex;flex-wrap:wrap;align-items:center;gap:2px 9px;max-width:100%;min-height:36px;margin:2px 0 0;padding:0;background:none;border:0;font:700 17px/1.2 var(--text);text-align:start}
+/* the week, on a leaf of a wall calendar */
+.clockchip b{padding:6px 9px 3px;border-radius:6px;background:var(--page);box-shadow:inset 0 4px 0 var(--tomato);font-weight:800}
+.quick{display:flex;gap:6px;flex:none}
+.icon{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.78)}
+.icon svg,.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.icon .waves,.icon[aria-pressed="true"] .mute{display:none}
+.icon[aria-pressed="true"]{background:var(--sun)}
+.icon[aria-pressed="true"] .waves{display:inline}
+/* mugs, whispers and eyes */
+.hud{position:relative;z-index:0;flex:1 0 100%;display:flex;align-items:flex-start;gap:16px;margin-top:8px;padding-top:11px;font:700 15px/1.1 var(--text)}
+/* the panelling below the wallpaper, across the whole width whatever the column does */
+.hud::before{content:"";position:absolute;z-index:-1;inset:0 -100vw -10px;border-top:5px solid var(--rail);background:color-mix(in srgb,var(--wall) 46%,#fff)}
+#app:not([data-phase="play"]) .hud,#app.near .hud{display:none}
+.meter{flex:none;display:flex;flex-direction:column;gap:4px}
+.pips{display:flex;gap:2px;height:13px}
+.pips i{width:12px;height:13px;background:currentColor;opacity:.26;-webkit-mask:var(--pip) center/contain no-repeat;mask:var(--pip) center/contain no-repeat}
+.pips i.on{opacity:1}
+#hudEnergy{--pip:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.500 5h10v1.200h1.200a2.600 2.6 0 0 1 0 5.2h-1.5A4 4 0 0 1 7.5 14.5h-2a4 4 0 0 1-4-4zm10 3v1.800h1.200a.9.9 0 0 0 0-1.8zM4 .8h1.500V3.500H4zM7.500.8H9V3.500H7.500z'/%3E%3C/svg%3E")}
+#hudEnergy.low{color:var(--warn)}
+#hudRumour{--pip:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 1.5h10A2 2 0 0 1 15 3.5v6a2 2 0 0 1-2 2H8.500L4 15.2V11.500H3a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z'/%3E%3C/svg%3E")}
+#hudScrutiny{--pip:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M.5 8S3 3 8 3s7.500 5 7.5 5-2.5 5-7.5 5S.5 8 .5 8zm7.500 3.2a3.200 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zm0-1.7a1.500 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z'/%3E%3C/svg%3E")}
+.cash{margin-inline-start:auto;text-align:end}
+.cash b{font:800 16px/1 var(--text);font-variant-numeric:tabular-nums}
+/* a narrow phone, and a player who has come into money */
+@media(max-width:379px){.hud{gap:10px}.pips{gap:1px}.pips i{width:10px}}
+.screen{position:relative;flex:1;min-height:0;overflow-y:auto}
+
+/* things to tap */
+.primary{background:var(--sun);border:0;border-radius:14px;min-height:52px;padding:12px 22px;font:800 20px/1.1 var(--text)}
+.primary:active,.ghost:active,.sugg button:active,#send:active,.alone:active{transform:translateY(2px)}
+.primary:disabled{background:var(--tint);color:var(--soft);cursor:not-allowed}
+.ghost{background:var(--tint);border:0;border-radius:12px;min-height:46px;padding:11px 16px;font:700 17px/1.2 var(--text);text-align:start}
+.ghost:disabled{opacity:.55;cursor:not-allowed}
+.danger{background:var(--pink);color:var(--warn)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.fine,.note{font-size:16px;line-height:1.42;color:var(--soft);margin:0;max-width:60ch}
+.note{margin-top:9px}
+.warn{color:var(--warn)}
+.field label,.label{display:block;font:700 18px/1.25 var(--text);margin:0 0 7px}
+.field small{font-size:16px;font-weight:500;color:var(--soft)}
+.in{display:block;width:100%;background:var(--page);border:2px solid var(--line);border-radius:12px;padding:10px 12px;font:400 18px/1.4 var(--text)}
+.in:focus{border-color:var(--ink);outline:0}
+.in::placeholder,#act::placeholder{color:var(--soft);opacity:1}
+select.in{appearance:auto;font-weight:600;min-height:50px;max-width:520px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{position:relative;background:var(--tint);border-radius:99px;padding:11px 16px;font:700 17px/1.2 var(--text);cursor:pointer}
+.seg+.in{margin-top:10px}
+.seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.seg label.on{background:var(--sun)}
+.seg label:has(input:focus-visible),.card:has(input:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
+.check{display:flex;align-items:flex-start;gap:11px;font:700 18px/1.35 var(--text);cursor:pointer;width:fit-content}
+.check input{flex:none;width:24px;height:24px;accent-color:var(--ink);margin:0}

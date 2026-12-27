@@ -1,0 +1,17 @@
+dialog{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;color:var(--ink);background:none}
+dialog::backdrop{background:none}
+body.wanting #app{visibility:hidden}
+/* the way out stays in sight however long the sheet is */
+#wantsSheet{overflow-x:hidden}
+#wantsSheet .sheet{padding-bottom:0}
+#wantsSheet :is(.ghost,.seg label:not(.on)){background:rgba(255,255,255,.86)}
+#wantsSheet .note{color:var(--ink)}
+.wayout{position:sticky;bottom:0;margin-inline:calc(50% - 50vw);padding:30px calc(50vw - 50%) calc(16px + env(safe-area-inset-bottom));background:linear-gradient(rgba(255,240,245,0),#fff0f5 28px);pointer-events:none}
+.wayout button{pointer-events:auto}
+.seg.never label.on{background:var(--tomato)}
+#cover{position:fixed;inset:0;z-index:99;overflow:auto;padding:28px 22px;background:#fff;color:#222;font:16px/1.5 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color-scheme:light}
+#cover h1{margin:0 0 14px;font-size:22px;font-weight:600}
+#cover p{margin:0;padding:9px 0;border-bottom:1px solid #e6e6e6}
+#coverText{outline:0}
+#coverClose{margin-top:22px;padding:6px 0;border:0;background:none;color:#8a8a8a;font-size:14px}
+body.covered{background:#fff}

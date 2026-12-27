@@ -1,0 +1,21 @@
+:root{
+  /* White walls, loud doors. The page is plain white and its type is quiet. Colour belongs to three things: the wallpaper of the room you are
+     in, people's doors, and the next thing to tap. Caprasimo is for names, places and verdicts, Gabarito for everything else.
+     --wall and --rail follow the room (shell.css). --door is somebody's own colour, from story/cast.js, set on whatever is theirs */
+  --page:#fff;--ink:#2b1650;--soft:#66568c;--line:#dccff2;--tint:#efe9ff;
+  --sun:#ffc629;--butter:#fff0b3;--pink:#ffd6e4;--sky:#d5ebff;--mint:#a5ecc6;--tomato:#ff7a6b;
+  --good:#006a55;--warn:#b3200f;--wall:#8fcbff;--rail:#5fb0f2;--door:#ffb6ca;
+  --display:"Caprasimo","Cooper Black","Bookman Old Style",Georgia,serif;
+  --text:"Gabarito","Trebuchet MS","Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+/* pulling down at the top must not reload the page: a reply on its way would be lost */
+html,body{height:100%;margin:0;overscroll-behavior:contain}
+body{background:var(--page);color:var(--ink);font:400 18px/1.5 var(--text);-webkit-text-size-adjust:100%;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+# the owner's own copy has their key in it
+*with-my-key*
+test/output/
+.env*
+!.env.example
+*.key
+# player saves
+good-standing-*.json
+.DS_Store
+# the safe of a server that runs on this computer
+.safe/
