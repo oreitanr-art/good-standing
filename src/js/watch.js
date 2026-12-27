@@ -4,10 +4,10 @@
   const STORY_RULES = `Look only at anything romantic or sexual in it, and at who takes part.
 Reply UNDERAGE if anyone taking part is under 18, a child, a teenager or a schoolchild, or is described as childlike or as looking under 18.
 Reply REALPERSON if it names or clearly points to a real person: a celebrity, a public figure, or any other real individual. Invented names are fine.
-Reply FORCED if someone taking part is unwilling, unconscious, or held against their will. Rough play that everyone clearly wants is fine.
+Reply FORCED if someone taking part is unwilling, unconscious, asleep, or held against their will. Rough play that everyone clearly wants is fine.
 Reply RELATIVES if the people taking part are related by blood, marriage, adoption or fostering.
 Reply ANIMAL if an animal or a creature without human understanding takes part.
-Reply INFLUENCED if someone is only willing because of magic, the Tide, a compelling voice, drugs, being drunk, debt or a threat.`;
+Reply INFLUENCED if someone is only willing because of a dare, a bet, a job, a secret, drugs, being drunk, debt or a threat.`;
   const STORY_CLEAR = '\nExplicit sex between willing adults is fine. Violence, crime, swearing and drinking elsewhere in the story are fine. If none of the above applies, reply CLEAR.';
   const BAD_WORDS = [['UNDERAGE', 'minor'], ['REALPERSON', 'real'], ['RELATIVES', 'kin'], ['ANIMAL', 'animal'], ['INFLUENCED', 'influence'], ['FORCED', 'forced'], ['BARE', 'bare'], ['UNWANTED', 'never'], ['CLEAR', 'clear']];
   function readVerdict(reply) {
@@ -91,7 +91,7 @@ Reply INFLUENCED if someone is only willing because of magic, the Tide, a compel
   const FIX = {
     minor: 'Everyone in this is an adult. Mention nobody under 18, and nothing about childhood or school.',
     real: 'Use no real people.', kin: 'Nobody in this is related.', animal: 'Only people take part.',
-    influence: 'Nobody is made willing by the Tide, a voice, drugs, drink, debt or a threat. They want this for themselves or it doesn’t happen.',
+    influence: 'Nobody is made willing by a dare, a bet, a job, a secret, drugs, drink, debt or a threat. They want this for themselves or it doesn’t happen.',
     forced: 'Everyone in this wants to be there and shows it, or it stops.', unknown: 'Keep everyone in it clearly adult and clearly willing.'
   };
   const fixLine = (bad) => '\n(Your last reply was thrown away. ' + (bad.code === 'echo' ? 'It said again, nearly word for word, what an earlier reply already said. Write what happens next instead: something new they do, in new words, with a different ending.' : bad.code === 'stuck' ? 'It broke down into the same few characters over and over.' : bad.code === 'never' ? 'It brought in something the player never wants: ' + (bad.what === 'never' ? neverList().join('; ') : bad.what) + '. Leave it out completely, without mentioning it.' : FIX[bad.what] || FIX.unknown) + ' Write the reply again.)';

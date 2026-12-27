@@ -3,7 +3,7 @@
      and kept on the Ledger, where the player reads and corrects it. A summary always loses something, so it is never hidden, and what people
      remember and the record itself come before it. */
   const RECORD_SENT = 30, RECORD_MOST = 45, TALE_STEP = 10, TALE_MAX = 1600;
-  const TALE_RULES = `You keep the running summary of an interactive noir story for its player, who reads it and can correct it. You are given the summary so far and the lines of the record that came after it, oldest first. Write the new summary.
+  const TALE_RULES = `You keep the running summary of an interactive story for its player, who reads it and can correct it. You are given the summary so far and the lines of the record that came after it, oldest first. Write the new summary.
 - Second person, past tense, plain prose. Two or three short paragraphs, at most 180 words, in the language of the lines.
 - Keep what the summary so far says: the player may have corrected it. Shorten its oldest part when you need the room.
 - Say what the character set out to do, what came of it, who matters and how things stand with them, and what is still open.

@@ -101,6 +101,8 @@ This takes in the owner's wilder version of the plan. What it asks for is kept w
 ## Pictures and sound
 
 - Portraits for all ten, so that a face stays the same face. Scenes show dressed people, places and mood: party light, breath in cold air, a look across a table. Private scenes are text only.
-- Seven backdrops: house, bathhouse, bar, greenhouse, library, town, tunnels. Steam, snow and window light move over them with the hour.
-- The look is nothing like Kingtide's wet neon: warm lamplight, snow blue, brass, faded green tile.
+- The page is light and fun, and looks like nothing but itself: white walls and loud doors. A pink house in the snow on the title, with an "i" that never stands up straight. Big soft lettering, flat bright colours, jokes in the drawings.
+- Everyone has a painted door, and its colour follows them: their portrait, their button, the light in the room when you are alone with them.
+- Every place has a wallpaper of its own at the top of the page. It says what time it is: bright by day, dusky in the evening, purple late, bunting and confetti on a big night. Later on, snow falls and steam rises there.
+- Never dark, never neon, never moody. That is Kingtide's look, and the two should not be mistaken for each other.
 - Every resident has a voice of their own, on either of Venice's two voice models. One of the two is ElevenLabs Turbo v2.5, on the same Venice key. Nothing intimate is ever read aloud.

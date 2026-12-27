@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Good Standing</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffb6ca">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<!-- include server/site/links.html -->
+<style>
+/* include styles/fonts.css */
+/* include server/site/door.css */
+</style>
+</head>
+<body>
+<main class="front">
+  <h1>Good Standing</h1>
+  <div class="arch">
+    <div class="leaf">
+      <svg class="light" viewBox="0 0 300 96" aria-hidden="true"><path fill="#ffe183" d="M22 96C26 44 78 8 150 8s124 36 128 88z"/><path fill="none" stroke="#fff" stroke-width="7" d="M150 6v90M150 96 74 26M150 96l76-70M22 96h256"/></svg>
+      <svg class="knocker" viewBox="0 0 40 16" aria-hidden="true"><path fill="#2b1650" d="M20 5c-3-5-10-5-13 0-1 3-4 4-7 2 2 8 15 9 20 3 5 6 18 5 20-3-3 2-6 1-7-2-3-5-10-5-13 0z"/></svg>
+      <div class="notice">
+        <section id="loading"><p class="note">Looking through the letterbox.</p><noscript><p class="note warn">This page needs JavaScript. Open the address in Chrome.</p></noscript></section>
+        <section id="login" hidden>
+          <h2>Residents only</h2>
+          <div class="field"><div class="labels"><label for="pass">Passphrase</label><button type="button" class="peek" data-for="pass" aria-pressed="false">Show</button></div>
+            <input type="password" id="pass" autocomplete="current-password" autocapitalize="none" spellcheck="false" maxlength="200" enterkeyhint="go"></div>
+          <button type="button" class="primary" id="goBtn">Open the door</button>
+          <p class="note" id="loginNote" role="status" hidden></p>
+        </section>
+        <section id="first" hidden>
+          <h2>Nobody lives here yet</h2>
+          <div class="field"><label for="code">Code from the server&rsquo;s log</label>
+            <input type="text" id="code" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" enterkeyhint="next"></div>
+          <div id="tagBox"><p>These six words open this door, on every device of yours.</p><ol id="tag"></ol></div>
+          <div class="field" id="ownBox" hidden><div class="labels"><label for="ownPass">Your own passphrase</label><button type="button" class="peek" data-for="ownPass" aria-pressed="false">Show</button></div>
+            <input type="password" id="ownPass" autocomplete="new-password" autocapitalize="none" spellcheck="false" maxlength="200" enterkeyhint="next"></div>
+          <p>Write it down on paper now. Nobody can look it up for you, and without it whatever is in the safe stays shut.</p>
+          <button type="button" class="primary" id="written">I&rsquo;ve written it down</button>
+          <p class="note" id="firstNote" role="status" hidden></p>
+          <div class="more"><button type="button" class="ghost" id="others">Other words</button><button type="button" class="ghost" id="useOwn">Use my own</button></div>
+        </section>
+        <section id="again" hidden>
+          <h2>Now from your note</h2>
+          <div class="field"><div class="labels"><label for="pass2">Your passphrase</label><button type="button" class="peek" data-for="pass2" aria-pressed="false">Show</button></div>
+            <input type="password" id="pass2" autocomplete="new-password" autocapitalize="none" spellcheck="false" maxlength="200" enterkeyhint="go"></div>
+          <button type="button" class="primary" id="moveIn">Move in</button>
+          <p class="note" id="againNote" role="status" hidden></p>
+          <div class="more"><button type="button" class="ghost" id="back">Look at it again</button></div>
+        </section>
+        <section id="stuck" hidden><h2>Nobody answers</h2><p id="stuckText"></p><button type="button" class="primary" id="retry">Try again</button></section>
+      </div>
+      <i class="knob" aria-hidden="true"></i>
+    </div>
+  </div>
+  <svg class="drift" viewBox="0 0 390 60" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 60V30c40-18 84-16 126-4s96 14 138 2 88-20 126-6v38z"/></svg>
+</main>
+<script>
+(function () {
+  'use strict';
+
+/* include server/site/words.js */
+/* include server/site/door.js */
+})();
+</script>
+</body>
+</html>

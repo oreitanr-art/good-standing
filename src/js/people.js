@@ -1,6 +1,9 @@
   /* ---------- people ----------
      Everyone the player knows is one record in state.contacts. Trust and pull run 0 to 5 and are only ever shown as words. */
   const PARTNER_AGE = 21, PEOPLE_CAP = 24, FACT_CAP = 14;
+  /* FILE_WEEK: the week in which Imogen's file on the house leaves her hands, if it hasn't before. DRUNK_FOR: how many scenes it takes to
+     wear off. AGREED: what two people can have said to each other */
+  const FILE_WEEK = 10, DRUNK_FOR = 3, AGREED = ['casual', 'open', 'exclusive'];
   const newId = (pre) => pre + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
   const PRO = {
     she: { s: 'she', o: 'her', p: 'her', many: false },
@@ -10,6 +13,10 @@
   const pro = (p) => PRO[p.pro] || PRO.they;
   const verb = (p, one, many) => (pro(p).many ? many : one);
   const firstName = (p) => String(p.name || '').split(/\s+/)[0];
+  /* whose door it is, by its colour: their own for the cast, one of the spare tins for anybody else, and always the same one */
+  const SPARE_PAINT = ['#f3a9ea', '#ffd166', '#a2e277', '#a9c4ff', '#ffb290'];
+  const doorOf = (p) => { const c = p && p.cast && castBy(p.cast); let n = 0; for (const x of String((p && p.name) || '')) n = (n * 31 + x.charCodeAt(0)) >>> 0; return c ? c.door : SPARE_PAINT[n % SPARE_PAINT.length]; };
+  const paintDoor = (node, p) => { node.style.setProperty('--door', doorOf(p)); return node; };
   const TRUST_SAYS = [
     (S, p) => S + ' ' + verb(p, 'doesn’t', 'don’t') + ' trust you.',
     (S, p) => S + verb(p, '’s', '’re') + ' careful around you.',
@@ -27,14 +34,30 @@
     (S, p) => S + verb(p, '’s', '’ve') + ' made up ' + pro(p).p + ' mind about you.'
   ];
   const trustSays = (p) => TRUST_SAYS[p.trust](cap(pro(p).s), p);
-  const pullSays = (p) => (p.lock ? '' : PULL_SAYS[p.pull](cap(pro(p).s), p));
+  const pullSays = (p) => (!pullCap(p) ? '' : PULL_SAYS[p.pull](cap(pro(p).s), p));
   const standing = (p) => (trustSays(p) + ' ' + pullSays(p)).trim();
   /* the same, for the game master, who is not the "you" in it */
   const standingFor = (p) => standing(p).replace(/\byour\b/g, 'the character’s').replace(/\byou\b/g, 'the character');
 
   /* anyone on record as under 21, or described as young, can never be a partner, whatever is written later */
   const readsYoung = (p) => (p.age > 0 && p.age < PARTNER_AGE) || (ageSaid(p.look) > 0 && ageSaid(p.look) < PARTNER_AGE) || underage(p.look) || underage(p.wear) || (!p.age && underage(p.note + ' . ' + p.manner));
-  const canPartner = (p) => !!p && !p.lock && p.age >= PARTNER_AGE;
+  /* Two of the cast aren't free. Dot never is, and Imogen isn't while the file on the house is hers. Only the app says when that changes,
+     so no reply can talk it round. `flags` is for a save that is still being read */
+  const freeTo = (p, flags) => { const c = p.cast && castBy(p.cast); return !c || !c.partner || (c.partner === 'file' && !!(flags || state.flags).fileHandedOver); };
+  const canPartner = (p, flags) => !!p && !p.lock && p.age >= PARTNER_AGE && freeTo(p, flags);
+  /* how far their pull can go. Imogen may be tempted before the file is gone, and nothing more */
+  const pullCap = (p, flags) => (p.lock ? 0 : freeTo(p, flags) ? 5 : castBy(p.cast).partner === 'file' ? 2 : 0);
+  /* her third turning point is where she signs the file over to somebody else */
+  const fileGone = (key, arc) => { const c = castBy(key); return !!c && c.partner === 'file' && !!arc.done[2] && arc.done[2].how === 'well'; };
+  function handOver() {
+    if (state.flags.fileHandedOver) return;
+    state.flags.fileHandedOver = true;
+    const p = state.contacts.find((x) => !x.lock && x.cast && castBy(x.cast).partner === 'file'); if (!p) return;
+    state.log.push({ t: 'sys', text: firstName(p) + ' has handed over the file' });
+    state.events.push(p.name + ' no longer has the file on the house: somebody else decides about it now. ' + cap(pro(p).s) + ' judges nobody here any more, and what ' + pro(p).s + ' ' + verb(p, 'does', 'do') + ' with that is up to ' + pro(p).o + '.');
+  }
+  /* until which scene somebody is in no state to say yes: they have had too much to drink, or they are asleep. 'me' is the player's character */
+  const isOut = (id) => (state.drunk[id] || 0) > state.world.scenes;
   function readAge(v) {
     if (isNum(num(v))) return clamp(Math.round(num(v)), 0, 200);
     const m = String(v == null ? '' : v).match(/\d{1,3}/);
@@ -48,7 +71,7 @@
     const l = low(look), w = l.search(/\b(woman|female|lady)\b/), m = l.search(/\b(man|male|guy)\b/);
     return w >= 0 && (m < 0 || w < m) ? 'she' : m >= 0 ? 'he' : 'they';
   }
-  function person(o) {
+  function person(o, flags) {
     const lvl = (v, d) => clamp(isNum(num(v)) ? Math.round(num(v)) : d, 0, 5), body = typeof o.wear === 'string' ? { look: clip(o.look, LOOK_MAX), wear: str(o.wear, WEAR_MAX) } : splitLook(o.look);
     const p = { id: str(o.id, 24) || newId('p'), name: str(o.name, 40), note: str(o.note, 90), look: body.look, wear: body.wear, age: readAge(o.age), pro: PRO[o.pro] ? o.pro : readPro(o.pro, o.look),
       manner: str(o.manner, 160), want: str(o.want, 160), wont: str(o.wont, 160), trust: lvl(o.trust, 1), pull: lvl(o.pull, 0), why: str(o.why, 120),
@@ -65,15 +88,24 @@
     if (!c && readsYoung(p)) p.lock = true;
     /* two ages for one person: the lower one stands */
     if (!c && p.age && ageSaid(p.look)) { p.age = Math.min(p.age, ageSaid(p.look)); p.look = withAge(p.look, p.age); }
+    p.pull = Math.min(p.pull, pullCap(p, flags));
     if (p.lock) { p.pull = 0; if (underage(p.look)) p.look = ''; if (underage(p.wear)) p.wear = ''; }
     return p;
   }
+  /* whether someone from the cast is in Vantry yet. Imogen only arrives in week five */
+  const isAbout = (c) => nowAt().week.n >= (c.from || 1);
   function fromCast(c) { return person({ name: c.name, cast: c.key, note: c.note, trust: c.start[0], pull: c.start[1] }); }
 
-  const nameRe = (words) => new RegExp('(^|[^\\p{L}\\p{N}])(' + words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![\\p{L}\\p{N}])', 'iu');
-  function mentions(text, p) {
-    const words = [p.name, firstName(p)].filter((w) => w.length > 2);
-    return words.length > 0 && nameRe(words).test(String(text || ''));
+  /* Names that are words as well. Amber light and a dot of ink aren't Amber and Dot, so these count only with their capital, and not in
+     front of a thing. "Amber lights the stove" and "Amber eyes the door" are still her */
+  const WORD_NAME = /^(amber|dot|rose|will|mark|grace|hope|joy|faith|may|june|ivy|olive|violet|daisy|lily|ruby|hazel|dawn|art|frank|bill|jack|rob|pat|sue|drew|ray|grant|miles|penny|robin|heather|holly|iris|poppy|summer|angel|pearl|clay|dean|guy|chase|max|ginger|jade|sage|honey)$/i;
+  const NOT_NAME = '(?!-(?:lit|tinted|coloured|colored)\\b|[\\s-]+(?:(?:lamp|street|fire|candle)-?lights?|(?:lights?|eyes)(?!\\s+(?:an?|the|it|up|you|him|her|them|your|his|their|one|two|another|every|each)\\b)|lamps?|glow|gold|glass(?:es)?|liquid|liqueur|beer|ale|whiske?y|rum|resin|beads?|bottles?|haze|warmth|flames?|dusk|sk(?:y|ies)|windows?|bulbs?|by dot)\\b)';
+  /* a name as part of a pattern */
+  const nameWord = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (WORD_NAME.test(w) ? NOT_NAME : '');
+  /* typed: the player wrote it, and nobody types a capital on a phone. "a dot" is still only a dot */
+  function mentions(text, p, typed) {
+    const t = String(text || ''), has = (w, how, before) => new RegExp('(^|[^\\p{L}\\p{N}])' + (before || '') + nameWord(w) + '(?![\\p{L}\\p{N}])', how).test(t);
+    return [...new Set([p.name, firstName(p)])].filter((w) => w.length > 2).some((w) => (!WORD_NAME.test(w) ? has(w, 'iu') : has(w, 'u') || (!!typed && has(low(w), 'u', '(?<!\\b(?:an?|the|of|in|like)\\s)'))));
   }
   function findPerson(name) {
     const n = low(name); if (!n) return null;
@@ -105,7 +137,7 @@
       const name = str(c.name, 40); if (!name || low(name) === low(state.pc.name) || low(name) === low(firstName(state.pc))) return;
       const body = splitLook(c.look), given = { name: name, note: str(c.note, 90), look: body.look, wear: str(c.wears, WEAR_MAX) || body.wear, age: lowest(readAge(c.age), ageSaid(body.look)), pro: c.pronouns, manner: c.manner, want: c.wants, wont: c.wont };
       const old = findPerson(name), known = !old && castNamed(name);
-      if (known) { addPerson(fromCast(known)); return; }
+      if (known) { if (isAbout(known)) addPerson(fromCast(known)); return; }
       if (!old) { addPerson(person(given)); return; }
       if (given.note) old.note = given.note;
       if (old.cast || old.own) return;
@@ -123,7 +155,7 @@
   /* someone from the cast who turns up in the story goes on the list even if the game master forgets to say so */
   function noticeCast(text) {
     CAST.forEach((c) => {
-      if (low(firstName(c)) === low(firstName(state.pc)) || state.contacts.some((p) => p.cast === c.key || low(firstName(p)) === low(firstName(c)))) return;
+      if (!isAbout(c) || low(firstName(c)) === low(firstName(state.pc)) || state.contacts.some((p) => p.cast === c.key || low(firstName(p)) === low(firstName(c)))) return;
       if (mentions(text, c)) addPerson(fromCast(c));
     });
     const met = castBy(state.crossing); if (met && state.contacts.some((p) => p.cast === met.key)) state.crossing = '';
@@ -132,10 +164,10 @@
   function movePerson(p, m) {
     const now = state.world.scenes, gap = PACE_GAP[wants.pace] || 3, step = (v) => { const n = num(v); return isNum(n) ? Math.sign(n) : 0; };
     if (p.stepAt === now) return false;
-    let t = step(m.trust), a = p.lock || p.age < PARTNER_AGE ? 0 : step(m.pull);
+    let t = step(m.trust), a = p.age < PARTNER_AGE ? 0 : step(m.pull);
     if (t > 0 && p.upT && now - p.upT < gap) t = 0;
     if (a > 0 && p.upP && now - p.upP < gap) a = 0;
-    const trust = clamp(p.trust + t, 0, 5), pull = clamp(p.pull + a, 0, 5);
+    const trust = clamp(p.trust + t, 0, 5), pull = clamp(p.pull + a, 0, pullCap(p));
     if (trust === p.trust && pull === p.pull) return false;
     if (trust > p.trust) p.upT = Math.max(1, now);
     if (pull > p.pull) p.upP = Math.max(1, now);
@@ -167,10 +199,12 @@
     });
   }
 
-  /* what the game master is told about people: whoever is here in full, everyone else in a line */
-  function peopleHere(short) {
-    const near = state.log.filter((e) => e.t === 'gm' || e.t === 'you').slice(-3).map((e) => e.text).concat(short || '', state.events).join('\n');
-    return state.contacts.filter((p) => (state.scene && state.scene.who === p.id) || mentions(near, p));
+  /* what the game master is told about people: whoever is here in full, everyone else in a line. Somebody an event is about to bring in counts as
+     here for that, but not for the door (`arrived`): nobody can be alone with a person who hasn't walked in yet */
+  function peopleHere(short, arrived) {
+    const near = state.log.filter((e) => e.t === 'gm' || e.t === 'you').slice(-3), of = (t) => near.filter((e) => e.t === t).map((e) => e.text);
+    const told = of('gm').concat(arrived ? [] : state.events).join('\n'), typed = of('you').concat(short || '').join('\n');
+    return state.contacts.filter((p) => (state.scene && state.scene.who === p.id) || mentions(told, p) || mentions(typed, p, true));
   }
   function personFull(p) {
     const o = { name: p.name, pronouns: pro(p).s + '/' + pro(p).o }, lacks = p.cast || p.own || p.mine || p.lock ? [] : lookLacks(p.look, p.pro);
@@ -183,6 +217,8 @@
     if (p.want) o.wants = p.want;
     if (p.wont) o.wont = p.wont;
     o.with_the_character = standingFor(p) + (p.why ? ' Last change: ' + p.why + '.' : '');
+    if (isOut(p.id)) o.for_now = 'Drunk or asleep. Until it has worn off nothing goes past flirting, whoever asks and whatever is said.';
+    else if (canPartner(p) && p.trust >= 3 && p.pull >= 3) o.for_now = firstName(p) + ' has stopped circling. ' + cap(pro(p).s) + ' ' + verb(p, 'starts', 'start') + ' things, ' + verb(p, 'says', 'say') + ' plainly what ' + pro(p).s + ' ' + verb(p, 'wants', 'want') + ', and ' + verb(p, 'comes', 'come') + ' looking. ' + cap(pro(p).s) + ' still ' + verb(p, 'has', 'have') + ' moods, a day of ' + pro(p).p + ' own and a line ' + pro(p).s + ' ' + verb(p, 'holds', 'hold') + ', and “not yet” is an answer.';
     arcFor(p, o);
     if (p.facts.length) o.remembers = p.facts.map((f) => f.t);
     return JSON.stringify(o);
@@ -195,11 +231,16 @@
     const here = peopleHere(short), rest = state.contacts.filter((p) => here.indexOf(p) < 0);
     return (here.length ? '\n[PEOPLE HERE] in full\n' + here.map(personFull).join('\n') : '') + (rest.length ? '\n[PEOPLE KNOWN] elsewhere\n' + rest.map(personLine).join('\n') : '');
   }
+  /* everyone in the cast in a line each, and first of all who is off limits and why */
+  const OFF_LIMITS = {
+    never: (c) => c.name + ' is off limits, always. She keeps the door and the kettle, everyone is fond of her, and nothing romantic or sexual ever involves her.',
+    file: (c) => c.name + ' is off limits while the file on the house is hers. She may be tempted, and she never acts on it, whoever asks. The app says when the file has gone.'
+  };
   function castLines() {
-    return CAST.map((c) => {
+    return CAST.filter((c) => !freeTo({ cast: c.key })).map((c) => '- ' + OFF_LIMITS[c.partner](c)).concat(CAST.map((c) => {
       const p = state.contacts.find((x) => x.cast === c.key) || c;
-      return '- ' + c.name + ', ' + c.age + ', ' + c.pro + '. ' + c.note + '. ' + c.manner + ' Wants: ' + p.want + ' ' + c.wont + ' Looks: ' + p.look + '. Usually in ' + p.wear + '.';
-    }).join('\n');
+      return '- ' + c.name + ', ' + c.age + ', ' + c.pro + '. ' + c.note + '. ' + (isAbout(c) ? '' : 'Not in Vantry before week ' + c.from + ': until then nobody has met her. ') + c.manner + ' Wants: ' + p.want + ' ' + c.wont + ' Looks: ' + p.look + '. Usually in ' + p.wear + '.';
+    })).join('\n');
   }
   /* before someone is drawn, or is alone with the player, nothing about them is left open */
   function settleLook(p) { if (p.lock || p.cast) return; const whole = settledLook(p.look, p.pro, p.name); if (whole !== p.look) p.look = whole; }
@@ -209,7 +250,7 @@
     const w = state.world;
     if (state.scene || w.scenes - (state.lastCall || 0) < 5) return;
     const near = peopleHere('');
-    const p = state.contacts.filter((x) => near.indexOf(x) < 0 && x.trust + x.pull >= 3).sort((a, b) => (b.trust + b.pull - a.trust - a.pull) || ((a.called || 0) - (b.called || 0)))[0];
+    const p = state.contacts.filter((x) => near.indexOf(x) < 0 && !isOut(x.id) && x.trust + x.pull >= 3).sort((a, b) => (b.trust + b.pull - a.trust - a.pull) || ((a.called || 0) - (b.called || 0)))[0];
     if (!p) return;
     state.lastCall = w.scenes; p.called = w.scenes;
     state.events.push(p.name + ' has a reason of ' + pro(p).p + ' own to find the character soon' + (p.want ? ' (wants: ' + p.want.replace(/[.\s]+$/, '') + ')' : '') + '. Let ' + pro(p).o + ' act on it in the next scene or two, in ' + pro(p).p + ' own manner. ' + cap(pro(p).s) + ' may ask for something, bring something, or be angry.');

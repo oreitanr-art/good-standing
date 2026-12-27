@@ -5,7 +5,7 @@ const FILE = path.join(__dirname, '..', 'dist', 'GoodStanding.html'), PAGE = fs.
 const viewer = (name, head, frame) => { const f = path.join(OUT, name); fs.writeFileSync(f, '<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' + head + '<body style="margin:0"><iframe style="border:0;width:100vw;height:100vh;display:block" ' + frame + '></iframe>'); return pathToFileURL(f).href; };
 
 run(async () => {
-  const world = await start({ reply: () => gm('Rain on the pier. Somebody laughs below deck.'), allowed: [/Content Security Policy/, /ERR_FAILED/] });
+  const world = await start({ reply: () => gm('Snow on the roof. Somebody laughs downstairs.'), allowed: [/Content Security Policy/, /ERR_FAILED/] });
   const { ok, chats } = world;
   const SMALL = { width: 390, height: 520 };
 
@@ -29,9 +29,9 @@ run(async () => {
   await f.locator('#pcName').fill('Dov Harrow'); await page.keyboard.press('Enter');
   ok('on a phone Enter puts the keyboard away and doesn’t start the game', await f.locator('#create').isVisible() && chats.length === 0 && await inside(() => document.activeElement === document.body));
   await f.locator('#beginBtn').click(); await ready();
-  ok('the game starts', chats.length === 1 && /Rain on the pier/.test(await f.locator('#view-story').innerText()));
-  await f.locator('#act').fill('I look below deck'); await f.locator('#send').click(); await f.locator('#send', { hasText: 'Act' }).waitFor(); await ready();
-  ok('a move is sent and answered', chats.length === 2 && /I look below deck/.test(await f.locator('#view-story').innerText()));
+  ok('the game starts', chats.length === 1 && /Snow on the roof/.test(await f.locator('#view-story').innerText()));
+  await f.locator('#act').fill('I look downstairs'); await f.locator('#send').click(); await f.locator('#send', { hasText: 'Act' }).waitFor(); await ready();
+  ok('a move is sent and answered', chats.length === 2 && /I look downstairs/.test(await f.locator('#view-story').innerText()));
   ok('no reminder to download a save, which this viewer would block too', (await f.locator('.unkept').count()) === 0);
   await f.locator('#tab-people').click(); await f.locator('#writeBtn').click();
   await f.locator('#wr-name').fill('Vera Moss'); await f.locator('#wr-age').fill('41'); await f.locator('#wrSave').click(); await f.locator('.who', { hasText: 'Vera Moss' }).waitFor();
@@ -100,7 +100,7 @@ run(async () => {
   ok('an ordinary browser gets no such note', !(await page.isVisible('#whereNote')) && /ending 3456\. It is sent only to Venice/.test(await page.textContent('#keyTitle')) && /saved in this browser/.test(await page.textContent('#keyTitle')));
   ok('nothing runs off the side of the title', !(await g.overflow())); await g.shot('title-with-a-life');
   const life = path.join(OUT, 'viewer-life.json'); fs.writeFileSync(life, J(midgame({ gid: 'gother', pc: Object.assign({}, midgame().pc, { name: 'Other One' }) }))); await page.setInputFiles('#saveFile', life); await g.ready(); fs.rmSync(life);
-  ok('a save loaded on the title goes beside the life that was there', (await g.saved()).pc.name === 'Other One' && (await page.evaluate(() => Object.keys(localStorage).filter((k) => k.indexOf('goodstanding.life.') === 0).map((k) => JSON.parse(localStorage[k]).pc.name))).join() === 'Dov Harrow');
+  ok('a save loaded on the title goes beside the life that was there', (await g.saved()).pc.name === 'Other One' && (await page.evaluate(() => Object.keys(localStorage).filter((k) => k.indexOf('goodstanding.life.v2.') === 0).map((k) => JSON.parse(localStorage[k]).pc.name))).join() === 'Dov Harrow');
   ok('pulling down doesn’t reload the page', await page.evaluate(() => getComputedStyle(document.documentElement).overscrollBehaviorY + getComputedStyle(document.body).overscrollBehaviorY) === 'containcontain');
   await g.ctx.close();
 

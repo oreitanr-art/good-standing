@@ -30,9 +30,13 @@
     return { who: some(WHO, o.who), likes: some(LIKES, o.likes), likesOwn: underage(o.likesOwn) ? '' : long(o.likesOwn, 400), never: some(NEVERS, o.never), neverOwn: long(o.neverOwn, 400),
       pace: one(PACES, o.pace, 'steady'), words: one(WORDING, o.words, 'plain'), lead: one(LEADS, o.lead, 'varies'), set: !!o.set };
   }
-  let wants = fixWants(null);
-  try { wants = fixWants(JSON.parse(localStorage.getItem(LS_WANTS) || 'null')); } catch (e) { /* start empty */ }
-  function saveWants() { wants.set = true; try { localStorage.setItem(LS_WANTS, JSON.stringify(wants)); } catch (e) { /* kept for this visit */ } }
+  let wants, wantsWere = '';
+  function readWants() { wants = fixWants(null); wantsWere = textAt(LS_WANTS); try { wants = fixWants(JSON.parse(wantsWere || 'null')); } catch (e) { /* start empty */ } }
+  readWants();
+  function keepWants() { try { if (wants.set) localStorage.setItem(LS_WANTS, JSON.stringify(wants)); else localStorage.removeItem(LS_WANTS); } catch (e) { /* kept for this visit */ } wantsWere = textAt(LS_WANTS); }
+  function saveWants() { wants.set = true; keepWants(); Safe.kept(); }
+  /* a limit that was set in another window of this browser counts here too, from the next look at this one */
+  function followWants() { if (!$('wantsSheet').open && textAt(LS_WANTS) !== wantsWere) { readWants(); renderWantsLine(); } }
   const named = (list, keys) => list.filter((x) => keys.indexOf(x[0]) >= 0).map((x) => low(x[1]));
   const neverTerms = () => wants.neverOwn.split(/[,;\n]+/).map((t) => t.trim().replace(/^(no|never|not)\s+/i, '')).filter((t) => t.length > 2).slice(0, 14);
   const neverList = () => named(NEVERS, wants.never).concat(neverTerms());

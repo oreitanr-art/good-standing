@@ -9,13 +9,14 @@
     if (p.lock || !p.look) return null;
     const drawn = () => photofit(settledLook(p.look, p.pro, p.name), newPicks()), key = faceKey(p);
     if (!state.faces[p.id]) return drawn();
-    const gone = () => { delete state.faces[p.id]; if (n.isConnected) n.replaceWith(drawn()); };
+    /* where there is a safe it may still be on its way here */
+    const gone = () => { if (!Safe.on) delete state.faces[p.id]; if (n.isConnected) n.replaceWith(drawn()); };
     const n = big ? pictureImg(key, alt, 'tall', () => gone()) : el('img');
     if (!big) { n.alt = alt; n.decoding = 'async'; n.width = 832; n.height = 1216; const now = Pics.peek(key); if (now) n.src = now; else Pics.url(key).then((u) => { if (u) n.src = u; else gone(); }); }
     if (state.faces[p.id] !== p.look) n.classList.add('old');
     return n;
   }
-  function tinyFace(p) { const n = p && faceNode(p, '', false); if (!n) return null; const s = el('span', 'tiny'); s.append(n); s.setAttribute('aria-hidden', 'true'); return s; }
+  function tinyFace(p) { const n = p && faceNode(p, '', false); if (!n) return null; const s = paintDoor(el('span', 'tiny'), p); s.append(n); s.setAttribute('aria-hidden', 'true'); return s; }
 
   const newDraft = (picks) => ({ picks: picks || newPicks(), own: '' });
   /* the player's own words win over a choice about the same thing */
@@ -94,31 +95,31 @@
     const put = (d, fill, more) => { const n = sv('path', Object.assign({ d: d, fill: fill }, more)); svg.append(n); return n; };
     const defs = sv('defs', {}), grad = (name, box, stops) => { const g = sv('linearGradient', Object.assign({ id: id + name }, box)); stops.forEach((s) => g.append(sv('stop', { offset: s[0], 'stop-color': s[1], 'stop-opacity': s[2] }))); defs.append(g); return 'url(#' + id + name + ')'; };
     svg.append(defs);
-    svg.append(sv('rect', { width: 200, height: 300, fill: grad('a', { x1: 0, y1: 0, x2: .4, y2: 1 }, [[0, '#2d6470', 1], [1, '#0a1c23', 1]]) }));
-    [[30, 60, 13, '#f3a640', .3], [164, 42, 17, '#4fd3c4', .2], [178, 128, 10, '#f3a640', .24], [20, 150, 16, '#4fd3c4', .14]].forEach((c) => svg.append(sv('circle', { cx: c[0], cy: c[1], r: c[2], fill: c[3], opacity: c[4] })));
-    const shade = grad('s', { x1: 0, y1: 0, x2: 1, y2: 0 }, [[.42, '#061318', 0], [.66, '#061318', .32], [1, '#061318', .5]]), w = f.wide + (f.he ? 7 : 0);
+    svg.append(sv('rect', { width: 200, height: 300, fill: grad('a', { x1: 0, y1: 0, x2: .4, y2: 1 }, [[0, '#cfeaff', 1], [1, '#8fcbff', 1]]) }));
+    [[30, 60, 13, '#ffffff', .8], [164, 42, 17, '#ffffff', .7], [178, 128, 10, '#ffc629', .9], [20, 150, 16, '#ffb6ca', .9]].forEach((c) => svg.append(sv('circle', { cx: c[0], cy: c[1], r: c[2], fill: c[3], opacity: c[4] })));
+    const shade = grad('s', { x1: 0, y1: 0, x2: 1, y2: 0 }, [[.5, '#2b1650', 0], [.72, '#2b1650', .12], [1, '#2b1650', .2]]), w = f.wide + (f.he ? 7 : 0);
     const curls = (list) => list.forEach((c) => svg.append(sv('circle', { cx: c[0], cy: c[1], r: c[2], fill: f.hair })));
     if (HAIR_BACK[f.cut]) put(HAIR_BACK[f.cut], f.hair);
     if (f.cut === 'curls') curls([[101, 92, 40], [62, 104, 15], [140, 104, 15], [57, 124, 14], [145, 124, 14], [62, 143, 12], [140, 143, 12]]);
     const neck = f.he ? 19 : 14.5, coat = 'M' + (101 - w - 14) + ' 300C' + (101 - w - 12) + ' 246 ' + (101 - w) + ' 226 ' + (101 - w + 24) + ' 214L' + (101 - neck - 6) + ' 197 101 236 ' + (101 + neck + 6) + ' 197 ' + (101 + w - 24) + ' 214C' + (101 + w) + ' 226 ' + (101 + w + 12) + ' 246 ' + (101 + w + 14) + ' 300Z';
     put('M' + (101 - neck) + ' 140h' + neck * 2 + 'v52l9 12-' + (neck + 9) + ' 36-' + (neck + 9) + '-36 9-12Z', f.skin);
-    put('M' + (101 - neck) + ' 156c10 13 28 13 ' + neck * 2 + ' 0v12c-12 14-26 14-' + neck * 2 + ' 0Z', '#061318', { opacity: .34 });
-    put(coat, '#13242b');
-    put('M' + (101 - neck - 6) + ' 197 101 236l-9 26-' + (neck + 16) + '-46Z', '#1e3a43'); put('M' + (101 + neck + 6) + ' 197 101 236l9 26 ' + (neck + 16) + '-46Z', '#0d1a20');
+    put('M' + (101 - neck) + ' 156c10 13 28 13 ' + neck * 2 + ' 0v12c-12 14-26 14-' + neck * 2 + ' 0Z', '#2b1650', { opacity: .34 });
+    put(coat, '#6a4fd0');
+    put('M' + (101 - neck - 6) + ' 197 101 236l-9 26-' + (neck + 16) + '-46Z', '#8a72e6'); put('M' + (101 + neck + 6) + ' 197 101 236l9 26 ' + (neck + 16) + '-46Z', '#5038ab');
     const face = f.he ? 'M69 112c0-28 14-42 32-42s32 14 32 42c0 14-1 24-5 33-5 12-15 20-27 20s-22-8-27-20c-4-9-5-19-5-33Z' : 'M70 112c0-28 13-42 31-42s31 14 31 42c0 14-3 24-8 33-6 11-14 19-23 19s-17-8-23-19c-5-9-8-19-8-33Z';
     if (f.cut !== 'bob' && f.cut !== 'shoulder' && f.cut !== 'long' && f.cut !== 'wavy') { svg.append(sv('ellipse', { cx: 69, cy: 120, rx: 5, ry: 9, fill: f.skin })); svg.append(sv('ellipse', { cx: 133, cy: 120, rx: 5, ry: 9, fill: f.skin })); }
     put(face, f.skin);
-    if (f.cut === 'shaved') put('M69 106c1-24 15-36 32-36s31 12 32 36c-8-12-18-17-32-17s-24 5-32 17Z', '#061318', { opacity: .2 });
-    if (f.beard) put('M69 116c2 10 5 17 10 23 7 1 9-2 22-2s15 3 22 2c5-6 8-13 10-23 1 14-1 25-5 33-5 ' + (f.beard === 'full' ? '21-15 35-27 35s-22-14-27-35' : '12-15 20-27 20s-22-8-27-20') + 'c-4-8-6-19-5-33Zm22 27c6 5 14 5 20 0-7-2-13-2-20 0Z', f.beard === 'stubble' ? '#061318' : f.hair, { opacity: f.beard === 'stubble' ? .24 : 1, 'fill-rule': 'evenodd' });
+    if (f.cut === 'shaved') put('M69 106c1-24 15-36 32-36s31 12 32 36c-8-12-18-17-32-17s-24 5-32 17Z', '#2b1650', { opacity: .2 });
+    if (f.beard) put('M69 116c2 10 5 17 10 23 7 1 9-2 22-2s15 3 22 2c5-6 8-13 10-23 1 14-1 25-5 33-5 ' + (f.beard === 'full' ? '21-15 35-27 35s-22-14-27-35' : '12-15 20-27 20s-22-8-27-20') + 'c-4-8-6-19-5-33Zm22 27c6 5 14 5 20 0-7-2-13-2-20 0Z', f.beard === 'stubble' ? '#2b1650' : f.hair, { opacity: f.beard === 'stubble' ? .24 : 1, 'fill-rule': 'evenodd' });
     /* the rest of the face is only hinted at: this is a sketch of the record, not a likeness */
-    const ink = lum(f.skin) < 70 ? { stroke: '#f0c9ae', opacity: .42 } : { stroke: '#061318', opacity: .46 };
-    [86.5, 115.5].forEach((x) => { put('M' + (x - 7) + ' 119.5c4-5 10-5 14 0-4 4-10 4-14 0Z', '#ece7dd'); svg.append(sv('circle', { cx: x, cy: 119, r: 3.1, fill: f.eyes }), sv('circle', { cx: x, cy: 119, r: 1.3, fill: '#0b1114' })); });
-    put('M78.5 119.5c4-6 12-6 16 0M107.5 119.5c4-6 12-6 16 0', 'none', { stroke: '#0b1114', 'stroke-width': 1.7, 'stroke-linecap': 'round', opacity: .8 });
+    const ink = lum(f.skin) < 70 ? { stroke: '#f0c9ae', opacity: .42 } : { stroke: '#2b1650', opacity: .46 };
+    [86.5, 115.5].forEach((x) => { put('M' + (x - 7) + ' 119.5c4-5 10-5 14 0-4 4-10 4-14 0Z', '#ece7dd'); svg.append(sv('circle', { cx: x, cy: 119, r: 3.1, fill: f.eyes }), sv('circle', { cx: x, cy: 119, r: 1.3, fill: '#241243' })); });
+    put('M78.5 119.5c4-6 12-6 16 0M107.5 119.5c4-6 12-6 16 0', 'none', { stroke: '#241243', 'stroke-width': 1.7, 'stroke-linecap': 'round', opacity: .8 });
     put('M79 109c5-4 11-4 15-1.5M108 107.5c4-2.5 10-2.5 15 1.5M102 124c2 6 4 9 3 12-2 2-5 2-7 1M93 147.5c5 3 11 3 16 0', 'none', Object.assign({ 'stroke-width': 2, 'stroke-linecap': 'round' }, ink));
     if (HAIR_TOP[f.cut]) put(HAIR_TOP[f.cut], f.hair);
     if (f.cut === 'curls') curls([[72, 97, 11], [84, 87, 12], [101, 83, 13], [118, 87, 12], [130, 97, 11], [101, 70, 20], [80, 74, 15], [122, 74, 15]]);
     if (f.cut === 'braids') [[60, 0], [142, 0]].forEach((c) => { for (let i = 0; i < 9; i++) svg.append(sv('ellipse', { cx: c[0] + (i % 2 ? 2.4 : -2.4), cy: 132 + i * 11, rx: 7.6 - i * .35, ry: 7.4, fill: f.hair })); });
-    if (f.glasses) { const deep = lum(f.skin) < 95, g = { fill: deep ? 'rgba(210,235,238,.3)' : 'rgba(210,235,238,.22)', stroke: f.glasses === 'dark' ? '#0b1114' : deep ? '#e6d2a0' : '#54401f', 'stroke-width': f.glasses === 'dark' ? 4.4 : 2.3 }; [86.5, 115.5].forEach((x) => svg.append(f.glasses === 'dark' ? sv('rect', Object.assign({ x: x - 12, y: 110, width: 24, height: 18, rx: 4 }, g)) : sv('circle', Object.assign({ cx: x, cy: 119, r: 11 }, g)))); put('M98 117c2-2 4-2 6 0M74 117l-5-1M128 117l5-1', 'none', { stroke: g.stroke, 'stroke-width': g['stroke-width'] }); }
+    if (f.glasses) { const deep = lum(f.skin) < 95, g = { fill: deep ? 'rgba(210,235,238,.3)' : 'rgba(210,235,238,.22)', stroke: f.glasses === 'dark' ? '#241243' : deep ? '#e6d2a0' : '#54401f', 'stroke-width': f.glasses === 'dark' ? 4.4 : 2.3 }; [86.5, 115.5].forEach((x) => svg.append(f.glasses === 'dark' ? sv('rect', Object.assign({ x: x - 12, y: 110, width: 24, height: 18, rx: 4 }, g)) : sv('circle', Object.assign({ cx: x, cy: 119, r: 11 }, g)))); put('M98 117c2-2 4-2 6 0M74 117l-5-1M128 117l5-1', 'none', { stroke: g.stroke, 'stroke-width': g['stroke-width'] }); }
     /* one lamp, from the left */
     const lit = sv('g', { 'clip-path': 'url(#' + id + 'c)' }), clip = sv('clipPath', { id: id + 'c' });
     [coat, face, HAIR_BACK[f.cut], HAIR_TOP[f.cut], 'M' + (101 - neck) + ' 140h' + neck * 2 + 'v70h-' + neck * 2 + 'Z'].filter(Boolean).forEach((d) => clip.append(sv('path', { d: d }))); defs.append(clip);
@@ -163,7 +164,7 @@
 
   /* ---------- the form on the creation screen ---------- */
   let born = newDraft();
-  function bornLook() { const made = draftLook(born); return { look: defaultLook(made.look, radio('origin')), wear: made.wear || CALLING_LOOK[radio('calling')] || '' }; }
+  function bornLook() { const made = draftLook(born); return { look: defaultLook(made.look), wear: made.wear || CALLING_LOOK[radio('calling')] || '' }; }
   function renderForm() {
     const d = born, made = bornLook(), now = d.face && d.face.look === made.look, host = $('idMug');
     if (d.mark) d.mark();
@@ -189,9 +190,9 @@
     if (bad) $(/age to/.test(bad) && !ageSaid(born.own) ? 'pk-age' : 'pcLook').focus();
     return !bad;
   }
-  function keepFace(d, blob, look) {
-    if (state.pc !== d.pc) return;
-    Pics.put(state.gid + ':mug', blob); state.pc.portrait = 1; state.faces.me = look; save(); renderMug();
+  async function keepFace(d, blob, look) {
+    if (state.pc !== d.pc || !(await hang({ kind: 'mug' }, blob))) return;
+    state.pc.portrait = 1; state.faces.me = look; save(); renderMug();
   }
   async function bornPortrait() {
     const d = born; if (d.busy || !checkForm()) return;

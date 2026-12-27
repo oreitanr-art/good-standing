@@ -16,7 +16,7 @@
     one('wsPace', PACES, 'pace'); one('wsWords', WORDING, 'words'); one('wsLead', LEADS, 'lead');
     $('wsLikesOwn').value = wants.likesOwn; $('wsNeverOwn').value = wants.neverOwn; $('wsLikesWarn').hidden = true;
   }
-  function openWants() { drawWants(); $('wantsSheet').showModal(); $('wantsSheet').scrollTop = 0; document.body.classList.add('wanting'); scenery(); }
+  function openWants() { followWants(); drawWants(); $('wantsSheet').showModal(); $('wantsSheet').scrollTop = 0; document.body.classList.add('wanting'); scenery(); }
   function renderWantsLine() {
     const who = named(WHO, wants.who), likes = named(LIKES, wants.likes), nevers = neverList();
     const t = [who.length ? 'Interested in ' + listed(who) + '.' : '', likes.length ? 'Enjoys ' + listed(likes) + '.' : '', wants.likesOwn ? 'More in your own words.' : '', nevers.length ? 'Never: ' + nevers.join(', ') + '.' : ''].filter(Boolean).join(' ');
@@ -27,6 +27,6 @@
     $('wsLikesOwn').addEventListener('change', () => { const v = $('wsLikesOwn').value, bad = underage(v); $('wsLikesWarn').hidden = !bad; if (!bad) { wants.likesOwn = fixWants({ likesOwn: v }).likesOwn; saveWants(); } });
     $('wsNeverOwn').addEventListener('change', () => { wants.neverOwn = fixWants({ neverOwn: $('wsNeverOwn').value }).neverOwn; saveWants(); });
     $('wsDone').addEventListener('click', () => $('wantsSheet').close());
-    $('wsClear').addEventListener('click', () => { wants = fixWants(null); try { localStorage.removeItem(LS_WANTS); } catch (e) { /* nothing kept */ } drawWants(); });
-    $('wantsSheet').addEventListener('close', () => { document.body.classList.remove('wanting'); scenery(); renderWantsLine(); if (state.phase === 'play' && state.pc) renderComposer(); });
+    $('wsClear').addEventListener('click', () => { wants = fixWants(null); keepWants(); drawWants(); });
+    $('wantsSheet').addEventListener('close', () => { document.body.classList.remove('wanting'); scenery(); renderWantsLine(); Safe.kept(); if (state.phase === 'play' && state.pc) renderComposer(); });
   }

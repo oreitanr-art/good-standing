@@ -4,13 +4,14 @@ const { start, run, gm, midgame, J } = require('./stand-in');
 run(async () => {
   let by = {};
   const PLAIN = 'test-plain-text', PLAY = 'test-role-play', AUTO = 'deepseek-v4-1-flash-1017-uncensored';
-  const world = await start({ reply: (last, body) => { const r = by[body.model]; return typeof r === 'function' ? r(last) : r || gm('Rain on the pier.'); }, judge: (kind, text) => (kind === 'story' && /of 15/.test(text) ? 'UNDERAGE' : null), allowed: [/422/] });
+  const world = await start({ reply: (last, body) => { const r = by[body.model]; return typeof r === 'function' ? r(last) : r || gm('Snow on the roof.'); }, judge: (kind, text) => (kind === 'story' && /of 15/.test(text) ? 'UNDERAGE' : null), allowed: [/422/] });
   const { ok, chats, images, likes } = world, drawn = () => images.length + likes.length;
   const settings = (g) => g.page.evaluate(() => JSON.parse(localStorage.getItem('goodstanding.settings')));
   const tool = (g, t) => g.page.locator('#tools .tool', { hasText: t }), slips = (g) => g.page.locator('.slip');
-  const bare = (s) => { const c = JSON.parse(J(s)); ['savedAt', 'settings', 'seq'].forEach((k) => delete c[k]); return J(c); };
+  /* a save without the clock, the settings and the two counters that only ever go up */
+  const bare = (s) => { const c = JSON.parse(J(s)); ['savedAt', 'settings', 'seq', 'hands'].forEach((k) => delete c[k]); return J(c); };
   /* the same, without what a picture adds when it arrives */
-  const told = (s) => bare(Object.assign({}, s, { log: s.log.map((e) => Object.assign({}, e, { pic: 0, img: 0, blur: 0, shape: '', by: '' })), faces: 0, contacts: s.contacts.map((p) => Object.assign({}, p, { shown: 0, look: '' })) }));
+  const told = (s) => bare(Object.assign({}, s, { log: s.log.map((e) => { const c = Object.assign({}, e); ['pic', 'img', 'blur', 'shape', 'by'].forEach((k) => delete c[k]); return c; }), faces: 0, contacts: s.contacts.map((p) => Object.assign({}, p, { shown: 0, look: '' })) }));
   const paired = (g) => g.page.waitForFunction(() => document.querySelectorAll('.slip button').length === 2);
   const keep = async (g, n) => { await slips(g).nth(n).locator('button').click(); await g.page.waitForSelector('.twice', { state: 'detached' }); };
   const write = async (g, id) => { await g.page.selectOption('#rivalPick', id); await g.page.locator('.rival button', { hasText: 'Write it' }).click(); };
@@ -20,8 +21,8 @@ run(async () => {
   await g.resume(); await g.tab('more');
   ok('before a move there is nothing to compare, and it says when there is', await page.isDisabled('#rivalBtn') && /right after a move/.test(await page.textContent('#rivalNote')));
   await g.tab('story');
-  by[AUTO] = gm('Ines rows. The lamps go by.', { chronicle: 'You crossed with Ines.', suggestions: ['Take an oar', 'Watch the shore', 'Say nothing'], people: [{ name: 'Ines Varga-Holt', trust: 1, why: 'You sat still' }], picture: { shot: 'Ines at the oars.', frame: 'wide' } });
-  await g.say('I sit in the bow'); await page.waitForSelector('figure.plate img');
+  by[AUTO] = gm('Maya climbs. The lamps go by.', { chronicle: 'You went up with Maya.', suggestions: ['Take a box', 'Watch the stairs', 'Say nothing'], people: [{ name: 'Maya Serrano', trust: 1, why: 'You sat still' }], picture: { shot: 'Maya on the stairs.', frame: 'wide' } });
+  await g.say('I carry the heavy end'); await page.waitForSelector('figure.plate img');
   ok('one reply, and the row under it stays short', (await tool(g, 'Another take').count()) === 1 && (await tool(g, 'Another model').count()) === 0);
   const first = await g.saved(), pics = drawn(), n = chats.length;
   await g.tab('more'); await page.click('#rivalBtn');
@@ -29,7 +30,7 @@ run(async () => {
   ok('the choice is every other story model, with its price', list.length === 4 && !list.some((t) => /DeepSeek Flash Uncensored/.test(t)) && list.every((t) => /, \$0\.\d{4}/.test(t)) && (await page.inputValue('#rivalPick')) === PLAY, list);
   await page.selectOption('#rivalPick', PLAIN); const w1 = await page.textContent('.rival .note'); await page.selectOption('#rivalPick', 'test-passed-on'); const w2 = await page.textContent('.rival .note');
   ok('and what to know about it', /may refuse explicit scenes/.test(w1) && !/another company/.test(w1) && /another company/.test(w2) && !/may refuse/.test(w2), [w1, w2]);
-  by[PLAY] = gm('The boat rocks. Ines hums a tune you know.', { chronicle: 'Ines hummed.', suggestions: ['Hum along'], state: { scrip: -5 }, picture: { shot: 'Ines humming.', frame: 'wide' } });
+  by[PLAY] = gm('The stairs creak. Maya hums a tune you know.', { chronicle: 'Maya hummed.', suggestions: ['Hum along'], state: { cash: -5 }, picture: { shot: 'Maya humming.', frame: 'wide' } });
   await write(g, PLAY); await paired(g);
   ok('the other model gets exactly what the first one got', chats.length === n + 1 && chats[n].model === PLAY && chats[n - 1].model === AUTO && J(chats[n].messages) === J(chats[n - 1].messages));
   const a = await slips(g).nth(0).textContent(), b = await slips(g).nth(1).textContent();
@@ -45,13 +46,13 @@ run(async () => {
   ok('and both can still be leafed through', /1 of 2/.test(await page.textContent('#tools')) && (await tool(g, 'Another model').count()) === 1);
 
   // ---- a third, kept, and used from then on ----
-  by[PLAIN] = gm('Ines ships the oars and lets the boat drift.', { chronicle: 'The boat drifted.', suggestions: ['Ask why'], picture: { shot: 'Ines ships the oars.', frame: 'wide' } });
+  by[PLAIN] = gm('Maya puts the box down and lets it slide.', { chronicle: 'The box slid.', suggestions: ['Ask why'], picture: { shot: 'Maya puts the box down.', frame: 'wide' } });
   await tool(g, 'Another model').click();
   ok('it remembers the model from last time', (await page.inputValue('#rivalPick')) === PLAY);
   await page.locator('.rival button', { hasText: 'Cancel' }).click(); ok('and can be called off', (await page.locator('.rival').count()) === 0);
   await tool(g, 'Another model').click(); await write(g, PLAIN); await paired(g); await keep(g, 1); await g.ready();
   let s = await g.saved();
-  ok('keeping the second puts it in the story, consequences and all', /lets the boat drift/.test(J(s.log)) && !/The lamps go by/.test(J(s.log)) && s.chronicle[s.chronicle.length - 1] === 'The boat drifted.' && s.contacts[0].trust === 3 && J(s.suggestions) === J(['Ask why']), s.chronicle);
+  ok('keeping the second puts it in the story, consequences and all', /lets it slide/.test(J(s.log)) && !/The lamps go by/.test(J(s.log)) && s.chronicle[s.chronicle.length - 1] === 'The box slid.' && s.contacts[0].trust === 3 && J(s.suggestions) === J(['Ask why']), s.chronicle);
   await page.waitForFunction((k) => document.querySelectorAll('figure.plate img').length >= 1, 0);
   ok('and only now is it drawn', drawn() === pics + 1, drawn() - pics);
   ok('three takes at most', /3 of 3/.test(await page.textContent('#tools')) && (await tool(g, 'Another take').count()) === 0 && (await tool(g, 'Another model').count()) === 0);
@@ -60,7 +61,7 @@ run(async () => {
   ok('one tap and it writes from now on', (await settings(g)).textModel === PLAIN && /Test Plain Text writes the story now/.test(await page.textContent('#tools')));
   await g.say('I ask why'); ok('and it does', chats[chats.length - 1].model === PLAIN && !/writes the story now/.test(await page.textContent('#tools')));
   await tool(g, 'Undo').click(); await g.ready();
-  ok('undo goes back to the one that was kept', /lets the boat drift/.test(await g.story()) && (await page.locator('.twice').count()) === 0);
+  ok('undo goes back to the one that was kept', /lets it slide/.test(await g.story()) && (await page.locator('.twice').count()) === 0);
 
   // ---- when it doesn't work out ----
   await g.say('I look back'); by[AUTO] = { status: 422 }; const before = await g.saved();
@@ -74,7 +75,7 @@ run(async () => {
   await g.ctx.close();
 
   // ---- a reply that asks for dice ----
-  by = { [AUTO]: gm('The chain is close.', { check: { stat: 'quick', kind: 'plain', risk: 'standard', bonus: 0, label: 'Reach the chain' }, suggestions: [] }), [PLAY]: gm('You have the chain in your hand.') };
+  by = { [AUTO]: gm('The chain is close.', { check: { stat: 'nerve', kind: 'plain', risk: 'standard', bonus: 0, label: 'Reach the chain' }, suggestions: [] }), [PLAY]: gm('You have the chain in your hand.') };
   g = await world.open({ save: midgame() }); page = g.page; await g.resume(); await g.send('I go for the chain'); await page.waitForSelector('#rollBtn');
   await g.tab('more'); await page.click('#rivalBtn'); await write(g, PLAY); await paired(g);
   ok('no dice are rolled for one of the two before it is kept', (await page.locator('#rollBtn').count()) === 0 && /Asks for a check: Reach the chain/.test(await slips(g).nth(0).textContent()));
@@ -84,18 +85,18 @@ run(async () => {
   await g.ctx.close();
 
   // ---- in private ----
-  by = { [AUTO]: gm('Ines rows on.') };
-  g = await world.open({ save: midgame({ contacts: [{ name: 'Ines Varga-Holt', cast: 'ines', trust: 4, pull: 4 }] }) }); page = g.page; await g.resume();
-  by[AUTO] = gm('Ines rows on.', { private: 'Ines Varga-Holt' }); await g.say('I wait'); by[AUTO] = 'She closes the door behind you.'; await page.click('#closeBtn'); await page.waitForSelector('[data-pace]');
+  by = { [AUTO]: gm('Maya climbs on.') };
+  g = await world.open({ save: midgame({ contacts: [{ name: 'Maya Serrano', cast: 'maya', trust: 4, pull: 4 }] }) }); page = g.page; await g.resume();
+  by[AUTO] = gm('Maya climbs on.', { private: 'Maya Serrano' }); await g.say('I wait'); by[AUTO] = 'She closes the door behind you.'; await page.click('#closeBtn'); await page.waitForSelector('[data-pace]');
   by[AUTO] = 'She takes your hand.'; await g.say('I hold out my hand'); by[AUTO] = 'She takes your hand and sits down.'; await tool(g, 'Another take').click(); await g.ready();
   by[PLAY] = 'She laughs and takes both your hands.'; await tool(g, 'Another model').click(); await write(g, PLAY); await paired(g);
   ok('Cut away stays within reach during the choice', await page.isVisible('#cutBtn') && (await page.locator('[data-pace]').count()) === 0);
   await keep(g, 1); await g.ready(); await page.locator('.rival button', { hasText: 'Use Test Role Play from now on' }).click();
   ok('in a private scene it is the model for private scenes that changes', (await settings(g)).sceneModel === PLAY && !(await settings(g)).textModel && /writes private scenes now/.test(await page.textContent('#tools')));
   by[PLAY] = 'She leans back.'; await g.say('I sit down too'); ok('and it writes the next line there', chats[chats.length - 1].model === PLAY);
-  await tool(g, 'Another take').click(); await g.ready(); by[AUTO] = 'She smiles at the ceiling.'; await tool(g, 'Another model').click(); await write(g, AUTO); await paired(g); by[AUTO] = gm('Later, the tide turns.');
+  await tool(g, 'Another take').click(); await g.ready(); by[AUTO] = 'She smiles at the ceiling.'; await tool(g, 'Another model').click(); await write(g, AUTO); await paired(g); by[AUTO] = gm('Later, the kettle boils.');
   await page.click('#cutBtn'); await page.waitForSelector('#carryBtn');
-  ok('and still ends it in one tap', (await g.saved()).scene === null && /the tide turns/.test(await g.story()) && (await page.locator('.twice').count()) === 0);
+  ok('and still ends it in one tap', (await g.saved()).scene === null && /the kettle boils/.test(await g.story()) && (await page.locator('.twice').count()) === 0);
   await g.ctx.close();
 
   // ---- while it arrives ----
@@ -122,7 +123,7 @@ run(async () => {
   await g.ctx.close();
 
   // ---- narrow and wide ----
-  by = { [AUTO]: gm('The boat rocks. ' + Array.from({ length: 18 }, (x, i) => 'Ines counts lamp number ' + (i + 1) + '. ').join('')), [PLAY]: gm('Averyveryverylongwordwithoutanyspacesatallinitwhichhastobreaksomewhere. ' + Array.from({ length: 24 }, (x, i) => 'Buoy ' + (i + 1) + ' goes by on the left. ').join('')) };
+  by = { [AUTO]: gm('The stairs creak. ' + Array.from({ length: 18 }, (x, i) => 'Maya counts lamp number ' + (i + 1) + '. ').join('')), [PLAY]: gm('Averyveryverylongwordwithoutanyspacesatallinitwhichhastobreaksomewhere. ' + Array.from({ length: 24 }, (x, i) => 'Door ' + (i + 1) + ' goes by on the left. ').join('')) };
   for (const v of [320, 1280]) {
     g = await world.open({ save: midgame(), viewport: { width: v, height: 900 } }); page = g.page; await g.resume(); await g.say('I wait');
     await g.tab('more'); await page.click('#rivalBtn'); const o1 = await g.overflow(); await write(g, PLAY); await paired(g);

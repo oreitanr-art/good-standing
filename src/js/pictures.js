@@ -23,6 +23,9 @@
   const trim = (s) => String(s || '').replace(/[.,;\s]+$/, '');
   const jobKey = (j) => (j.kind === 'mug' ? 'mug' : j.kind === 'face' ? 'f' + j.id : j.kind === 'cmp' ? 'c' + j.id + ':' + j.model : 's' + j.id);
   const blobKey = (j) => state.gid + ':' + (j.kind === 'mug' ? 'mug' : j.kind === 'face' ? 'p:' + j.id : j.kind === 'cmp' ? j.id + ':c:' + j.model : j.id);
+  /* Puts a finished picture in its place. The life on the page may get another name meanwhile, see apart() in lives.js, and then it goes there too.
+     False when that life has left the page */
+  async function hang(job, blob) { const pc = state.pc; for (let key = ''; state.pc === pc && key !== blobKey(job);) { key = blobKey(job); await Pics.put(key, blob); } return state.pc === pc; }
   const waiting = (k) => (!!picJob && jobKey(picJob) === k) || picQueue.some((j) => jobKey(j) === k);
   /* Pictures never show nudity or sex, in any tone. A shot that asks for it isn't sent anywhere: not reworded, not blurred, just not drawn */
   const isBare = (text) => NSFW.test(String(text || ''));
@@ -31,15 +34,12 @@
   const imgLabel = (m) => m.name + (m.unc ? ' · 18+' : '') + ' · $' + m.usd;
 
   /* what the prompt says about people. How a name turns into a look is in looks.js */
-  function defaultLook(look, origin) {
-    const t = ORIGIN_LOOK[origin] || '', mine = trim(clip(look, LOOK_MAX - t.length - 2));
-    return (mine || 'an adult') + (t ? ', ' + t : '');
-  }
+  const defaultLook = (look) => trim(clip(look, LOOK_MAX)) || 'an adult';
   function pcLook() { return trim(clip(state.pc.picLook, LOOK_MAX)) || 'an adult'; }
   /* everyone is photographed the same way: dressed, and to the waist, so that build shows as well as face */
   function portraitOf(p) {
     const wear = trim(str(p.wear, WEAR_MAX)) || 'plain dark clothes';
-    return { subject: 'Waist-up portrait of ' + lookText(p) + ', wearing ' + wear + ', three-quarter view, looking past the camera, soft key light, blurred city lights behind', people: [], frame: 'tall', pick: '', mine: true };
+    return { subject: 'Waist-up portrait of ' + lookText(p) + ', wearing ' + wear + ', three-quarter view, looking past the camera, soft key light, blurred lamplight behind', people: [], frame: 'tall', pick: '', mine: true };
   }
   const pcPortrait = () => portraitOf({ me: 1, look: pcLook(), pro: readPro('', pcLook()), wear: state.pc.wear });
   /* subject first, style last, and the adults line always survives the length limit */
@@ -176,9 +176,9 @@
       live();
       if (job.kind === 'cmp') {
         const it = tryItem(job);
-        if (it) { await Pics.put(blobKey(job), out.blob); it.state = 'done'; it.shape = q.frame; }
+        if (it) { await hang(job, out.blob); live(); it.state = 'done'; it.shape = q.frame; }
       } else {
-        await Pics.put(blobKey(job), out.blob); live();
+        await hang(job, out.blob); live();
         if (e) { e.img = 1; e.shape = q.frame; e.by = out.model; prunePics(); }
         else { state.faces[job.kind === 'mug' ? 'me' : job.id] = shows; if (job.kind === 'mug') state.pc.portrait = 1; }
       }
@@ -242,7 +242,12 @@
     const b = el('button', 'pimg'), img = el('img'), s = SIZE[shape] || SIZE.wide;
     b.type = 'button'; b.setAttribute('aria-label', alt + '. Open full screen');
     img.alt = ''; img.decoding = 'async'; img.width = s[0]; img.height = s[1];
-    Pics.url(key).then((u) => { if (u) { img.src = u; picNodes.set(key, { url: u, node: b }); } else if (onMissing) onMissing(); });
+    Pics.url(key).then((u) => {
+      if (u) { img.src = u; picNodes.set(key, { url: u, node: b }); }
+      /* where there is a safe the picture may still be on its way here, so it is never written off */
+      else if (Safe.on) b.replaceWith(el('div', 'ph still', 'This picture isn\u2019t on this device yet'));
+      else if (onMissing) onMissing();
+    });
     b.addEventListener('click', () => zoom(key, alt));
     b.append(img);
     return b;
@@ -267,7 +272,7 @@
   async function keepTake(e, c) {
     const blob = await Pics.get(state.gid + ':' + e.id + ':c:' + c.id);
     if (!blob || !compare[e.id] || state.log.indexOf(e) < 0) return;
-    await Pics.put(state.gid + ':' + e.id, blob);
+    if (!(await hang({ kind: 'scene', id: e.id }, blob)) || state.log.indexOf(e) < 0) return;
     e.img = 1; e.shape = c.shape; e.by = c.id; e.pic.model = c.id;
     if (direct[e.id]) direct[e.id].model = c.id;
     closeCompare(e);
@@ -386,7 +391,7 @@
   function saveLook() {
     const pc = state.pc, made = bodyOf($('lgLook').value, $('lgWear').value), note = $('lookNote');
     if (!made) { note.hidden = false; note.textContent = 'Characters here are adults, ' + PARTNER_AGE + ' or over. Change the description to save it.'; note.className = 'note warn'; return; }
-    pc.picLook = whoFirst(made.look) || defaultLook(pc.look, pc.origin); pc.wear = made.wear;
+    pc.picLook = whoFirst(made.look) || defaultLook(pc.look); pc.wear = made.wear;
     note.className = 'note'; $('lgLook').value = pc.picLook; $('lgWear').value = pc.wear;
     save(); renderMug();
     note.textContent = 'Saved. Every new picture and scene goes by it. ' + (note.hidden ? '' : note.textContent); note.hidden = false;

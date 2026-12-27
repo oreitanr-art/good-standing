@@ -1,11 +1,11 @@
   /* ---------- reading aloud ----------
      Venice reads the replies on the player's own key: the narrator in one voice, each person's lines in theirs. */
   const KOKORO = 'tts-kokoro', ELEVEN = 'tts-elevenlabs-turbo-v2-5';
+  /* The narrator, and voices for people who aren't in the cast. The cast have theirs in story/cast.js, under `own`, and nobody else gets one of
+     those. ElevenLabs has too few women for that, so a stranger there may sound like Imogen */
   const VOICE_SET = {
-    [KOKORO]: { narrator: 'af_heart', ines: 'af_bella', tomas: 'bm_george', oriel: 'am_puck', maren: 'bf_emma', juno: 'af_nicole', kestrel: 'am_fenrir',
-      she: ['af_sarah', 'bf_alice', 'af_nova', 'bf_lily', 'af_kore', 'af_aoede'], he: ['am_michael', 'bm_lewis', 'am_eric', 'bm_daniel', 'am_onyx', 'am_liam'], they: ['af_river', 'am_echo', 'af_alloy', 'bm_fable'] },
-    [ELEVEN]: { narrator: 'Lily', ines: 'Charlotte', tomas: 'George', oriel: 'River', maren: 'Alice', juno: 'Sarah', kestrel: 'Liam',
-      she: ['Aria', 'Laura', 'Matilda', 'Jessica', 'Rachel'], he: ['Brian', 'Daniel', 'Callum', 'Will', 'Eric', 'Chris'], they: ['River', 'Charlie'] }
+    [KOKORO]: { own: 'kokoro', narrator: 'bm_george', she: ['af_nicole', 'af_aoede', 'af_jessica', 'bf_isabella'], he: ['am_michael', 'am_eric', 'bm_daniel', 'am_onyx', 'am_liam', 'am_puck', 'am_fenrir'], they: ['af_river', 'am_echo', 'bm_fable'] },
+    [ELEVEN]: { own: 'eleven', narrator: 'George', she: ['River', 'Rachel'], he: ['Brian', 'Daniel', 'Will', 'Eric', 'Chris', 'Liam'], they: ['River', 'Charlie'] }
   };
   const VOICE_NAMES = { a: 'American', b: 'British', e: 'Spanish', f: 'French', h: 'Hindi', i: 'Italian', j: 'Japanese', p: 'Portuguese', z: 'Chinese' };
   function voiceModel() {
@@ -18,9 +18,9 @@
   function voiceLabel(v) { const m = v.match(/^([a-z])([fm])_(\w+)$/); return m ? cap(m[3]) + ', ' + (VOICE_NAMES[m[1]] || 'other') + (m[2] === 'f' ? ' woman' : ' man') : v; }
   function voiceFor(p) {
     const id = voiceModel(), all = voicesOf(id), set = VOICE_SET[id] || {}, ok = (v) => !!v && (!all.length || all.indexOf(v) >= 0);
-    if (!p) return [state.settings.voice, set.narrator, all[0]].find(ok) || 'af_heart';
+    if (!p) return [state.settings.voice, set.narrator, all[0]].find(ok) || 'bm_george';
     if (ok(p.voice)) return p.voice;
-    if (p.cast && ok(set[p.cast])) return set[p.cast];
+    const own = p.cast && castBy(p.cast).voice[set.own]; if (ok(own)) return own;
     let n = 0; for (const c of p.name) n = (n * 31 + c.charCodeAt(0)) >>> 0;
     const list = (set[p.pro] || all).filter(ok);
     return list.length ? list[n % list.length] : voiceFor(null);

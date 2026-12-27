@@ -1,7 +1,7 @@
   /* ---------- turning points ----------
-     Everyone in the cast has a story of their own: four turning points, written beside them in cast.js. Anyone else who matters gets three,
-     built from what they want. One comes up when that person trusts the player enough and there has been time to breathe, and only one at a
-     time across the whole city. The game master plays it and says how it went. Well, badly or neither: the next one builds on that. */
+     Nine of the cast have a story of their own: four turning points, written beside them in story/cast.js. Dot has none, and wants none. Anyone
+     else who matters gets three, built from what they want. One comes up when that person trusts the player enough and there has been time to
+     breathe, and only one at a time across the whole house. The game master plays it and says how it went. Well, badly or neither: the next one builds on that. */
   const TURN_GAP = 4, TURN_LONG = 10;
   const HOW = { well: 'It went well.', badly: 'It went badly.', open: 'It was left open.' };
   const ANY_ARC = [
@@ -29,9 +29,9 @@
   function startTurn() {
     const now = state.world.scenes, on = state.contacts.find((p) => p.arc.on);
     if (on) { if (now - on.arc.since >= TURN_LONG) endTurn(on, 'open', ''); return false; }
-    if (state.flags.down || state.flags.claimed) return false;
+    if (state.flags.down) return false;
     const here = peopleHere(''), near = (p) => here.indexOf(p) >= 0;
-    const p = state.contacts.filter((x) => { const t = nextTurn(x); return t && x.trust >= t.need && now - x.arc.since >= TURN_GAP; })
+    const p = state.contacts.filter((x) => { const t = nextTurn(x); return t && !isOut(x.id) && x.trust >= t.need && now - x.arc.since >= TURN_GAP; })
       .sort((a, b) => near(b) - near(a) || b.trust + b.pull - a.trust - a.pull || a.arc.done.length - b.arc.done.length)[0];
     if (!p) return false;
     const P = pro(p), n = firstName(p);
@@ -50,6 +50,7 @@
     if (p.cast) p.want = wantAfter(castBy(p.cast), p.arc);
     /* when the same reason has just been given for a change of trust, it isn't said twice */
     state.log.push({ t: 'turn', who: p.id, name: t.name, how: how, why: told ? '' : y });
+    if (fileGone(p.cast, p.arc)) handOver();
   }
   /* for the game master */
   function arcFor(p, o) {

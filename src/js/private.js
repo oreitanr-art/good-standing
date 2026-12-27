@@ -1,5 +1,5 @@
   /* ---------- private scenes ----------
-     Slack water: the tide, the dice, the job and the pictures wait outside. It starts only when the player taps the button,
+     The clock stops, and the dice, the plot and the pictures wait outside. It starts only when the player taps the button,
      goes one beat at a time, and ends the moment they say so. */
   const NEED_PULL = { slow: 4, steady: 3, fast: 2 };
   const PACE_LINE = { linger: () => 'You stay right there.', further: () => 'You go further.', lead: (p) => 'You let ' + pro(p).o + ' lead.' };
@@ -21,12 +21,14 @@
             : 'They have been together a while. Repeat nothing that already happened: change the rhythm, the place or who leads, or let them rest, laugh and talk before it starts again.';
     return 'This is reply ' + (n + 1) + ' of the scene. ' + where + (open && n >= at[0] ? NAME_IT[wants.words] : '') + ' The player’s last move comes first: if they slowed down or stopped, so does the scene. ' + firstName(p) + ' may still say “not yet” and mean it.';
   }
+  /* Drink stops at flirting, and somebody asleep is a closed door. That goes for the player's character as well */
+  const ableTo = (p) => canPartner(p) && !isOut(p.id) && !isOut('me') && !state.flags.down;
   /* who the player could be alone with right now, if anyone */
   function closeWith() {
     if (state.settings.tone === 'standard' || state.scene || state.pending || state.lastRequest || !state.pc) return null;
     const need = NEED_PULL[wants.pace] || 3, asked = personById(state.offer);
-    if (asked && canPartner(asked) && asked.pull >= need - 1) return asked;
-    return peopleHere('').filter((p) => canPartner(p) && p.trust >= 2 && p.pull >= Math.min(5, need + 1)).sort((a, b) => b.pull - a.pull)[0] || null;
+    if (asked && ableTo(asked) && asked.pull >= need - 1) return asked;
+    return peopleHere('', true).filter((p) => ableTo(p) && p.trust >= 2 && p.pull >= Math.min(5, need + 1)).sort((a, b) => b.pull - a.pull)[0] || null;
   }
   const personText = (p) => 'Name: ' + p.name + '. Age: ' + p.age + '. ' + [p.note, p.look, p.wear && 'Usually in ' + p.wear, p.manner, p.want && 'Wants: ' + p.want, p.wont].concat(p.facts.map((f) => f.t)).filter(Boolean).map((t) => t.replace(/[.\s]+$/, '')).join('. ') + '.';
   const cleared = new Map();
@@ -53,7 +55,7 @@
   };
   let closeNote = '';
   async function beginPrivate(p) {
-    if (busy || !p || !canPartner(p) || state.settings.tone === 'standard' || state.scene || state.pending || state.lastRequest) return;
+    if (busy || !p || !ableTo(p) || state.settings.tone === 'standard' || state.scene || state.pending || state.lastRequest) return;
     busy = true; closeNote = ''; ctl = new AbortController(); settleLook(p); renderComposer();
     let v = 'unknown', failed = '';
     try { v = await vetPerson(p, ctl.signal); }
@@ -88,7 +90,7 @@
     state.scene = null; state.lastRequest = null; faultMsg = '';
     state.log.push({ t: 'door', who: p ? p.id : '', open: 0 });
     const n = p ? p.name : 'them';
-    runTurn('[AFTER] The private scene with ' + n + ' is over; the player chose to stop there. Pick the story up afterwards, minutes or hours later: a moment of ease between them, then let the city back in. 60 to 120 words, nothing explicit, no check. Nobody minds that it ended and nobody remarks on it. In "people", give ' + n + ' one thing to "remember" from it: something the character said, showed or promised that says who they are, not what their bodies did. Give "trust" and "pull" as they honestly stand now. Keep "people" and "chronicle" discreet.');
+    runTurn('[AFTER] The private scene with ' + n + ' is over; the player chose to stop there. Pick the story up afterwards, minutes or hours later: a moment of ease between them, then let the house back in. 60 to 120 words, nothing explicit, no check. Nobody minds that it ended and nobody remarks on it. In "people", give ' + n + ' one thing to "remember" from it: something the character said, showed or promised that says who they are, not what their bodies did. Give "trust" and "pull" as they honestly stand now. Keep "people" and "chronicle" discreet.');
   }
 
   function sceneRules(p) {
@@ -99,8 +101,7 @@
       : 'Write the closeness, the wanting and the tension in full. Before anything explicit happens, cut away, and come back to the two of them afterwards.';
     const me = { name: pc.name, origin: pc.originName, calling: pc.callingName, look: pc.picLook, usual_clothes: pc.wear };
     if (pc.conditions.length) me.conditions = pc.conditions;
-    if (pc.marks.length) me.marks = pc.marks;
-    return `You write one private scene in GOOD STANDING, an adults-only noir story set in Port Marrow, a drowned, neon-lit harbour city. It is between the player's character and ${p.name}. The job, the dice and the tide wait outside the door. The player is an adult and chose to be here.
+    return `You write one private scene in GOOD STANDING, an adults-only comedy with a plot. It is set in Marchbanks House, an old residence at a university in the mountains where everybody is 21 or over. It is between the player's character and ${p.name}. The plot, the dice and the clock wait outside the door. The player is an adult and chose to be here.
 
 ${n.toUpperCase()} IS A PERSON, NOT A REWARD
 - ${n} has ${P.p} own pace, nerves, humour and wants, and is here because ${P.s} ${verb(p, 'wants', 'want')} to be. ${cap(P.s)} ${verb(p, 'starts', 'start')} things, ${verb(p, 'asks', 'ask')} for things, ${verb(p, 'teases', 'tease')}, ${verb(p, 'laughs', 'laugh')} at the wrong moment, and can say "not yet" or "no" and mean it.
@@ -113,7 +114,7 @@ HOW TO WRITE IT
 - ${n} speaks in every reply, in ${P.p} own voice: short, particular, sometimes funny. Let ${P.o} say what ${P.s} ${verb(p, 'wants', 'want')}.
 - Be exact about bodies and things: where each of them is, which hand is where, what each is still wearing. Keep it consistent from reply to reply. Nothing comes off twice.
 - Both of them look the way their "look" says in every reply: the same skin, hair, eyes, height, build, bust, glasses and marks. Never make any of it up, and never change it.
-- Use the room: its temperature, sounds, light, cloth, salt. One detail that belongs only to this place and this person.
+- Use the room: its temperature, sounds, light, cloth, steam. One detail that belongs only to this place and this person.
 - Change the rhythm. Some sentences short. Do not open two replies the same way. Worn-out phrases to avoid: ${TIRED}.
 - Say nothing about anyone's childhood, school days or younger years, and mention nobody under 18.
 - Write in the language the player writes in.
@@ -124,7 +125,7 @@ ${tone} ${CONSENT} If the player pushes past this, ${n} stops it in ${P.p} own w
 
 [THE CHARACTER] ${JSON.stringify(me)}
 [${n.toUpperCase()}] ${personFull(they)}
-[WHERE] ${state.world.place}, in ${DISTRICTS[state.world.district].name}. Slack water; the city is quiet outside.${state.chronicle.length ? '\n[WHAT LED HERE]\n' + state.chronicle.filter((c) => !underage(c)).slice(-10).map((c) => '- ' + c).join('\n') : ''}${wantsBlock(true)}`;
+[WHERE] ${whereNow()}, or behind the nearest door that shuts. The house is quiet outside: nobody comes in, looks on or overhears.${state.chronicle.length ? '\n[WHAT LED HERE]\n' + state.chronicle.filter((c) => !underage(c)).slice(-10).map((c) => '- ' + c).join('\n') : ''}${wantsBlock(true)}`;
   }
   const proseOf = (t) => (t.role === 'assistant' ? { role: 'assistant', content: parseReply(t.content).narration } : { role: 'user', content: t.content });
   function sceneMessages(short) {

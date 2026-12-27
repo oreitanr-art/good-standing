@@ -1,29 +1,45 @@
 // Joins src/ into one self-contained page: dist/GoodStanding.html and dist/good-standing-site.zip (same page, for hosting).
+// The same page once more for the owner's own address goes to dist/server/, with the door and what belongs to it from server/site/.
 // With --mine it makes only dist/GoodStanding-with-my-key.html, the owner's own copy, with the key from .env inside.
-// An include line in src/index.html, <!-- include x --> or /* include x */, is replaced by that file.
+// An include line in src/index.html, <!-- include x --> or /* include x */, is replaced by that file. One that ends in ", at the address"
+// is only for the page at the owner's address, and leaves no trace in the file.
 // An asset line, <!-- asset art/x.webp -->, becomes a data block the page can read by name, and
 // url(asset:fonts/x.woff2) in a stylesheet becomes a data address. Both come from src/assets/.
-import { readFileSync, writeFileSync, mkdirSync, watch } from 'node:fs';
+import { copyFileSync, readFileSync, writeFileSync, mkdirSync, watch } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { crc32, deflateRawSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = path.join(root, 'src'), dist = path.join(root, 'dist');
-const INCLUDE = /^\s*(?:<!--|\/\*) include (\S+) (?:-->|\*\/)$/;
+const INCLUDE = /^\s*(?:<!--|\/\*) include ([^\s,]+)(, at the address)? (?:-->|\*\/)$/;
 const ASSET = /^\s*<!-- asset (\S+) -->$/;
 const TYPES = { '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
-const read = (file) => readFileSync(path.join(src, file), 'utf8').replace(/\r\n/g, '\n');
+const read = (file) => readFileSync(path.join(file.startsWith('server/') ? root : src, file), 'utf8').replace(/\r\n/g, '\n');
 const encoded = (file) => readFileSync(path.join(src, 'assets', file)).toString('base64');
 const typeOf = (file) => TYPES[path.extname(file)];
 const dataBlock = (file) => `<script type="text/plain" id="asset-${path.basename(file, path.extname(file))}" data-type="${typeOf(file)}">${encoded(file)}</script>`;
 
-function page() {
-  return read('index.html').split('\n').map((line) => {
+function page(from = 'index.html', address = false) {
+  return read(from).split('\n').flatMap((line) => {
     const inc = line.match(INCLUDE), asset = line.match(ASSET);
-    return inc ? read(inc[1]).replace(/\n$/, '') : asset ? dataBlock(asset[1]) : line;
+    if (inc && inc[2] && !address) return [];
+    return [inc ? read(inc[1]).replace(/\n$/, '') : asset ? dataBlock(asset[1]) : line];
   }).join('\n').replace(/url\(asset:([^)]+)\)/g, (all, file) => `url(data:${typeOf(file)};base64,${encoded(file)})`);
 }
+/* tells one build of the page from another, so that an open one can see that there is a newer one */
+const stamped = (html) => swap(html, '<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="page" content="' + createHash('sha256').update(html).digest('base64url').slice(0, 12) + '">');
+/* exactly one place, or the build stops: a policy that quietly stays as it was would be worse */
+function swap(html, was, now) { const parts = html.split(was); if (parts.length !== 2) throw new Error('Expected exactly once: ' + was); return parts.join(now); }
+/* The policy at the owner's address. The page may talk to that address as well as to Venice, and show the icon, the manifest and the offline
+   worker that come from it. Its one script is named by its fingerprint, so that no other script on the page would ever run */
+function served(html, policy) {
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1], print = "'sha256-" + createHash('sha256').update(script).digest('base64') + "'";
+  return policy.reduce((h, [was, now]) => swap(h, was, now), swap(html, "script-src 'unsafe-inline'", 'script-src ' + print));
+}
+const AT_ADDRESS = [["img-src blob: data:", "img-src 'self' blob: data:"], ["connect-src https://api.venice.ai;", "connect-src 'self' https://api.venice.ai; manifest-src 'self'; worker-src 'self';"]];
+const BESIDE = ['sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-mask.png'];
 
 // A zip holding one file, so that no zip program is needed.
 function zip(name, data) {
@@ -46,7 +62,11 @@ function build() {
   mkdirSync(dist, { recursive: true });
   writeFileSync(path.join(dist, 'GoodStanding.html'), html);
   writeFileSync(path.join(dist, 'good-standing-site.zip'), zip('index.html', html));
-  console.log(`Built dist/GoodStanding.html (${html.length} bytes) and dist/good-standing-site.zip`);
+  const site = path.join(dist, 'server'); mkdirSync(site, { recursive: true });
+  writeFileSync(path.join(site, 'index.html'), served(stamped(page('index.html', true)), AT_ADDRESS));
+  writeFileSync(path.join(site, 'door.html'), served(page('server/site/door.html', true), []));
+  BESIDE.forEach((f) => copyFileSync(path.join(root, 'server', 'site', f), path.join(site, f)));
+  console.log(`Built dist/GoodStanding.html (${html.length} bytes), dist/good-standing-site.zip and dist/server/`);
 }
 
 // Whoever has this file can spend on the key, so it stays out of Git, the zip and any website. --out is for the test.
@@ -64,9 +84,9 @@ if (process.argv.includes('--mine')) await buildMine().catch((e) => { console.er
 else build();
 if (process.argv.includes('--watch')) {
   let timer;
-  watch(src, { recursive: true }, () => {
+  for (const dir of [src, path.join(root, 'server', 'site')]) watch(dir, { recursive: true }, () => {
     clearTimeout(timer);
     timer = setTimeout(() => { try { build(); } catch (e) { console.error(e.message); } }, 100);
   });
-  console.log('Watching src/. Reload the page after each build. Ctrl+C stops.');
+  console.log('Watching src/ and server/site/. Reload the page after each build. Ctrl+C stops.');
 }

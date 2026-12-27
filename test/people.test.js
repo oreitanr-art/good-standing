@@ -1,16 +1,16 @@
-// People: old saves, ages, trust that moves one step at a time, writing someone in, and what they remember.
-const { start, run, gm, midgame, fixture } = require('./stand-in');
+// People: ages, trust that moves one step at a time, who is still to meet, writing someone in, and what they remember.
+const { start, run, gm, midgame } = require('./stand-in');
 
 run(async () => {
-  let next = gm('Rain on tin.'), verdict = 'CLEAR';
+  let next = gm('Snow on the roof.'), verdict = 'CLEAR';
   const world = await start({ reply: () => next, judge: (kind) => (kind === 'person' ? verdict : 'CLEAR') });
   const { ok, chats, vets } = world;
   const who = async (g, name) => (await g.saved()).contacts.find((p) => p.name === name);
 
-  // ---- a save written by build 2 ----
-  let g = await world.open({ save: JSON.parse(fixture('save-build2.json')) }), page = g.page;
+  // ---- someone the record knows little about ----
+  let g = await world.open({ save: midgame({ world: { scenes: 40, place: 'quorum', spot: 'Behind the bar' }, contacts: [{ name: 'Odile Marsh', note: 'Takes a tenth', look: 'wiry, cropped grey hair, oilskin coat', trust: 2, pull: 2 }], log: [{ t: 'gm', id: 2, text: 'Odile Marsh counts the till twice. “Flag money,” she says.' }] }) }), page = g.page;
   await g.resume();
-  ok('a build 2 save opens where it was left', /Flag money/.test(await g.story()) && (await page.textContent('#placeName')) === 'Tannery Stairs');
+  ok('a life opens where it was left', /Flag money/.test(await g.story()) && (await page.textContent('#placeName')) === 'Behind the bar');
   await g.tab('people');
   ok('its people are all there', (await page.locator('.who').count()) === 1 && /Odile Marsh/.test(await page.textContent('.who')) && /takes a tenth/i.test(await page.textContent('.who')));
   await page.click('.who .words .tool');
@@ -19,12 +19,12 @@ run(async () => {
   ok('an age under 21 is refused on the card', /Only 21 or more/.test(await page.textContent('.who')));
   await page.fill('.who input[id^="age-"]', '55'); await page.click('.who .ghost >> text=Set age');
   let p = await who(g, 'Odile Marsh');
-  ok('a real age is kept, and the look from the old save with it, clothes apart', p.age === 55 && /wiry/.test(p.look) && !/coat/.test(p.look) && p.wear === 'oilskin coat' && !p.lock, p);
+  ok('a real age is kept, and the look that was there with it, clothes apart', p.age === 55 && /wiry/.test(p.look) && !/coat/.test(p.look) && p.wear === 'oilskin coat' && !p.lock, p);
   await g.ctx.close();
 
   // ---- a hand-edited save ----
   g = await world.open({ save: midgame({ contacts: [{ id: 'x1', name: 'Mica Dray', age: 17, trust: 5, pull: 5 }, { id: 'x2', name: 'Sable Orr', trust: 5, pull: 5 }, { id: 'x3', name: 'Wren Lott', age: 30, look: 'looks like a teenager', trust: 5, pull: 5 }],
-    offer: 'x1', scene: { who: 'x1', beats: 2 }, log: [{ t: 'gm', id: 2, text: 'Mica Dray, Sable Orr and Wren Lott wait by the ferry.' }] }) }); page = g.page;
+    offer: 'x1', scene: { who: 'x1', beats: 2 }, log: [{ t: 'gm', id: 2, text: 'Mica Dray, Sable Orr and Wren Lott wait by the cable car.' }] }) }); page = g.page;
   await g.resume();
   ok('a file can’t open a private scene with someone under 21', await page.isVisible('.tabs') && (await page.locator('[data-pace]').count()) === 0);
   ok('nobody under 21, without an age or described as young is offered', (await page.locator('#closeBtn').count()) === 0);
@@ -47,30 +47,32 @@ run(async () => {
   ok('no button for any of them', (await page.locator('#closeBtn').count()) === 0 || !/Tess|Pim|Rook/.test(await page.textContent('#closeBtn')));
 
   // ---- one step at a time, in words ----
-  next = gm('Ines nods.', { people: [{ name: 'Ines Varga-Holt', trust: 5, pull: 5, why: 'You kept the ferry’s secret' }] });
-  await g.say('I keep Ines’s secret');
-  p = await who(g, 'Ines Varga-Holt');
+  next = gm('Maya nods.', { people: [{ name: 'Maya Serrano', trust: 5, pull: 5, why: 'You kept her secret about the list' }] });
+  await g.say('I keep Maya’s secret');
+  p = await who(g, 'Maya Serrano');
   ok('trust and pull move one step in a scene, whatever is asked for', p.trust === 4 && p.pull === 5, p);
-  ok('the story says so in words, with the reason', /She’s made up her mind about you\. You kept the ferry’s secret\./.test(await g.story()));
+  ok('the story says so in words, with the reason', /She’s made up her mind about you\. You kept her secret about the list\./.test(await g.story()));
   await g.say('I keep it again');
-  ok('and not again the next scene', (await who(g, 'Ines Varga-Holt')).trust === 4);
-  next = gm('Ines goes still.', { people: [{ name: 'Ines Varga-Holt', trust: -3, why: 'You lied about the lease' }] });
-  await g.say('I lie to Ines');
-  ok('trust can be lost at once, one step', (await who(g, 'Ines Varga-Holt')).trust === 3);
+  ok('and not again the next scene', (await who(g, 'Maya Serrano')).trust === 4);
+  next = gm('Maya goes still.', { people: [{ name: 'Maya Serrano', trust: -3, why: 'You lied about the lease' }] });
+  await g.say('I lie to Maya');
+  ok('trust can be lost at once, one step', (await who(g, 'Maya Serrano')).trust === 3);
   await g.tab('people');
   const stand = await page.textContent('.who .stand');
   ok('the card says where you stand in words, with no number and no meter', /trusts you with small things/.test(stand) && !/\d/.test(stand) && (await page.locator('#view-people :is(meter, progress, .pips)').count()) === 0 && /You lied about the lease/.test(await page.textContent('.who .why')));
   await g.shot('people-card');
 
-  // ---- the six people of the city ----
-  ok('the others are around the city, with portraits', (await page.locator('.unmet').count()) === 5 && await page.evaluate(() => [...document.querySelectorAll('.unmet img')].every((i) => i.complete && i.naturalWidth > 0)));
-  await page.click('.unmet:has-text("Tomas Reyk") button');
+  // ---- the ten people of the house ----
+  ok('the others are still to meet, each at a door with their portrait', (await page.locator('.unmet').count()) === 9 && await page.evaluate(() => [...document.querySelectorAll('.unmet img')].every((i) => i.complete && i.naturalWidth > 0)));
+  const doors = await page.evaluate(() => [...document.querySelectorAll('.unmet .face, .who .face')].map((n) => getComputedStyle(n).backgroundColor));
+  ok('and no two doors are the same colour', new Set(doors).size === 10, doors);
+  await page.click('.unmet:has-text("Theo Marchetti") button');
   await g.tab('story');
-  next = gm('A man in a canvas apron holds the door. “Tomas Reyk,” he says. “You’re bleeding on my step.”');
+  next = gm('A man in a long black coat holds the door. “Theo Marchetti,” he says. “You’re standing on my scarf.”');
   await g.say('I knock on the nearest door');
-  ok('crossing paths tells the game master why they come', /\[EVENT\] Tomas Reyk crosses the character’s path/.test(g.last()) && /patients’ files/.test(g.last()));
-  p = await who(g, 'Tomas Reyk');
-  ok('they join your people as they are written, even if the game master forgets to say so', p && p.cast === 'tomas' && p.age === 41 && /^Won’t take anyone to bed/.test(p.wont));
+  ok('crossing paths tells the game master why they come', /\[EVENT\] Theo Marchetti crosses the character’s path/.test(g.last()) && /Out from under his family’s name/.test(g.last()));
+  p = await who(g, 'Theo Marchetti');
+  ok('they join your people as they are written, even if the game master forgets to say so', p && p.cast === 'theo' && p.age === 25 && /^Won’t lie if he is asked/.test(p.wont));
 
   // ---- writing someone in ----
   await g.tab('people');
@@ -100,16 +102,16 @@ run(async () => {
   // ---- memory ----
   g = await world.open({ save: midgame() }); page = g.page;
   await g.resume();
-  const keep = (t) => gm('Ines looks at the water.', { people: [{ name: 'Ines Varga-Holt', remember: t }] });
+  const keep = (t) => gm('Maya looks at the snow.', { people: [{ name: 'Maya Serrano', remember: t }] });
   next = keep('You owe her a coat');
-  await g.say('I borrow a coat from Ines');
+  await g.say('I borrow a coat from Maya');
   await g.tab('people'); await page.click('.who .words .tool');
   await page.fill('.who input[id^="add-"]', 'You are afraid of deep water'); await page.click('.who .deep > .ghost >> text=Add');
   await g.tab('story');
   const from = chats.length;
-  for (let i = 1; i <= 30; i++) { next = i % 4 ? gm('The rain goes on.') : keep('Small thing number ' + i); await g.say('I wait, turn ' + i); }
-  next = gm('Ines listens.');
-  await g.say('I ask Ines about it');
+  for (let i = 1; i <= 30; i++) { next = i % 4 ? gm('The snow goes on.') : keep('Small thing number ' + i); await g.say('I wait, turn ' + i); }
+  next = gm('Maya listens.');
+  await g.say('I ask Maya about it');
   const here = (g.last().match(/\[PEOPLE HERE\] in full\n(\{.*\})/) || [])[1] || '{}';
   ok('something from 30 exchanges ago is still sent', JSON.parse(here).remembers.includes('You owe her a coat') && JSON.parse(here).remembers.includes('You are afraid of deep water'), here);
   const lengths = chats.slice(from + 20).map((c) => c.messages.length), firsts = chats.slice(from).map((c) => c.messages[1].content);
@@ -122,13 +124,13 @@ run(async () => {
   await row('You owe her a coat').locator('.tool', { hasText: 'Forget' }).click();
   await g.tab('story');
   for (let i = 1; i <= 16; i++) { next = keep('Later thing number ' + i); await g.say('I wait again, ' + i); }
-  await g.say('I look at Ines');
-  p = await who(g, 'Ines Varga-Holt');
+  await g.say('I look at Maya');
+  p = await who(g, 'Maya Serrano');
   ok('a forgotten fact is gone from the message', !g.last().includes('You owe her a coat'));
   ok('pinned facts and your own are never crowded out', p.facts.some((f) => f.t === 'Small thing number 4') && p.facts.some((f) => f.t === 'You are afraid of deep water') && p.facts.length === 16 && !p.facts.some((f) => f.t === 'Small thing number 8'), p.facts.map((f) => f.t));
   await g.tab('people');
   await page.fill('.who input[id^="add-"]', 'She is 15'); await page.click('.who .deep > .ghost >> text=Add');
-  ok('a memory about someone under 18 isn’t kept', /can’t keep that/.test(await page.textContent('.who')) && !(await who(g, 'Ines Varga-Holt')).facts.some((f) => /She is 15/.test(f.t)));
+  ok('a memory about someone under 18 isn’t kept', /can’t keep that/.test(await page.textContent('.who')) && !(await who(g, 'Maya Serrano')).facts.some((f) => /She is 15/.test(f.t)));
 
   await world.finish();
 });

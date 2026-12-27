@@ -1,4 +1,4 @@
-// The new game's people, places and calendar, before the page uses them: ages, looks, ties, clues, dares and the sums of the clock.
+// The game's people, places and calendar, checked without a browser: ages, looks, ties, clues, dares and the sums of the clock.
 const fs = require('fs'), path = require('path'), { test } = require('node:test'), assert = require('node:assert/strict');
 const ROOT = path.join(__dirname, '..'), read = (f) => fs.readFileSync(path.join(ROOT, 'src', f), 'utf8');
 const top = (src) => [...src.matchAll(/^  (?:const|let|var|function|async function) ([A-Za-z_$][\w$]*)|^  const [^;\n]*?, ([A-Z_]+) = /gm)].map((m) => m[1] || m[2]);
@@ -74,7 +74,12 @@ test('every stat, origin and calling fits together', () => {
   for (const c of S.CALLINGS) assert.equal(Object.values(c.stats).reduce((a, b) => a + b), 5);
   for (const o of S.ORIGINS) assert.ok(S.STATS.includes(Object.keys(o.bonus)[0]));
 });
-test('no name here is taken by a file that stays in the page', () => {
-  const kept = fs.readdirSync(path.join(ROOT, 'src/js')).filter((f) => !['cast.js', 'world.js', 'tide.js'].includes(f)).flatMap((f) => top(read('js/' + f)));
+test('nothing of the city this was built from is left in the page', () => {
+  const OLD = /\b(king ?tide\w*|tides?|tidal|salt(?:bound|ed)?|scrip|hull|wrecks?|noir|port marrow|undertone|breakwater|dows|sump|halcyon|meridel|cutler|ferry|DRAW_MOD|WIRE_MOD)\b/i;
+  for (const dir of ['js', 'story', 'screens', 'styles']) for (const f of fs.readdirSync(path.join(ROOT, 'src', dir))) { const hit = read(dir + '/' + f).match(OLD); assert.equal(hit && hit[0], null, dir + '/' + f); }
+  assert.ok(!OLD.test(read('index.html')));
+});
+test('no two files of the page use the same name for something', () => {
+  const kept = fs.readdirSync(path.join(ROOT, 'src/js')).flatMap((f) => top(read('js/' + f)));
   assert.deepEqual(NAMES.filter((n) => kept.includes(n)), []); assert.equal(new Set(NAMES).size, NAMES.length);
 });

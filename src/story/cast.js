@@ -1,13 +1,14 @@
   /* ---------- the people of Marchbanks House ----------
-     Same shape as the list in js/cast.js, so it can take that file's place (docs/CODE_PLAN.md, stage 1). The key is also the portrait's
-     file name in src/assets/cast/, and `look` says what that portrait shows: pictures are drawn from both, so change them together.
+     The key is also the portrait's file name in src/assets/cast/, and `look` says what that portrait shows: pictures are drawn from both, so
+     change them together. Everyone is 21 or over, in years, looks and manner.
      arc: their own story, one turning point at a time (js/arcs.js). `need` is how far they have to trust the player first.
-     Two things here are new, and the engine has to learn them in stage 1:
-       partner: 'never'  they can't be a partner, whatever the numbers say
-       partner: 'file'   not until they have handed over the assessor's file (state.flags.fileHandedOver)
+     partner: 'never'  they can't be a partner, whatever the numbers say
+     partner: 'file'   not until they have handed over the assessor's file (state.flags.fileHandedOver, which only the app sets)
+     door: the paint on their door. It follows them all over the page, always under dark type, so it is never a dark colour
+     from: the week in which they arrive. open: how a life starts with them. Empty means that it can't
      voice: a voice for reading aloud, on each of Venice's two voice models. */
   const CAST = [
-    { key: 'maya', name: 'Maya Serrano', age: 23, pro: 'she', start: [1, 1], voice: { kokoro: 'af_nova', eleven: 'Laura' },
+    { key: 'maya', name: 'Maya Serrano', age: 23, pro: 'she', door: '#ff8576', start: [1, 1], voice: { kokoro: 'af_nova', eleven: 'Laura' },
       note: 'Theatre director, and the reason things catch fire',
       look: 'woman of 23, tan skin, light freckles, messy black hair pinned up with loose strands, brown eyes, average height, slim, medium bust',
       wear: 'white tank top under a paint-stained work shirt',
@@ -27,7 +28,7 @@
           what: 'The university asks for the producer’s student number before the doors open. She can lie, cancel, or say in front of the whole house that she isn’t a student and hasn’t been since spring.' }],
       end: { well: 'People came, and they stayed. Now she wants to be asked back, under her own name.',
         badly: 'The doors never opened. Now she wants to prove she can finish something small.' } },
-    { key: 'lexi', name: 'Lexi Hale', age: 22, pro: 'she', start: [1, 0], voice: { kokoro: 'af_heart', eleven: 'Matilda' },
+    { key: 'lexi', name: 'Lexi Hale', age: 22, pro: 'she', door: '#ffadc9', start: [1, 0], voice: { kokoro: 'af_heart', eleven: 'Matilda' },
       note: 'Linguist who hears everything and blushes on cue',
       look: 'woman of 22, fair freckled skin, long wavy light-brown hair, grey-green eyes, average height, slim, medium bust',
       wear: 'oversized beige knitted jumper, dark jeans',
@@ -47,7 +48,7 @@
           what: 'The last Small Hours of term is written. It could save someone’s name and cost Lexi most of her friends if she signs it. She hands the character the pen and asks what they would do.' }],
       end: { well: 'Her name is on it, and people still sit beside her. Now she wants to write something that isn’t about anyone else.',
         badly: 'The column is over and nobody is sure of her. Now she wants one person who is.' } },
-    { key: 'riley', name: 'Riley Voss', age: 24, pro: 'she', start: [1, 0], voice: { kokoro: 'af_sarah', eleven: 'Jessica' },
+    { key: 'riley', name: 'Riley Voss', age: 24, pro: 'she', door: '#74bcff', start: [1, 0], voice: { kokoro: 'af_sarah', eleven: 'Jessica' },
       note: 'Rower who bets on everything except herself',
       look: 'woman of 24, fair skin, light freckles, long blonde hair in a ponytail, blue-grey eyes, tall, athletic and muscular, medium bust',
       wear: 'black sports top, rowing jacket, joggers',
@@ -67,7 +68,7 @@
           what: 'Somebody drops out before a race and there is an empty seat. She could row it, once, and pay for it for good. She is already holding the oar.' }],
       end: { well: 'She put down the oar and picked up the megaphone. Now she wants a crew that wins without her.',
         badly: 'The shoulder is gone and so is the season. Now she wants to be good company while she works out the rest.' } },
-    { key: 'sofia', name: 'Sofia Marín', age: 25, pro: 'she', start: [0, 1], voice: { kokoro: 'af_bella', eleven: 'Charlotte' },
+    { key: 'sofia', name: 'Sofia Marín', age: 25, pro: 'she', door: '#4fd69a', start: [0, 1], voice: { kokoro: 'af_bella', eleven: 'Charlotte' },
       note: 'Runs the best party in Vantry, and the books',
       look: 'woman of 25, tan olive skin, long wavy black hair, dark brown eyes, average height, curvy, full bust',
       wear: 'black evening top, gold hoops, good coat',
@@ -87,7 +88,7 @@
           what: 'The deadline is tonight. The lease is on the bar, with a pen on it. Signing gets her everything she said she wanted.' }],
       end: { well: 'Her name is over a door, and nobody bought it for her. Now she wants a night off, with company.',
         badly: 'She has a bar and nobody from the house in it. Now she wants to earn her way back through the door.' } },
-    { key: 'hannah', name: 'Hannah Weiss', age: 26, pro: 'she', start: [0, 0], voice: { kokoro: 'af_alloy', eleven: 'Alice' },
+    { key: 'hannah', name: 'Hannah Weiss', age: 26, pro: 'she', door: '#d6e455', start: [0, 0], voice: { kokoro: 'af_alloy', eleven: 'Alice' },
       note: 'Historian who found the charter, and something else',
       look: 'woman of 26, fair skin, dark brown curly hair in a loose bun with stray curls, brown eyes, black-framed glasses, average height, slender, medium bust',
       wear: 'charcoal wool jumper, tartan skirt, ink on her hands',
@@ -107,7 +108,7 @@
           what: 'Publishing now would make Hannah’s name and warn the university. Waiting would help the house and let someone else print it first. She lays out both sides and asks for an opinion, not comfort.' }],
       end: { well: 'It is in print, with her real name on it. Now she wants to find out what she does when nobody has set her a question.',
         badly: 'Somebody else published first. Now she wants to write the version that is true.' } },
-    { key: 'amber', name: 'Amber Colley', age: 26, pro: 'she', start: [1, 0], voice: { kokoro: 'bf_alice', eleven: 'Sarah' },
+    { key: 'amber', name: 'Amber Colley', age: 26, pro: 'she', door: '#ffb938', start: [1, 0], voice: { kokoro: 'bf_alice', eleven: 'Sarah' },
       note: 'Elected house manager, armed with a clipboard',
       look: 'woman of 26, fair skin, light freckles, wavy blonde hair loosely tied back, blue eyes, average height, soft build, medium bust',
       wear: 'blue gingham shirt over a white top, thin gold necklace, clipboard',
@@ -127,7 +128,7 @@
           what: 'Amber has written two letters: one resigns from the house, one from the university’s scheme. She will post one tonight and has asked the character to walk with her to the box.' }],
       end: { well: 'She chose, and she would again. Now she wants to manage something that answers back.',
         badly: 'She posted the wrong letter and knows it. Now she wants to put one thing right without a form.' } },
-    { key: 'zoe', name: 'Zoe Tran', age: 23, pro: 'she', start: [1, 0], voice: { kokoro: 'af_kore', eleven: 'Aria' },
+    { key: 'zoe', name: 'Zoe Tran', age: 23, pro: 'she', door: '#4ad5d8', start: [1, 0], voice: { kokoro: 'af_kore', eleven: 'Aria' },
       note: 'Engineer who takes any dare and knows every door',
       look: 'woman of 23, light tan skin, short choppy black hair, dark brown eyes, average height, lean and toned, small bust',
       wear: 'old navy football shirt, cargo trousers, head torch',
@@ -147,7 +148,7 @@
           what: 'There is a room free upstairs, with a window and a key. Taking it means saying she needs one. She stands in it for a long time and asks if it always smells of soup.' }],
       end: { well: 'She has a key and a window. Now she wants to be bored in the same place for a whole month.',
         badly: 'She went back to the tunnels. Now she wants somebody to know the way down.' } },
-    { key: 'imogen', name: 'Imogen Crane', age: 27, pro: 'she', start: [0, 0], partner: 'file', voice: { kokoro: 'bf_lily', eleven: 'Rachel' },
+    { key: 'imogen', name: 'Imogen Crane', age: 27, pro: 'she', door: '#c6b3ff', start: [0, 0], from: 5, partner: 'file', voice: { kokoro: 'bf_lily', eleven: 'Rachel' },
       note: 'Sent to close the house, and has to live in it',
       look: 'woman of 27, fair skin, dark auburn hair pinned up, green-grey eyes, tall, slender, medium bust',
       wear: 'grey tweed suit, white blouse',
@@ -167,7 +168,7 @@
           what: 'Imogen is allowed one page to the hearing, in her own name. She can bury what she knows about this place or stand up and say she once lived in it.' }],
       end: { well: 'She signed it with the name she had when she lived here. Now she wants to stay somewhere longer than a term.',
         badly: 'She kept the job. Now she wants somebody to argue with her about it.' } },
-    { key: 'theo', name: 'Theo Marchetti', age: 25, pro: 'he', start: [0, 1], voice: { kokoro: 'bm_lewis', eleven: 'Callum' },
+    { key: 'theo', name: 'Theo Marchetti', age: 25, pro: 'he', door: '#b9c8dd', start: [0, 1], voice: { kokoro: 'bm_lewis', eleven: 'Callum' },
       note: 'President of the rival house, and smug about it',
       look: 'man of 25, fair olive skin, black curly hair, dark brown eyes, clean-shaven, tall and lean',
       wear: 'long black wool coat, black shirt',
@@ -187,7 +188,7 @@
           what: 'Larch House has to vote for or against Marchbanks at the hearing, and Theo’s is the casting vote. His father will be in the room.' }],
       end: { well: 'He voted as himself, out loud. Now he wants to be bad at something and enjoy it.',
         badly: 'He voted the way he was raised to. Now he wants to be forgiven, and won’t say so.' } },
-    { key: 'dot', name: 'Dot Marchbanks', age: 71, pro: 'she', start: [1, 0], partner: 'never', voice: { kokoro: 'bf_emma', eleven: 'Lily' },
+    { key: 'dot', name: 'Dot Marchbanks', age: 71, pro: 'she', door: '#e3a877', start: [1, 0], partner: 'never', voice: { kokoro: 'bf_emma', eleven: 'Lily' },
       note: 'Porter, keeper of the Jar, last of the family',
       look: 'woman of 71, fair lined skin, silver-grey hair pinned up, blue eyes, average height, sturdy build',
       wear: 'brown cardigan over a blue shirt, beige apron',

@@ -1,9 +1,10 @@
   /* ---------- dice ---------- */
   function rollParts(c) {
-    const eff = effTide(), parts = [{ name: cap(c.stat), v: state.pc.stats[c.stat] || 0 }];
+    const lvl = levelNow(), parts = [{ name: cap(c.stat), v: state.pc.stats[c.stat] || 0 }];
     if (RISK[c.risk]) parts.push({ name: cap(c.risk), v: RISK[c.risk] });
-    if (c.kind === 'tide') parts.push({ name: cap(LEVEL[eff]) + ' on a draw', v: DRAW_MOD[eff] });
-    if (c.kind === 'tech') parts.push({ name: cap(LEVEL[eff]) + ' on wire', v: WIRE_MOD[eff] });
+    /* what the hour does: mischief goes better late, and careful work goes worse */
+    if (c.kind === 'mischief') parts.push({ name: 'Mischief ' + LEVEL[lvl], v: MISCHIEF_MOD[lvl] });
+    if (c.kind === 'focus') parts.push({ name: 'Focus ' + LEVEL[lvl], v: FOCUS_MOD[lvl] });
     if (c.bonus) parts.push({ name: c.bonus > 0 ? 'Good angle' : 'Bad footing', v: c.bonus });
     return parts;
   }
@@ -19,8 +20,10 @@
     parts.forEach((p) => ul.append(el('li', p.v > 0 ? 'pos' : p.v < 0 ? 'neg' : '', p.name + ' ' + sign(p.v))));
     return ul;
   }
+  /* the card is pink for mischief and blue for focus, so the kind of roll shows before a word is read */
+  const cardOf = (kind) => el('div', 'docket' + (kind === 'mischief' || kind === 'focus' ? ' ' + kind : ''));
   function rollCard(c) {
-    const box = el('div', 'docket');
+    const box = cardOf(c.kind);
     box.append(el('h3', '', cap(c.stat) + ' check'));
     const what = el('p', 'what', c.label); what.dir = 'auto'; box.append(what);
     box.append(modList(rollParts(c)));
@@ -31,7 +34,7 @@
   }
   const VERDICT = { CLEAN: 'You do it', MESSY: 'You do it, at a cost', BAD: 'It goes wrong' };
   function rollResult(e) {
-    const box = el('div', 'docket');
+    const box = cardOf(e.kind);
     box.append(el('h3', '', cap(e.stat) + ' check'));
     const what = el('p', 'what', e.label); what.dir = 'auto'; box.append(what);
     const row = el('div', 'throw'); row.append(die(e.d1), die(e.d2));
@@ -39,7 +42,7 @@
     row.append(el('span', 'sum', (rest ? rest + ' ' : '') + '= ' + e.total));
     box.append(row, modList(e.parts));
     const v = el('p', 'verdict ' + e.tier.toLowerCase());
-    v.append(el('b', '', cap(e.tier.toLowerCase())), el('small', '', VERDICT[e.tier] + (e.surge ? '. Doubles at ' + LEVEL[e.eff] + ': the Tide surges' : '') + '.'));
+    v.append(el('b', '', cap(e.tier.toLowerCase())), el('small', '', VERDICT[e.tier] + (e.twist ? '. Doubles ' + LEVEL[e.level] + ': something nobody planned happens too' : '') + '.'));
     box.append(v);
     return box;
   }
@@ -47,15 +50,15 @@
     const c = state.pending;
     if (!c || busy) return;
     busy = true; btn.disabled = true; renderComposer(); Sound.play('dice');
-    const d1 = d6(), d2 = d6(), eff = effTide(), parts = rollParts(c);
+    const d1 = d6(), d2 = d6(), lvl = levelNow(), parts = rollParts(c);
     const total = d1 + d2 + parts.reduce((a, p) => a + p.v, 0);
     const tier = total >= 10 ? 'CLEAN' : total >= 7 ? 'MESSY' : 'BAD';
-    const surge = d1 === d2 && eff >= 2;
+    const twist = isTwist([d1, d2], lvl);
     const finish = () => {
-      state.log.push({ t: 'roll', stat: c.stat, label: c.label, d1: d1, d2: d2, parts: parts, total: total, tier: tier, surge: surge, eff: eff });
+      state.log.push({ t: 'roll', stat: c.stat, kind: c.kind, label: c.label, d1: d1, d2: d2, parts: parts, total: total, tier: tier, twist: twist, level: lvl });
       state.pending = null; busy = false;
       const mods = parts.map((p) => p.name + ' ' + signA(p.v)).join(', ');
-      runTurn('[ROLL] ' + c.stat.toUpperCase() + ' check, "' + c.label + '". Dice ' + d1 + ' and ' + d2 + '; ' + mods + '; total ' + total + '. Result: ' + tier + (surge ? ' with a SURGE' : '') + '. Narrate the outcome now and record what changed.');
+      runTurn('[ROLL] ' + c.stat.toUpperCase() + ' check, "' + c.label + '". Dice ' + d1 + ' and ' + d2 + '; ' + mods + '; total ' + total + '. Result: ' + tier + (twist ? ' with a TWIST' : '') + '. Narrate the outcome now and record what changed.');
     };
     if (calm()) { finish(); return; }
     const row = el('div', 'throw'), a = die(1), b = die(1);

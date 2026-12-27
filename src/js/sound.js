@@ -1,10 +1,11 @@
   /* ---------- sound ----------
      Off every time the page opens; nothing plays until the player taps the speaker. The loops and effects sit inside the page. */
+  /* by the room behind the page. The house gets sounds of its own in stage 6: until then it borrows rain on the roof, pipes and running water */
   const PLACE_SOUND = {
-    harbour: { title: .85 }, wrack: { rain: 1, water: .8 }, sump: { drips: 1, water: .55 }, crown: { hum: 1, rain: .3 }, room: { bed: .8, rain: .55 }
+    title: { title: .85 }, house: { rain: .7 }, bathhouse: { drips: 1, water: .55 }, bar: { hum: .6, rain: .4 }, greenhouse: { rain: 1 }, library: { hum: .8 }, town: { rain: .9, water: .4 }, tunnels: { drips: .8, hum: .8 }, room: { bed: .8, rain: .55 }
   };
   const Sound = (function () {
-    let ac = null, master = null, under = null, on = false, spot = 'harbour';
+    let ac = null, master = null, under = null, on = false, spot = 'title';
     const decoded = {}, beds = {};
     /* the end of each loop is folded into its start, so the join can't be heard */
     function seamless(b) {

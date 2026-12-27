@@ -4,8 +4,12 @@
   const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
   const isNum = (n) => typeof n === 'number' && isFinite(n);
   const num = (v) => (typeof v === 'string' && v.trim() !== '' && isFinite(Number(v)) ? Number(v) : v);
+  /* a whole number between two others, or `d` when there is no number at all */
+  const within = (v, a, b, d) => { const n = num(v); return isNum(n) ? clamp(Math.round(n), a, b) : d; };
   const low = (v) => String(v == null ? '' : v).toLowerCase().trim();
   const str = (s, max) => (typeof s === 'string' ? s.replace(/\s+/g, ' ').trim().slice(0, max) : '');
+  /* the last n texts of a list, none of them longer than max */
+  const texts = (v, n, max) => (Array.isArray(v) ? v : []).map((x) => str(x, max)).filter(Boolean).slice(-n);
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   const sign = (n) => (n > 0 ? '+' + n : n < 0 ? '−' + Math.abs(n) : '±0');
   /* "skin, eyes and bust" */

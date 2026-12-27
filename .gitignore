@@ -9,3 +9,5 @@ test/output/
 # player saves
 good-standing-*.json
 .DS_Store
+# the safe of a server that runs on this computer
+.safe/
