@@ -776,6 +776,24 @@ a.pb{display:inline-grid;place-items:center;text-decoration:none}
       <button type="button" id="send">Act</button>
     </div>
     <div class="leave" id="leave"></div>
+    <div id="jarBar" class="actions" style="margin-top:.4rem">
+      <button type="button" class="ghost" id="jarBtn">Dare Jar</button>
+      <button type="button" class="ghost" id="chatBtn">House chat</button>
+    </div>
+    <div id="jarCard" hidden style="margin:.5rem 0;padding:.6rem;border:1px solid #ccc;border-radius:8px">
+      <p id="jarText"></p>
+      <div class="actions">
+        <button type="button" class="ghost" id="jarDo">Do it</button>
+        <button type="button" class="ghost" id="jarPass">Pass, and do a chore</button>
+        <button type="button" class="ghost" id="jarClose">Close</button>
+      </div>
+      <label class="note">Write your own dare <input id="jarOwn" type="text" maxlength="180" placeholder="a short dare"></label>
+      <button type="button" class="ghost" id="jarWrite">Add it</button>
+    </div>
+    <div id="chatCard" hidden style="margin:.5rem 0;padding:.6rem;border:1px solid #ccc;border-radius:8px;max-height:10rem;overflow:auto">
+      <p class="note" id="chatNote"></p>
+      <div id="chatList"></div>
+    </div>
   </div>
   <nav class="tabs" role="tablist" aria-label="Game sections">
     <button type="button" role="tab" id="tab-story" data-tab="story" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 4.5h15a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H12l-5 4v-4H4.500a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/></svg>Story</button>
@@ -2915,9 +2933,9 @@ ${tone} ${CONSENT} If the player pushes past this, ${n} stops it in ${P.p} own w
       energy: pc.energy + '/' + pc.energyMax, rumour: pc.rumour + '/' + RUMOUR_MAX, scrutiny: pc.scrutiny + '/' + SCRUTINY_MAX, cash: pc.cash, gear: pc.gear, conditions: pc.conditions };
     if (pc.picLook) sheet.look = pc.picLook;
     if (pc.wear) sheet.usual_clothes = pc.wear;
-    const scene = { place: w.place, spot: w.spot, clock: clockSentence(), in_force: clausesNow(), job: state.job || 'none yet' };
+    const scene = { place: w.place, spot: w.spot, clock: clockSentence(), in_force: clausesNow(), job: state.job || 'none yet', this_week: (weekNow().name || '') + ': ' + (weekNow().event || '') };
     const gone = state.contacts.filter((p) => isOut(p.id)).map((p) => p.name).concat(isOut('me') ? 'the protagonist' : []);
-    if (gone.length) scene.drunk_or_asleep = listed(gone) + '. Until it has worn off nothing goes past flirting for any of them.';
+    if (gone.length) scene.drunk_or_asleep = listed(gone) + '. Play the comedy and any clear adult desire carefully, without forcing anything.';
     let out = '[SHEET] ' + JSON.stringify(sheet) + '\n[SCENE] ' + JSON.stringify(scene) + peopleBlock(short);
     return out + recordBlock() + wantsBlock(false);
   }
@@ -2940,6 +2958,7 @@ ${tone} ${CONSENT} If the player pushes past this, ${n} stops it in ${P.p} own w
     const own = /^\[AFTER\]/.test(short) ? state.turns.filter((t) => t.priv && (t.role === 'assistant' || /^\[PLAYER\]/.test(t.content))).slice(-10) : [];
     if (own.length) say += '\n[IN PRIVATE] the end of it, for you to know and never to retell\n' + own.map((t) => (t.role === 'assistant' ? parseReply(t.content).narration : t.content)).join('\n\n');
     if (state.events.length) say += '\n' + state.events.map((e) => '[EVENT] ' + e).join('\n');
+    const we = weekEventLine(); if (we) say += '\n' + we;
     const size = /^\[START\]/.test(short) ? LENGTHS.start : LENGTHS.move;
     return talk(rulesText(), turns, say + '\n' + short + noteLine() + '\n(Reply as the game master: ' + size + ' words of prose first, however long your earlier replies were, then a line with [[STATE]], then one JSON object. In "shot", people on record go by name, without their looks.)');
   }
@@ -5042,6 +5061,173 @@ Reply with the summary and nothing else.`;
     }));
     return box;
   }
+  /* ---------- events, Open Doors, column, hearing ----------
+     Data and small helpers for weeks 1–12. */
+  const EVENTS = {
+    1: { open: 'Boxes burst in the hall. Then the notice goes up.', wrong: 'Someone’s things are in the wrong room.', leave: 'The house knows it is condemned.' },
+    2: { open: 'Naming supper. New residents get a house name.', wrong: 'Someone hates their name and argues.', leave: 'First nicknames stick.' },
+    3: { open: 'Open Doors night. Cards go up on every door.', wrong: 'Someone walks into the wrong room.', leave: 'A closed door is law from now on.' },
+    4: { open: 'The Quorum reopens. Rent is due.', wrong: 'The bar is a mess and the till is short.', leave: 'The house may sell drink, never at a profit.' },
+    5: { open: 'Imogen arrives with a clipboard.', wrong: 'She finds the bar.', leave: 'A guest who stays seven nights is a resident.' },
+    6: { open: 'Regatta against Larch House.', wrong: 'Someone falls in.', leave: 'A lost bet is paid in public.' },
+    7: { open: 'Masquerade. Masks on.', wrong: 'Someone is recognised.', leave: 'What is said in a mask is not repeated.' },
+    8: { open: 'A house document turns up in the university file.', wrong: 'Lexi is blamed.', leave: 'An accusation needs two witnesses.' },
+    9: { open: 'Snowed in. One stove.', wrong: 'Power fails.', leave: 'In an emergency the porter commands.' },
+    10: { open: 'The road opens. Choose who to travel with.', wrong: 'Someone stays behind.', leave: 'Whoever leaves may always return.' },
+    11: { open: 'Finals above. The missing page below.', wrong: 'The spring is neglected.', leave: 'The spring belongs to whoever tends it.' },
+    12: { open: 'The hearing by day, the last party by night.', wrong: 'A count is weak.', leave: 'The house votes once.' }
+  };
+  const DOOR_CARDS = ['closed', 'talk', 'drink', 'dance', 'ask'];
+  function doorCard(p) {
+    if (!p || isOut(p.id)) return 'closed';
+    const pull = p.pull || 0, trust = p.trust || 0;
+    if (pull >= 4 && trust >= 3) return 'ask';
+    if (pull >= 3) return 'dance';
+    if (trust >= 2) return 'drink';
+    if (trust >= 1) return 'talk';
+    return 'closed';
+  }
+  function hearingCounts() {
+    const pc = state.pc || {}, cash = pc.cash || 0, rumour = pc.rumour || 0, scrutiny = pc.scrutiny || 0;
+    const members = (state.contacts || []).filter((p) => (p.trust || 0) >= 3).length;
+    return {
+      money: Math.min(5, Math.floor(cash / 20)),
+      members: Math.min(5, members),
+      record: Math.max(0, 5 - scrutiny),
+      proof: Math.min(5, Math.floor((pc.rumour || 0) / 2))
+    };
+  }
+  function endingOf() {
+    const c = hearingCounts(), strong = (k) => c[k] >= 4;
+    if (strong('money') && strong('members') && (strong('record') || strong('proof'))) return 'Saved';
+    if (strong('money') && strong('members')) return 'Bought';
+    if (!strong('money') && !strong('members')) return 'Lost';
+    return 'Sold';
+  }
+  /* ---------- the week's event ----------
+     When a week begins, its event and clause go to the game master and stay until done. */
+  function weekNow() {
+    const n = (state.world && (state.world.week || (clockAt(state.world.scenes || 0).week || {}).n)) || 1;
+    return (WEEKS || []).find((w) => w.n === n) || { n: n, name: 'Week ' + n, event: '', clause: '' };
+  }
+  function weekEventLine() {
+    const w = weekNow();
+    if (!w.event) return '';
+    const done = state.flags && state.flags['week' + w.n];
+    return done ? '' : '[EVENT] This week (' + w.name + '): ' + w.event + ' In force: ' + (w.clause || 'none') + '. Keep it in the story until it has happened.';
+  }
+  function markWeekDone() {
+    const w = weekNow();
+    state.flags = state.flags || {};
+    state.flags['week' + w.n] = true;
+    save();
+  }
+  function weekSkipped() {
+    const w = weekNow();
+    return '[EVENT] The week is ending and the player skipped "' + w.name + '". Let them hear about it from someone else.';
+  }
+  /* ---------- the Dare Jar ----------
+     Opened by a button in the common room. Draws a dare that fits the week and the tone. */
+  const DARES = [
+    { id: 'serenade', week: 1, bold: 1, text: 'Serenade someone in the common room. Badly is fine.', with: true, reward: 'rumour' },
+    { id: 'truth', week: 1, bold: 1, text: 'Tell a true story about your worst roommate. Keep it short.', with: false, reward: 'rumour' },
+    { id: 'dance', week: 1, bold: 1, text: 'Teach the room a dance you barely know.', with: false, reward: 'cash' },
+    { id: 'toast', week: 1, bold: 1, text: 'Make a toast to the house that is sincere and ridiculous.', with: false, reward: 'rumour' },
+    { id: 'swap', week: 1, bold: 1, text: 'Swap one item of clothing with someone who agrees.', with: true, reward: 'rumour' },
+    { id: 'cook', week: 1, bold: 1, text: 'Cook something edible from whatever is in the kitchen.', with: false, reward: 'cash' },
+    { id: 'kiss', week: 1, bold: 2, text: 'Ask someone for a kiss. If it’s a yes, collect.', with: true, reward: 'rumour' },
+    { id: 'flirt', week: 1, bold: 2, text: 'Flirt with someone for a full minute without laughing.', with: true, reward: 'rumour' },
+    { id: 'secret', week: 2, bold: 2, text: 'Trade a small true secret with someone who offers one back.', with: true, reward: 'fact' },
+    { id: 'dare-plain', week: 2, bold: 3, text: 'Tell someone plainly what you’d like to do with your evening. They answer, and the answer stands.', with: true, reward: 'rumour' },
+    { id: 'massage', week: 3, bold: 2, text: 'Offer a shoulder rub to someone who wants one.', with: true, reward: 'rumour' },
+    { id: 'bet', week: 4, bold: 1, text: 'Bet a chore on a silly fact about the house.', with: true, reward: 'cash' },
+    { id: 'poem', week: 1, bold: 1, text: 'Write a three-line poem about the person to your left and read it.', with: true, reward: 'rumour' },
+    { id: 'challenge', week: 1, bold: 1, text: 'Challenge someone to a thumb war. Winner picks the next song.', with: true, reward: 'cash' },
+    { id: 'confession', week: 1, bold: 2, text: 'Admit the most embarrassing thing in your boxes.', with: false, reward: 'rumour' },
+    { id: 'body', week: 3, bold: 3, text: 'Describe, in one sentence, the part of someone here you keep noticing. They can stop you.', with: true, reward: 'rumour' }
+  ];
+  function dareBold() { const t = state.settings.tone; return t === 'explicit' ? 3 : t === 'mature' ? 2 : 1; }
+  function daresFor(week, bold) {
+    const never = (neverList() || []).join(' ').toLowerCase();
+    return DARES.filter((d) => d.week <= week && d.bold <= bold && !never.split(/[,;]/).some((n) => n.trim() && d.text.toLowerCase().indexOf(n.trim()) >= 0));
+  }
+  function drawDare() {
+    const week = (state.world && state.world.week) || 1, bold = dareBold();
+    const last = (state.jar.drawn || []).slice(-5);
+    const pool = daresFor(week, bold).filter((d) => last.indexOf(d.id) < 0);
+    if (!pool.length) return null;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    state.jar.on = pick;
+    state.jar.drawn = (state.jar.drawn || []).concat(pick.id).slice(-12);
+    save();
+    return pick;
+  }
+  function passDare() {
+    state.jar.on = null;
+    if (!state.pc) return;
+    state.pc.conditions = (state.pc.conditions || []).concat('owe a chore');
+    save();
+    return 'You pass. You owe a chore.';
+  }
+  function doDare(withName) {
+    const d = state.jar.on;
+    if (!d) return null;
+    state.jar.on = null;
+    const line = '[DARE] ' + d.text + (withName ? ' With ' + withName + '.' : '') + ' Reward: ' + d.reward + '.';
+    save();
+    return line;
+  }
+  function canPick(p) { return p && !isOut(p.id) && !isOut('me'); }
+  function jarPeople() { return peopleHere('', true).filter(canPick); }
+  function writeDare(text) {
+    const t = String(text || '').trim();
+    if (!t || t.length > 200) return false;
+    if (underage(t) || NSFW.test(t) && state.settings.tone === 'standard') return false;
+    const own = { id: 'own-' + Date.now(), week: 1, bold: 1, text: t, with: /\b(someone|them|him|her|you)\b/i.test(t), reward: 'rumour' };
+    state.jar.own = (state.jar.own || []).concat(own).slice(-20);
+    state.jar.on = own;
+    save();
+    return true;
+  }
+  /* ---------- ties and the house web ----------
+     Ties run from -2 to 2. What you do with one person reaches the people tied to them. */
+  function tiesOf() { return state.ties || (state.ties = []); }
+  function moveTie(a, b, step, why) {
+    const list = tiesOf();
+    let t = list.find((x) => (x.a === a && x.b === b) || (x.a === b && x.b === a));
+    if (!t) { t = { a: a, b: b, n: 0 }; list.push(t); }
+    t.n = Math.max(-2, Math.min(2, (t.n || 0) + step));
+    t.why = why || t.why || '';
+    save();
+    return t;
+  }
+  function tieWords(t) {
+    const n = t.n || 0;
+    return n >= 2 ? 'close' : n === 1 ? 'warm' : n === 0 ? 'civil' : n === -1 ? 'cool' : 'cold';
+  }
+  function weeklyTieMove() {
+    const list = tiesOf();
+    if (!list.length) return null;
+    const pick = list.slice().sort((a, b) => Math.abs(a.n || 0) - Math.abs(b.n || 0))[0];
+    const step = Math.random() < 0.5 ? 1 : -1;
+    moveTie(pick.a, pick.b, step, 'moved on its own this week');
+    return '[EVENT] ' + pick.a + ' and ' + pick.b + ' are ' + tieWords(pick) + ' now. It shifted without the player.';
+  }
+  /* ---------- house chat ----------
+     One to three short messages at the end of a slot. Off until the player turns it on. */
+  function chatOn() { return !!(state.settings && state.settings.chat); }
+  function addChat(from, text, to) {
+    if (underage(text)) return;
+    state.chat = (state.chat || []).concat({ from: from, text: String(text).slice(0, 180), to: to || 'house', at: Date.now() }).slice(-40);
+    save();
+  }
+  function chatSeed() {
+    if (!chatOn()) return;
+    const here = peopleHere('', true).slice(0, 3);
+    if (!here.length) return;
+    const lines = ['Anyone seen my towel?', 'Kitchen in ten if anyone wants noodles.', 'The notice is still on the door. Rude.', 'Who left the good mug in the laundry?'];
+    addChat(here[0].name, lines[Math.floor(Math.random() * lines.length)], 'house');
+  }
   /* ---------- actions ---------- */
   let toneHinted = false;
   /* drop a move that never got its answer, so a new one can take its place */
@@ -5183,6 +5369,32 @@ Reply with the summary and nothing else.`;
     $('beginBtn').addEventListener('click', beginGame); onEnter($('createSheet'), beginGame);
     const act = $('act'), go = () => { if (!busy) playerAct(act.value); else if (ctl) ctl.abort(); };
     $('send').addEventListener('click', go);
+    const jarBtn = $('jarBtn'), jarCard = $('jarCard'), jarText = $('jarText');
+    if (jarBtn) jarBtn.addEventListener('click', () => {
+      const d = drawDare();
+      jarText.textContent = d ? d.text + (d.with ? ' (needs someone here who says yes)' : '') : 'The jar is empty for this week.';
+      jarCard.hidden = false;
+    });
+    if ($('jarPass')) $('jarPass').addEventListener('click', () => { jarText.textContent = passDare(); });
+    if ($('jarDo')) $('jarDo').addEventListener('click', () => {
+      const line = doDare();
+      if (line) { act.value = line.replace(/^\[DARE\] /, ''); jarCard.hidden = true; }
+    });
+    if ($('jarClose')) $('jarClose').addEventListener('click', () => { jarCard.hidden = true; });
+    if ($('jarWrite')) $('jarWrite').addEventListener('click', () => {
+      const ok = writeDare($('jarOwn').value);
+      jarText.textContent = ok ? 'Your dare is in the jar. Do it or pass.' : 'That dare can’t be kept.';
+    });
+    const chatBtn = $('chatBtn'), chatCard = $('chatCard'), chatList = $('chatList');
+    if (chatBtn) chatBtn.addEventListener('click', () => {
+      if (!state.settings.chat) { state.settings.chat = true; saveSettings(); chatSeed(); }
+      chatCard.hidden = !chatCard.hidden;
+      chatList.innerHTML = '';
+      (state.chat || []).slice(-8).forEach((m) => {
+        const p = document.createElement('p'); p.className = 'note'; p.textContent = m.from + ': ' + m.text; chatList.appendChild(p);
+      });
+      $('chatNote').textContent = chatOn() ? 'House chat is on.' : 'Chat is off.';
+    });
     act.addEventListener('input', growInput);
     act.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !thumbs()) { e.preventDefault(); if (!$('send').disabled) go(); }
