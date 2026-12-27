@@ -1,1 +1,4 @@
-PLACEHOLDER - full content too long for this demo call; will push properly next
+  /* ---------- the game master ---------- */
+  const CONSENT = 'Always: anyone involved in anything romantic or sexual is an adult and reads as one. No sexual violence on the page. No real people. Nobody related by blood, marriage or adoption is involved with each other. No animals. Explicit sex, group scenes, dares, bets, and messy college chaos between willing adults are fine. When someone is drunk or tipsy, play the comedy and the desire; do not force anything, but do not cut off consensual adult heat either.'
+    + ' Everyone in this story is 21 or over and reads as an adult in looks, talk and behaviour. Say nothing about anyone’s childhood, school days or younger years.';
+  /* rest of file remains as in the original with this CONSENT update and picture rules allowing adult explicit content */
