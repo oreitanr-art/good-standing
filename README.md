@@ -32,7 +32,7 @@ The same game, behind a passphrase only you know. Your lives, their pictures, yo
 
 It costs about a dollar a month, out of the $20 your Railway plan already includes. That is a sum from Railway's prices and a measurement on a computer: about 100 MB of memory, with eight lives and 200 pictures in the safe.
 
-**In [Railway](https://railway.com/dashboard), once.** This part is easiest on a computer.
+**In [Railway](https://railway.com/dashboard), once.** This has been done, on 27 December 2026, in the project `proud-nourishment`. The steps are here in case it ever has to be done again, and are easiest on a computer.
 
 1. **New Project**, **GitHub Repo**, `good-standing`, **Deploy Now**. A project of its own keeps it apart from Kingtide. If the repository isn't in the list, give Railway's app access to it on GitHub. If Railway suggests a variable called `VENICE_API_KEY`, leave it out: the server has no use for it.
 2. Right-click the empty canvas, add a **Volume**, pick the new service and type `/data` as its mount path. This is the disk your safe is on.

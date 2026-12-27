@@ -1,6 +1,6 @@
 # Good Standing: the server plan
 
-Written on 26 December 2026. S1 is built, with the owner's yes. Everything after it is a proposal, and none of it starts without a yes of its own. The first half is for the owner. The stages after it are for Claude Code, one at a time, like the ones in `CODE_PLAN.md`. The rules in `CLAUDE.md` win over anything here, and the few that would have to change are listed below for the owner to decide.
+Written on 26 December 2026. S1 is built and on Railway, with the owner's yes. Everything after it is a proposal, and none of it starts without a yes of its own. The first half is for the owner. The stages after it are for Claude Code, one at a time, like the ones in `CODE_PLAN.md`. The rules in `CLAUDE.md` win over anything here, and the few that would have to change are listed below for the owner to decide.
 
 ## In short
 
@@ -14,7 +14,7 @@ Written on 26 December 2026. S1 is built, with the owner's yes. Everything after
 
 **What it can't do.** The $20 server has no graphics card, so it can't write the story or draw pictures by itself. It sends that work out: to Venice, to another supplier, or to a graphics card rented by the second. "Not dependent on Venice" therefore means *you can change supplier any evening*. It doesn't mean *you never pay one*.
 
-**What I would do next:** put S1 on Railway, then play the game's stage 2 on it. Every later stage is easier to try on your phone that way.
+**What I would do next:** the game's stage 2, played at your own address. Every later stage is easier to try on your phone that way.
 
 ## What it would cost
 
@@ -91,7 +91,7 @@ Everything else stays word for word: adults only, willing, dressed pictures, no 
 
 | Stage | What the owner gets | State |
 | --- | --- | --- |
-| S1 | An address, an icon on the phone, and backups | Built and tested here, build 0.3. The steps for Railway are in `README.md` |
+| S1 | An address, an icon on the phone, and backups | Built and tested here, build 0.3. On Railway since 27 December 2026 |
 | S2 | Suppliers that can be swapped, a spending limit, no key on the phone | |
 | S3 | Thumbs, kept moments, and a blind test for every change | |
 | S4 | Voices of its own | |
@@ -137,7 +137,7 @@ Every stage ends with `npm test` green, the server's tests included. They run it
 
 **Still open:**
 
-- It has not run on Railway or on a real phone yet.
+- On Railway the build, the disk, the healthcheck, the backup schedule and the door have been checked, from outside. The first login there, a life in that safe and a real phone are still the owner's to try.
 - Logging out your other devices ends their login, and can't take away what they already hold.
 - When a life is erased on one device and goes on in another, that one keeps its story. Pictures it had never shown are gone and can be drawn again.
 - Two windows of one browser can write within the same few hundredths of a second. The one that was written over puts its move back at once. Only if it is closed in that very moment is the move gone.
@@ -211,9 +211,8 @@ Not now, for three reasons. A card that can run a good one costs roughly $0.75 f
 
 ## What I need from you
 
-1. **S1 put on Railway.** The steps are in `README.md`, under *Put it at your own address*. Its first visit needs you, because the passphrase is yours alone.
-2. **Your Railway account connected to Claude,** if you like. Then I can read its logs when something doesn't start, without touching Kingtide.
-3. **This question sent to Railway's support,** before S2:
+1. **The first visit to your address.** The passphrase is yours alone, so nobody else can do that. `README.md` has it from step 6 on.
+2. **This question sent to Railway's support,** before S2:
 
 > I'd like to host a private web app behind a login, for one adult user: myself. It is a text game. AI models from other suppliers write the story, which is fiction about adults and can be sexually explicit in text. There are no explicit images, no real people and no other users. My service would store encrypted save files and pass the game's own requests on to those AI suppliers. Is this allowed under your Acceptable Use Policy, including the line about proxies?
 

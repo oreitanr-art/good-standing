@@ -4,7 +4,7 @@ Adults-only solo campus comedy with a plot, in one static HTML page. The page is
 
 **Where this stands:** stage 1 is done. The page plays Marchbanks House: its ten people, places, twelve-week calendar and dice, in a light look of its own. The dares, ties, clues and hearing are written in `src/story/` and wait for their stages. `docs/CODE_PLAN.md` is the order of work, one stage at a time. `docs/DESIGN.md` says what the game is. Read both before starting a stage, and tick the stage off in `docs/CODE_PLAN.md` when it is done.
 
-Step S1 of `docs/SERVER_PLAN.md` is built as well: the address and the safe. The owner agreed to it and to its two rule changes on 26 December 2026. Every later step needs a yes of its own. The owner puts it on Railway, with the steps in `README.md`.
+Step S1 of `docs/SERVER_PLAN.md` is built as well: the address and the safe. The owner agreed to it and to its two rule changes on 26 December 2026. It has been on Railway since 27 December 2026, as the service `good-standing` in the owner's project `proud-nourishment`, set up as in `README.md`. That service follows `main`, so every merge into `main` goes to the owner's address by itself. Every later step needs a yes of its own.
 
 ## Working on the code
 
@@ -33,7 +33,7 @@ Step S1 of `docs/SERVER_PLAN.md` is built as well: the address and the safe. The
 - **When a save changes without anybody playing,** because of a time or a counter for example, leave that field out in `gist()` in `lives.js`. What arrives by itself after a move, as a picture does, goes into `playedIn()` there. Otherwise the same life looks as if it had been played on two devices.
 - **`hands` in a save counts the moves of every window.** It tells which version of a life goes on from which (`ahead()` in `lives.js`), so it only ever goes up, on Undo as well. Leave it out wherever two saves are compared as stories.
 - **A life says it has a picture only once `Pics.put()` is done.** The page can be closed at any moment, and then it would show a frame with nothing in it.
-- **Railway belongs to the owner.** Kingtide's service, disk and keys there are never touched, and nothing is put there without a yes.
+- **Railway belongs to the owner.** Kingtide's service, disk and keys there are never touched, and nothing is put there without a yes. A merge into `main` counts as putting it there.
 
 ## Where things are
 
