@@ -4,9 +4,9 @@
       energy: pc.energy + '/' + pc.energyMax, rumour: pc.rumour + '/' + RUMOUR_MAX, scrutiny: pc.scrutiny + '/' + SCRUTINY_MAX, cash: pc.cash, gear: pc.gear, conditions: pc.conditions };
     if (pc.picLook) sheet.look = pc.picLook;
     if (pc.wear) sheet.usual_clothes = pc.wear;
-    const scene = { place: w.place, spot: w.spot, clock: clockSentence(), in_force: clausesNow(), job: state.job || 'none yet' };
+    const scene = { place: w.place, spot: w.spot, clock: clockSentence(), in_force: clausesNow(), job: state.job || 'none yet', this_week: (weekNow().name || '') + ': ' + (weekNow().event || '') };
     const gone = state.contacts.filter((p) => isOut(p.id)).map((p) => p.name).concat(isOut('me') ? 'the protagonist' : []);
-    if (gone.length) scene.drunk_or_asleep = listed(gone) + '. They have had too much or are out; play the comedy and any clear adult desire carefully, without forcing anything.';
+    if (gone.length) scene.drunk_or_asleep = listed(gone) + '. Play the comedy and any clear adult desire carefully, without forcing anything.';
     let out = '[SHEET] ' + JSON.stringify(sheet) + '\n[SCENE] ' + JSON.stringify(scene) + peopleBlock(short);
     return out + recordBlock() + wantsBlock(false);
   }
@@ -29,6 +29,7 @@
     const own = /^\[AFTER\]/.test(short) ? state.turns.filter((t) => t.priv && (t.role === 'assistant' || /^\[PLAYER\]/.test(t.content))).slice(-10) : [];
     if (own.length) say += '\n[IN PRIVATE] the end of it, for you to know and never to retell\n' + own.map((t) => (t.role === 'assistant' ? parseReply(t.content).narration : t.content)).join('\n\n');
     if (state.events.length) say += '\n' + state.events.map((e) => '[EVENT] ' + e).join('\n');
+    const we = weekEventLine(); if (we) say += '\n' + we;
     const size = /^\[START\]/.test(short) ? LENGTHS.start : LENGTHS.move;
     return talk(rulesText(), turns, say + '\n' + short + noteLine() + '\n(Reply as the game master: ' + size + ' words of prose first, however long your earlier replies were, then a line with [[STATE]], then one JSON object. In "shot", people on record go by name, without their looks.)');
   }

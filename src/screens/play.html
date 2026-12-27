@@ -146,6 +146,24 @@
       <button type="button" id="send">Act</button>
     </div>
     <div class="leave" id="leave"></div>
+    <div id="jarBar" class="actions" style="margin-top:.4rem">
+      <button type="button" class="ghost" id="jarBtn">Dare Jar</button>
+      <button type="button" class="ghost" id="chatBtn">House chat</button>
+    </div>
+    <div id="jarCard" hidden style="margin:.5rem 0;padding:.6rem;border:1px solid #ccc;border-radius:8px">
+      <p id="jarText"></p>
+      <div class="actions">
+        <button type="button" class="ghost" id="jarDo">Do it</button>
+        <button type="button" class="ghost" id="jarPass">Pass, and do a chore</button>
+        <button type="button" class="ghost" id="jarClose">Close</button>
+      </div>
+      <label class="note">Write your own dare <input id="jarOwn" type="text" maxlength="180" placeholder="a short dare"></label>
+      <button type="button" class="ghost" id="jarWrite">Add it</button>
+    </div>
+    <div id="chatCard" hidden style="margin:.5rem 0;padding:.6rem;border:1px solid #ccc;border-radius:8px;max-height:10rem;overflow:auto">
+      <p class="note" id="chatNote"></p>
+      <div id="chatList"></div>
+    </div>
   </div>
   <nav class="tabs" role="tablist" aria-label="Game sections">
     <button type="button" role="tab" id="tab-story" data-tab="story" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 4.5h15a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H12l-5 4v-4H4.500a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/></svg>Story</button>
