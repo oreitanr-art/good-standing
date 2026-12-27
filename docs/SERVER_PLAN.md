@@ -132,6 +132,7 @@ Every stage ends with `npm test` green, the server's tests included. They run it
 - **Two windows count like two devices.** A tab and the app on the home screen can have the same life open. The one behind catches up, and when both went on there are two lives. This is in the file version too, because it could lose moves the same way.
 - **Erasing takes a life only as far as this device knew it.** When it was played further somewhere else, it comes back with those moves.
 - **After an older copy of the disk is put back,** every device adds what it has that is newer, limits included. No limit is lost that way.
+- **A full disk stops the pictures first,** then the moves, and never the login or erasing a life: a little room is kept back for those. The page says which of the two doesn't fit any more.
 - **The wait at the door** is for whoever guessed wrong, so a stranger who keeps guessing can't lock you out of a new device. After thousands of wrong tries from many places everybody waits, for a minute at most.
 
 **Still open:**

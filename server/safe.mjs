@@ -2,6 +2,7 @@
 // Everything about the game is sealed on the phone before it gets here. This file only ever sees sizes, times, and names like "12" or "mug".
 import { DatabaseSync, backup } from 'node:sqlite';
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { statfsSync } from 'node:fs';
 import path from 'node:path';
 
 const DAY = 864e5, SESSION = 90 * DAY;
@@ -27,12 +28,12 @@ const hash = (text) => createHash('sha256').update(text).digest();
 const same = (a, b) => a.length === b.length && timingSafeEqual(a, b);
 const random = () => randomBytes(32).toString('base64url');
 
-/* o.now and o.room are for the tests: the clock, and how many bytes the safe may hold */
+/* o.now, o.room and o.disk are for the tests: the clock, how many bytes the safe may hold, and how large the disk is and how much of it is free */
 export function openSafe(dir, o = {}) {
-  const now = o.now || Date.now, room = o.room || 2 * 1024 ** 3;
+  const now = o.now || Date.now, room = o.room || 2 * 1024 ** 3, disk = o.disk || (() => { const d = statfsSync(dir); return { all: d.blocks * d.bsize, free: d.bavail * d.bsize }; });
   const open = (name, tables) => {
     const db = new DatabaseSync(path.join(dir, name));
-    db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL; PRAGMA secure_delete = ON; PRAGMA busy_timeout = 5000;' + tables);
+    db.exec('PRAGMA journal_mode = WAL; PRAGMA journal_size_limit = 4194304; PRAGMA synchronous = FULL; PRAGMA secure_delete = ON; PRAGMA busy_timeout = 5000;' + tables);
     return db;
   };
   const db = open('safe.db', `
@@ -51,7 +52,7 @@ export function openSafe(dir, o = {}) {
   const known = new Map();
   const ask = (sql, from = db) => { const k = (from === db ? '1' : '2') + sql; if (!known.has(k)) known.set(k, from.prepare(sql)); return known.get(k); };
   /* all of it or none of it */
-  function whole(work, on = db) { on.exec('BEGIN IMMEDIATE'); try { const out = work(); on.exec('COMMIT'); return out; } catch (e) { on.exec('ROLLBACK'); throw e; } }
+  function whole(work, on = db) { on.exec('BEGIN IMMEDIATE'); try { const out = work(); on.exec('COMMIT'); return out; } catch (e) { try { on.exec('ROLLBACK'); } catch { /* a full disk has seen to that */ } throw e; } }
   const get = (k) => { const r = ask('SELECT v FROM meta WHERE k = ?').get(k); return r ? r.v : ''; };
   const set = (k, v) => ask('INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v').run(k, String(v));
   if (!get('pepper')) set('pepper', random());
@@ -100,6 +101,16 @@ export function openSafe(dir, o = {}) {
 
   /* ---------- lives ---------- */
   const used = () => [['versions', db], ['sheet', db], ['drawn', pics]].reduce((n, [t, from]) => n + ask('SELECT COALESCE(SUM(LENGTH(body)), 0) AS n FROM ' + t, from).get().n, 0);
+  /* Whether that many bytes still fit into one of the two files. The pictures stop first, so that they never crowd out the story.
+     The disk can be smaller than the safe may get. An eighth of it stays free, 64 MB at most, and the lives may use half of that: a write needs its
+     room twice for a moment, and when nothing fits any more there has to be some left to erase a life with. What was erased leaves its room inside
+     the file, and the disk doesn't see that, so it is counted here. A disk that doesn't say how large it is counts as large enough */
+  const holes = (from) => ask('PRAGMA freelist_count', from).get().freelist_count * ask('PRAGMA page_size', from).get().page_size;
+  function fits(bytes, from) {
+    const story = from === db; if (used() + bytes > (story ? room : room * 15 / 16)) return false;
+    let d = null; try { d = disk(); } catch { /* it doesn't say */ }
+    return !d || !d.all || d.free + holes(from) - 2 * bytes >= Math.min(64 * 1024 ** 2, d.all / 8) / (story ? 2 : 1);
+  }
   const headOf = (life) => ask('SELECT n, tag FROM versions WHERE life = ? ORDER BY n DESC LIMIT 1').get(life);
   const isGone = (life) => !!ask('SELECT 1 FROM gone WHERE life = ?').get(life);
   const changed = () => set('changed', now());
@@ -124,7 +135,7 @@ export function openSafe(dir, o = {}) {
       const head = headOf(id), n = head ? head.n : 0;
       if (head && head.tag === tag) return { n };
       if (base !== (head ? head.tag : '')) return { behind: true, n };
-      if (used() + body.length > room) return { full: true };
+      if (!fits(body.length, db)) return { full: true };
       ask('INSERT INTO versions (life, n, at, tag, label, names, body) VALUES (?, ?, ?, ?, ?, ?, ?)').run(id, n + 1, now(), tag, label, names.join(), body);
       ask('INSERT OR IGNORE INTO trail (life, tag) VALUES (?, ?)').run(id, tag);
       toDrop(ask('SELECT n, at FROM versions WHERE life = ?').all(id), now()).forEach((old) => ask('DELETE FROM versions WHERE life = ? AND n = ?').run(id, old));
@@ -136,36 +147,40 @@ export function openSafe(dir, o = {}) {
   function dropLoose(id) {
     const wanted = new Set(ask('SELECT names FROM versions WHERE life = ?').all(id).flatMap((v) => v.names.split(',')));
     const loose = ask('SELECT name FROM pics WHERE life = ? AND at < ?', pics).all(id, now() - LOOSE).filter((p) => !wanted.has(p.name));
-    if (loose.length) whole(() => { loose.forEach((p) => ask('DELETE FROM pics WHERE life = ? AND name = ?', pics).run(id, p.name)); sweep(); }, pics);
+    if (!loose.length) return;
+    whole(() => loose.forEach((p) => ask('DELETE FROM pics WHERE life = ? AND name = ?', pics).run(id, p.name)), pics); sweep();
   }
   const came = (id, tag) => !!ask('SELECT 1 FROM trail WHERE life = ? AND tag = ?').get(id, tag);
   /* for good: every version and every picture. What stays is the bare id, so that the owner's other devices let go of it too. base: the version that
-     was meant. When another device has played on since, nothing is erased */
+     was meant. When another device has played on since, nothing is erased.
+     What goes is written over, and that takes as much room again until it is done. On a full disk there is none, so it goes piece by piece, the
+     newest version last. If the server stops halfway, the life is still there, and the device asks again */
   function erase(id, base) {
-    const out = whole(() => {
-      const head = headOf(id); if (head && head.tag !== base) return { behind: true, n: head.n };
+    const head = headOf(id); if (head && head.tag !== base) return { behind: true, n: head.n };
+    if (head) ask('SELECT n FROM versions WHERE life = ? AND n < ? ORDER BY n').all(id, head.n).forEach((v) => ask('DELETE FROM versions WHERE life = ? AND n = ?').run(id, v.n));
+    whole(() => {
       for (const table of ['versions', 'trail']) ask('DELETE FROM ' + table + ' WHERE life = ?').run(id);
-      ask('INSERT OR REPLACE INTO gone (life, at) VALUES (?, ?)').run(id, now()); changed(); return {};
+      ask('INSERT OR REPLACE INTO gone (life, at) VALUES (?, ?)').run(id, now()); changed();
     });
-    if (!out.behind) whole(() => { ask('DELETE FROM pics WHERE life = ?', pics).run(id); sweep(); }, pics);
-    return out;
+    ask('DELETE FROM pics WHERE life = ?', pics).run(id); sweep(); return {};
   }
 
   /* ---------- pictures ---------- */
   /* a picture is kept once, under its own tag, however many lives show it. Lives that split off from each other share theirs that way */
   const pic = (id, name) => ask('SELECT p.tag, d.body FROM pics p JOIN drawn d ON d.tag = p.tag WHERE p.life = ? AND p.name = ?', pics).get(id, name);
-  const sweep = () => { ask('DELETE FROM drawn WHERE NOT EXISTS (SELECT 1 FROM pics WHERE pics.tag = drawn.tag)', pics).run(); };
+  /* those no life shows any more, one after another, see erase(). What was cut short is done the next time */
+  const sweep = () => { ask('SELECT tag FROM drawn WHERE NOT EXISTS (SELECT 1 FROM pics WHERE pics.tag = drawn.tag)', pics).all().forEach((d) => ask('DELETE FROM drawn WHERE tag = ?', pics).run(d.tag)); };
   /* without a body: one that is here already, for another life. `new` asks for the picture itself */
   function putPic(id, name, tag, body) {
     if (isGone(id)) return { gone: true };
     if (!headOf(id)) return { unknown: true };
     const had = !!ask('SELECT 1 FROM drawn WHERE tag = ?', pics).get(tag); if (!had && !body) return { new: true };
-    if (!had && used() + body.length > room) return { full: true };
+    if (!had && !fits(body.length, pics)) return { full: true };
     whole(() => {
       if (!had) ask('INSERT INTO drawn (tag, body) VALUES (?, ?)', pics).run(tag, body);
-      ask('INSERT INTO pics (life, name, tag, at) VALUES (?, ?, ?, ?) ON CONFLICT (life, name) DO UPDATE SET tag = excluded.tag, at = excluded.at', pics).run(id, name, tag, now()); sweep();
+      ask('INSERT INTO pics (life, name, tag, at) VALUES (?, ?, ?, ?) ON CONFLICT (life, name) DO UPDATE SET tag = excluded.tag, at = excluded.at', pics).run(id, name, tag, now());
     }, pics);
-    set('drawn', now()); return {};
+    sweep(); set('drawn', now()); return {};
   }
 
   /* ---------- the player's own sheet: wants, limits and settings, sealed as well ---------- */

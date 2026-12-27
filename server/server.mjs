@@ -18,6 +18,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const HOUR = 3600e3, DAY = 24 * HOUR, MB = 1024 ** 2;
 const MOST = { life: 4 * MB, pic: 12 * MB, sheet: 64 * 1024, door: 4096 };
 const LIFE = /^[\w-]{1,40}$/, PIC = /^(mug|\d{1,9}|p:[\w-]{1,40})$/, TAG = /^[\w-]{8,40}$/, TEXT = /^[\w-]{0,600}$/;
+/* what SQLite calls it */
+const DISK_FULL = 13;
 const COOKIE = '__Host-door', TOKEN = new RegExp('(?:^|;\\s*)' + COOKIE + '=([\\w-]{43})(?:;|$)');
 /* on every answer. The page's own policy travels inside the page, and this adds what can only be said out here: nobody may frame it */
 const ALWAYS = {
@@ -58,9 +60,9 @@ function filesIn(dir) {
 }
 
 /* o.dir: where the safe is, or '' when there is no disk. o.site: the built files. o.code: the first-visit code. o.proxied: whether the address
-   that asks is named by whoever stands in front. o.bucket, o.now, o.room and o.say are what they sound like */
+   that asks is named by whoever stands in front. o.bucket, o.now, o.room, o.disk and o.say are what they sound like */
 export function openServer(o) {
-  const now = o.now || Date.now, say = o.say || (() => {}), files = filesIn(o.site), safe = o.dir ? openSafe(o.dir, { now, room: o.room }) : null;
+  const now = o.now || Date.now, say = o.say || (() => {}), files = filesIn(o.site), safe = o.dir ? openSafe(o.dir, { now, room: o.room, disk: o.disk }) : null;
   /* made up afresh at every start, until it has been used. A code of the owner's own has to be long enough to be worth guessing at */
   const plain = (c) => String(c || '').replace(/[\s-]/g, '').toLowerCase(), own = plain(o.code).length >= 6, code = own ? plain(o.code) : String(randomInt(1e8)).padStart(8, '0');
 
@@ -153,8 +155,10 @@ export function openServer(o) {
   }
   const server = http.createServer((req, res) => {
     handle(req, res).catch((e) => {
-      const status = e instanceof Refused ? e.status : e instanceof URIError ? 400 : 500;
-      if (status === 500) say('A request failed: ' + (e.code || e.name));
+      /* whoever asked has hung up in the middle, as a phone does on a train. Nothing was kept, and there is nobody left to tell */
+      if (e.code === 'ECONNRESET') return;
+      const status = e instanceof Refused ? e.status : e instanceof URIError ? 400 : e.errcode === DISK_FULL ? 507 : 500;
+      if (status === 507) say('The disk is full.'); if (status === 500) say('A request failed: ' + (e.code || e.name));
       if (res.headersSent) { res.destroy(); return; }
       /* a body nobody will read is not waited for */
       if (status === 413) { res.setHeader('Connection', 'close'); res.on('finish', () => req.destroy()); }

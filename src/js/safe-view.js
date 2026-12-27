@@ -13,6 +13,7 @@
       const w = Safe.waiting(), todo = cap(listed([w.sheet ? 'your wants and settings' : '', w.lives ? many(w.lives, 'life', 'lives') : '', w.pics ? many(w.pics, 'picture', 'pictures') : ''].filter(Boolean)));
       if (how.is === 'out') return ['You’re logged out', 'Nothing new reaches your safe until you log in again. What you play is kept in this browser.', 'no'];
       if (how.is === 'full') return ['Your safe is full', 'Your latest moves are only in this browser. Delete a life you’re done with to make room.', 'no'];
+      if (how.is === 'packed') return ['Your safe is full', 'Your moves still reach it, but ' + many(w.pics, 'picture is', 'pictures are') + ' only in this browser. Delete a life you’re done with to make room.', 'no'];
       if (how.is === 'away') return ['Your safe doesn’t answer', 'Play on. ' + (todo ? todo + ' ' + (w.all === 1 && !w.sheet ? 'waits' : 'wait') + ' here and will go up when it’s back.' : 'It has everything up to ' + (how.seen ? hour(how.seen) : 'your last visit') + '.'), 'idle'];
       if (!how.is) return ['Looking in your safe', 'What you played on your other devices comes first.', 'idle'];
       return todo ? ['On its way to your safe', todo + ' still to go.', ''] : ['Everything is in your safe', 'Last checked at ' + hour(how.seen) + '.', ''];
@@ -88,11 +89,12 @@
 
     /* ---------- in the story ---------- */
     const late = () => how.is === 'away' && how.since && Date.now() - how.since > LATE;
-    const wordNow = () => (state.scene ? '' : how.is === 'out' || how.is === 'full' ? how.is : late() ? 'late' : '');
+    const wordNow = () => (state.scene ? '' : /^(out|full|packed)$/.test(how.is) ? how.is : late() ? 'late' : '');
     function aside() {
       word = wordNow(); if (!word) return null;
       const box = el('div', 'safeline'); box.setAttribute('role', 'status');
-      box.append(el('p', 'note', word === 'out' ? 'You’re logged out, so your moves stay in this browser for now.' : word === 'full' ? 'Your safe is full, so your latest moves are only in this browser. Under More, delete a life you’re done with.' : 'Your safe hasn’t answered since ' + hour(how.since) + '. Play on, your moves go up when it’s back.'));
+      box.append(el('p', 'note', word === 'out' ? 'You’re logged out, so your moves stay in this browser for now.' : word === 'full' ? 'Your safe is full, so your latest moves are only in this browser. Under More, delete a life you’re done with.'
+        : word === 'packed' ? 'Your safe is full. Your moves still reach it, but new pictures stay in this browser. Under More, delete a life you’re done with.' : 'Your safe hasn’t answered since ' + hour(how.since) + '. Play on, your moves go up when it’s back.'));
       if (word === 'out') box.append(login());
       return box;
     }

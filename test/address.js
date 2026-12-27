@@ -3,11 +3,11 @@ const fs = require('fs'), http = require('http'), os = require('os'), path = req
 const SITE = path.join(__dirname, '..', 'dist', 'server'), CODE = '4821 7731';
 
 /* stop and go keep the address and the disk, as when Railway starts it anew. ahead: how far the server's clock is in front of the browsers', because
-   it counts everything within a minute as one moment */
-async function serve() {
+   it counts everything within a minute as one moment. more: whatever else the server is told, how large its disk is for example */
+async function serve(more) {
   const { openServer } = await import('../server/server.mjs'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gs-safe-')), t = { dir, site: SITE, said: [], ahead: 0 };
   let server = null, port = 0;
-  t.go = async () => { server = openServer({ dir, site: t.site, code: CODE, now: () => Date.now() + t.ahead, say: (x) => t.said.push(x) }); port = await server.start(port); t.at = 'http://localhost:' + port; };
+  t.go = async () => { server = openServer({ dir, site: t.site, code: CODE, now: () => Date.now() + t.ahead, say: (x) => t.said.push(x), ...more }); port = await server.start(port); t.at = 'http://localhost:' + port; };
   /* somebody else answers in its place, as Railway does while nothing runs behind the address. Returns what ends that */
   t.between = async () => {
     const s = http.createServer((q, r) => { r.writeHead(404, { 'Content-Type': 'application/json', 'X-Railway-Fallback': 'true' }); r.end('{"status":"error","code":404,"message":"Application not found"}'); });

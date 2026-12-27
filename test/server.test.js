@@ -182,6 +182,25 @@ test('what wasn’t sealed, is too large, or doesn’t fit any more isn’t take
   assert.equal((await t.put('g1', '', 'tag-aaaaaa', sealed('big', 5 * 1024 * 1024))).status, 413);
   assert.equal((await t.put('g1', '', 'tag-aaaaaa', sealed('a', 2000))).status, 200); assert.equal((await t.put('g1', 'tag-aaaaaa', 'tag-bbbbbb', sealed('b', 2000))).status, 507);
   assert.equal((await t.ask('GET', '/safe')).said.lives[0].n, 1, 'and what was there is untouched');
+  const last = sealed('c', 723); assert.equal((await t.ask('PUT', '/safe/pic/g1/mug', last, { 'x-tag': 'pic-tag-1' })).status, 507, 'the last of the room'); assert.equal((await t.put('g1', 'tag-aaaaaa', 'tag-bbbbbb', last)).status, 200, 'is kept for the story');
+});
+
+test('a disk smaller than the safe may get is full in time, first for pictures and then for lives. One can still be erased, and that makes room', async () => {
+  let free = 1e6; const t = await settled({ more: { disk: () => ({ all: 1e6, free }) } }), big = sealed('a', 3e5), pic = () => t.ask('PUT', '/safe/pic/g1/mug', big, { 'x-tag': 'pic-tag-1' });
+  /* a minute later, or the first version would make room for the second */
+  assert.equal((await t.put('g1', '', 'tag-aaaaaa', big)).status, 200); t.clock += 60e3; free = 7e5;
+  assert.equal((await pic()).status, 507); assert.equal((await t.put('g1', 'tag-aaaaaa', 'tag-bbbbbb', big)).status, 200, 'the story goes on without the picture'); free = 6.5e5;
+  const no = await t.put('g1', 'tag-bbbbbb', 'tag-cccccc', big); assert.deepEqual([no.status, no.said], [507, { full: true }]); assert.equal((await t.put('g2', '', 'tag-cccccc')).status, 200, 'something small still fits');
+  free = 5e4; assert.equal((await t.put('g3', '', 'tag-dddddd')).status, 507); assert.equal((await t.ask('DELETE', '/safe/life/g1', undefined, { 'x-base': 'tag-bbbbbb' })).status, 200);
+  /* the disk itself is as full as before. The room is inside the file */
+  assert.equal((await t.put('g3', '', 'tag-dddddd')).status, 200); assert.deepEqual((await t.ask('GET', '/safe')).said.lives.map((l) => l.id).sort(), ['g2', 'g3']);
+  for (const more of [{ disk: () => ({ all: 0, free: 0 }) }, { disk: () => { throw new Error('no answer'); } }]) { const u = await settled({ more }); assert.equal((await u.put('g1', '', 'tag-aaaaaa', big)).status, 200, 'a disk that doesn’t say is not a full one'); }
+});
+
+test('whoever hangs up in the middle of an upload leaves nothing behind, in the safe or in the log', async () => {
+  const t = await settled(), before = t.said.length;
+  await new Promise((ok) => { const q = http.request(t.home + '/safe/life/g1', { method: 'PUT', headers: { cookie: t.cookie, 'x-base': '', 'x-tag': 'tag-aaaaaa', 'content-length': 5000 } }); q.on('error', () => { /* that is what this is about */ }); q.on('close', ok); q.write(sealed('a')); setTimeout(() => q.destroy(), 60); });
+  await new Promise((ok) => setTimeout(ok, 120)); assert.deepEqual(t.said.slice(before), []); assert.deepEqual((await t.ask('GET', '/safe')).said.lives, []);
 });
 
 test('the wants and settings travel the same way, one version after another', async () => {

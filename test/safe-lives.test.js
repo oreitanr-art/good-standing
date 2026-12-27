@@ -1,5 +1,5 @@
 // What can happen to lives between two devices and one safe, and none of it may lose one: both play on from the same moment, one erases what the
-// other still plays, a copy of the disk is put back, a login ends, a shelf is full. test/safe.test.js has the ordinary way.
+// other still plays, a copy of the disk is put back, a login ends, a shelf or the safe itself is full. test/safe.test.js has the ordinary way.
 const { start, run, gm, midgame, J } = require('./stand-in');
 const { serve, moveIn, logIn, inside, says, look } = require('./address');
 const fs = require('fs'), path = require('path');
@@ -238,6 +238,21 @@ run(async () => {
     ok('a move that another window makes at the instant its life gets a new name stays, with its picture' + (playing ? ', on the page as well' : ''), (await computer.page.evaluate(() => window.wrote)) === 1 && safe.length === 2 && J([here.ginst, here[mine.id]]) === J(['So you did: go up. Snow falls.', 'Somebody whistles back.']) && Object.keys(here).length === 2 && !!mine.pics[3] && (!playing || /Somebody whistles back/.test(await computer.story())), [here, safe]);
     await home.stop(); home.clean();
   }
-  await Promise.all([twoDevices(), comingAndGoing(), erasedTooSoon(), longAgo(), lateArrivals(), takingTurns(), pictureToCome(), pictureLeftBehind(), atThatInstant(false), atThatInstant(true)]);
+  /* The safe itself has no room left: first for pictures, while the moves still get in, and then for those as well. The page says which of the two it
+     is, what was played stays here, and once a life is deleted everything goes up by itself */
+  async function fullSafe() {
+    const room = { all: 1e9, free: 1e9 }, home = await serve({ disk: () => room }), at = home.at, phone = await world.open({ at, save: life('groom', 'Dov Harrow') }), page = phone.page; await moveIn(phone); await phone.resume(); await says(phone, done);
+    await page.evaluate((s) => localStorage.setItem('goodstanding.life.v2.gdone', JSON.stringify(s)), life('gdone', 'Kit Marlow')); await title(phone); await phone.resume(); await says(phone, done);
+    const tag = (what) => page.waitForFunction((re) => new RegExp(re).test((document.querySelector('#safeBox .keytag') || {}).textContent || ''), what.source, { timeout: 8000 }).then(() => true, () => false), told = async () => [await page.textContent('#safeBox .keytag'), await phone.story()], mine = async () => (await list(phone)).lives.find((l) => l.id === 'groom');
+    const n = (await mine()).n; room.free = 5e7; await phone.say('take a picture'); await page.waitForSelector('.plate[data-id="3"] img[src^="blob:"]'); await until(phone, async () => (await mine()).n > n);
+    ok('when the safe has no room for pictures any more, the moves still go up, and the page says just that', await tag(/^Your safe is full.*Your moves still reach it, but 1 picture is only in this browser/) && /but new pictures stay in this browser/.test(await phone.story()) && !(await mine()).pics[3], [await told(), await mine()]);
+    await phone.tab('more'); await page.locator('#safeBox').scrollIntoViewIfNeeded(); await phone.shot('safe-full'); await phone.tab('story'); room.free = 1e7; const then = (await mine()).n; await phone.say('go up');
+    ok('when even the moves don’t fit, it says that', await tag(/^Your safe is full.*Your latest moves are only in this browser/) && /so your latest moves are only in this browser/.test(await phone.story()) && (await mine()).n === then, [await told(), then, await mine()]);
+    room.free = 1e9; await phone.tab('more'); await slip(phone, 'Kit Marlow').locator('button', { hasText: 'Delete' }).click(); await slip(phone, 'Kit Marlow').locator('button', { hasText: 'Erase it' }).click(); await says(phone, done);
+    ok('and once a life is deleted, all of it goes up by itself', !!(await mine()).pics[3] && (await mine()).n > then && J((await list(phone)).lives.map((l) => l.id)) === '["groom"]', (await list(phone)).lives);
+    await home.stop(); home.clean();
+  }
+
+  await Promise.all([twoDevices(), comingAndGoing(), erasedTooSoon(), longAgo(), lateArrivals(), takingTurns(), pictureToCome(), pictureLeftBehind(), atThatInstant(false), atThatInstant(true), fullSafe()]);
   await world.finish();
 });

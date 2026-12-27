@@ -56,6 +56,7 @@ On any other device, open the address, type the six words and paste the key.
 - **The same life played on two devices at once,** or in two windows of one browser, becomes two lives. Nothing is overwritten.
 - **Erasing a life** erases it everywhere. Only when you had played further on another device, and this one didn't know it yet, does the life come back, with those moves.
 - **A lost phone:** log in somewhere else, open More, and press **Log out my other devices**. It gets nothing new after that, but it keeps what it already had.
+- **If the safe is ever full,** at 2 GB or when the disk is, the page says so. New pictures are the first to stay in the browser, and your moves still go up. Delete a life you're done with to make room.
 - **An earlier moment** of a life opens under More, **Earlier moments of this life**.
 - **A new version** is there by itself after every change on the branch Railway follows. That is `main`, unless you pick another in the service's settings.
 - **If you lose the six words,** nobody can open the safe any more, but every device still has its own lives. Delete the volume, add a new one as in step 2, deploy, and go on from step 6. Each device brings its lives back when you log in on it.

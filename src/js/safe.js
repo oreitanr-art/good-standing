@@ -9,9 +9,9 @@
   Object.assign(Safe, (function () {
     const LS_SAFE = 'goodstanding.safe', PAGE_KEPT = 'goodstanding.page', SOON = 2500, MOST = 12 * 1024 * 1024 - 100;
     const utf = new TextEncoder(), read = (bytes) => new TextDecoder().decode(bytes), json = (o) => JSON.stringify(o), pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
-    /* how it stands. is: '' before the first look, then ok, away, out (logged out) or full. pics: pictures still to go. spare: lives in the safe
-       that this browser has no room for. since: when it first failed to answer. seen: when it last did */
-    const how = { is: '', pics: 0, spare: 0, since: 0, seen: 0 };
+    /* how it stands. is: '' before the first look, then ok, away, out (logged out), full, or packed while only pictures don't fit any more. pics:
+       pictures still to go. spare: lives in the safe that this browser has no room for. since: when it first failed to answer. seen: when it last did */
+    const how = { is: '', pics: 0, spare: 0, since: 0, seen: 0 }, moving = () => how.is === 'ok' || how.is === 'packed';
     /* key and mark: what opens the safe, and which safe it is. there: what it said it held when we last looked. again: this round has to be
        followed by another */
     let key = null, mark = '', there = null, looking = false, looks = 0, going = null, began = 0, again = false, quick = 0, timer = 0, due = 0, wait = 0;
@@ -117,7 +117,7 @@
       there = list; how.seen = Date.now();
       await sheet(); await erasing();
       const full = await lives();
-      settledIn(); await pictures(full);
+      settledIn(); try { await pictures(full); } catch (e) { throw e.is === 'full' ? trouble('packed') : e; }
       if (full) throw trouble('full');
     }
 
@@ -387,7 +387,7 @@
       if (going) { again = true; return going; }
       clearTimeout(timer); timer = 0; again = false; began = Date.now();
       going = alone(round).then((mine) => { if (mine) how.is = 'ok'; }, (e) => { how.is = e.is || 'away'; if (!e.is) console.error('The safe: ' + e.message); }).then(() => {
-        const fine = how.is === 'ok' || how.is === 'full'; going = null; settledIn();
+        const fine = moving() || how.is === 'full'; going = null; settledIn();
         how.since = fine ? 0 : how.since || Date.now(); wait = fine ? 0 : Math.min(wait * 2 || 15000, 300000); quick = again ? quick + 1 : 0;
         /* a picture that isn't in the safe yet may still be on its way there from another device */
         if (gaps && fine) { gaps = false; if (tries++ < 8) { fillGaps(); soon(15000); } } else tries = 0;
@@ -411,8 +411,8 @@
     }
     function settledIn() { if (!looking) return; looking = false; $('play').inert = false; if (state.phase === 'title') renderTitle(); else Safe.show(); }
     function back(e) {
-      if (document.visibilityState !== 'visible') { if (timer && how.is === 'ok') go(); return; }
-      const gone = Date.now() - how.seen; if ((gone < 20000 && how.is === 'ok') || (going && Date.now() - began < 20000)) return;
+      if (document.visibilityState !== 'visible') { if (timer && moving()) go(); return; }
+      const gone = Date.now() - how.seen; if ((gone < 20000 && moving()) || (going && Date.now() - began < 20000)) return;
       if (e.type === 'visibilitychange' && gone > 60000 && !busy && !state.scene) lookFirst(2500);
       go();
     }
