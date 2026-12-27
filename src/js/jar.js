@@ -1,5 +1,4 @@
-  /* ---------- the Dare Jar ----------
-     Opened by a button in the common room. Draws a dare that fits the week and the tone. */
+  /* ---------- the Dare Jar ---------- */
   const DARES = [
     { id: 'serenade', week: 1, bold: 1, text: 'Serenade someone in the common room. Badly is fine.', with: true, reward: 'rumour' },
     { id: 'truth', week: 1, bold: 1, text: 'Tell a true story about your worst roommate. Keep it short.', with: false, reward: 'rumour' },
@@ -36,7 +35,7 @@
   }
   function passDare() {
     state.jar.on = null;
-    if (!state.pc) return;
+    if (!state.pc) return 'You pass.';
     state.pc.conditions = (state.pc.conditions || []).concat('owe a chore');
     save();
     return 'You pass. You owe a chore.';
@@ -54,10 +53,22 @@
   function writeDare(text) {
     const t = String(text || '').trim();
     if (!t || t.length > 200) return false;
-    if (underage(t) || NSFW.test(t) && state.settings.tone === 'standard') return false;
+    if (underage(t)) return false;
     const own = { id: 'own-' + Date.now(), week: 1, bold: 1, text: t, with: /\b(someone|them|him|her|you)\b/i.test(t), reward: 'rumour' };
     state.jar.own = (state.jar.own || []).concat(own).slice(-20);
     state.jar.on = own;
     save();
     return true;
+  }
+  function askDareYes(name) {
+    const d = state.jar.on;
+    if (!d || !d.with) return null;
+    const p = (state.contacts || []).find((c) => c.name === name);
+    if (!p || !canPick(p)) return 'They can’t be asked right now.';
+    return '[DARE ASK] ' + name + ' is asked about this dare: "' + d.text + '". They answer first, in one line. Anything unclear is a no. A no costs nobody anything.';
+  }
+  function laundryWho() {
+    const awake = peopleHere('', true).filter((p) => !isOut(p.id));
+    if (!awake.length) return null;
+    return awake[Math.floor(Math.random() * awake.length)].name;
   }

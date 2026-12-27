@@ -177,6 +177,14 @@
       const c = hearingCounts();
       showExtra('Money ' + c.money + '/5 · Members ' + c.members + '/5 · Record ' + c.record + '/5 · Proof ' + c.proof + '/5. Ending: ' + endingOf() + '.');
     });
+    if ($('groupBtn')) $('groupBtn').addEventListener('click', () => {
+      const names = groupOffer();
+      showExtra(names ? 'Group scene possible with: ' + names.join(', ') + '. Each must say yes separately. Cut away ends it for everyone.' : 'Not enough people here with high pull and trust.');
+    });
+    if ($('laundryBtn')) $('laundryBtn').addEventListener('click', () => {
+      const who = laundryWho();
+      showExtra(who ? who + ' is at the dryer.' : 'The laundry is empty.');
+    });
     act.addEventListener('input', growInput);
     act.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !thumbs()) { e.preventDefault(); if (!$('send').disabled) go(); }

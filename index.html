@@ -782,6 +782,8 @@ a.pb{display:inline-grid;place-items:center;text-decoration:none}
       <button type="button" class="ghost" id="doorsBtn">Open Doors</button>
       <button type="button" class="ghost" id="columnBtn">Small Hours</button>
       <button type="button" class="ghost" id="hearingBtn">Hearing</button>
+      <button type="button" class="ghost" id="groupBtn">Group</button>
+      <button type="button" class="ghost" id="laundryBtn">Laundry</button>
     </div>
     <div id="jarCard" hidden style="margin:.5rem 0;padding:.6rem;border:1px solid #ccc;border-radius:8px">
       <p id="jarText"></p>
@@ -2969,6 +2971,8 @@ ${tone} ${CONSENT} If the player pushes past this, ${n} stops it in ${P.p} own w
     const clue = clueLine(); if (clue) say += '\n' + clue;
     const rum = checkRumour(); if (rum) say += '\n' + rum;
     const scr = checkScrutiny(); if (scr) say += '\n' + scr;
+    const rent = rentDue(); if (rent) say += '\n' + rent;
+    lateCost();
     const size = /^\[START\]/.test(short) ? LENGTHS.start : LENGTHS.move;
     return talk(rulesText(), turns, say + '\n' + short + noteLine() + '\n(Reply as the game master: ' + size + ' words of prose first, however long your earlier replies were, then a line with [[STATE]], then one JSON object. In "shot", people on record go by name, without their looks.)');
   }
@@ -5159,8 +5163,7 @@ Reply with the summary and nothing else.`;
     if (here.length < 2) return null;
     return here.slice(0, 3).map((p) => p.name);
   }
-  /* ---------- the week's event ----------
-     When a week begins, its event and clause go to the game master and stay until done. */
+  /* ---------- the week's event ---------- */
   function weekNow() {
     const n = (state.world && (state.world.week || (clockAt(state.world.scenes || 0).week || {}).n)) || 1;
     return (WEEKS || []).find((w) => w.n === n) || { n: n, name: 'Week ' + n, event: '', clause: '' };
@@ -5181,8 +5184,22 @@ Reply with the summary and nothing else.`;
     const w = weekNow();
     return '[EVENT] The week is ending and the player skipped "' + w.name + '". Let them hear about it from someone else.';
   }
-  /* ---------- the Dare Jar ----------
-     Opened by a button in the common room. Draws a dare that fits the week and the tone. */
+  function lateCost() {
+    const at = typeof nowAt === 'function' ? nowAt() : null;
+    if (!at || !at.slot || at.slot.level < 2 || !state.pc) return;
+    if (state.flags && state.flags.lastLate === state.world.scenes) return;
+    state.pc.energy = Math.max(0, (state.pc.energy || 0) - 1);
+    state.flags = state.flags || {};
+    state.flags.lastLate = state.world.scenes;
+    save();
+  }
+  function rentDue() {
+    const w = weekNow().n;
+    if (w !== 4 && w !== 8) return null;
+    if (state.flags && state.flags['rent' + w]) return null;
+    return '[EVENT] Rent is due: 80 cash. If it isn’t there, Dot offers a chore, never a favour.';
+  }
+  /* ---------- the Dare Jar ---------- */
   const DARES = [
     { id: 'serenade', week: 1, bold: 1, text: 'Serenade someone in the common room. Badly is fine.', with: true, reward: 'rumour' },
     { id: 'truth', week: 1, bold: 1, text: 'Tell a true story about your worst roommate. Keep it short.', with: false, reward: 'rumour' },
@@ -5219,7 +5236,7 @@ Reply with the summary and nothing else.`;
   }
   function passDare() {
     state.jar.on = null;
-    if (!state.pc) return;
+    if (!state.pc) return 'You pass.';
     state.pc.conditions = (state.pc.conditions || []).concat('owe a chore');
     save();
     return 'You pass. You owe a chore.';
@@ -5237,12 +5254,24 @@ Reply with the summary and nothing else.`;
   function writeDare(text) {
     const t = String(text || '').trim();
     if (!t || t.length > 200) return false;
-    if (underage(t) || NSFW.test(t) && state.settings.tone === 'standard') return false;
+    if (underage(t)) return false;
     const own = { id: 'own-' + Date.now(), week: 1, bold: 1, text: t, with: /\b(someone|them|him|her|you)\b/i.test(t), reward: 'rumour' };
     state.jar.own = (state.jar.own || []).concat(own).slice(-20);
     state.jar.on = own;
     save();
     return true;
+  }
+  function askDareYes(name) {
+    const d = state.jar.on;
+    if (!d || !d.with) return null;
+    const p = (state.contacts || []).find((c) => c.name === name);
+    if (!p || !canPick(p)) return 'They can’t be asked right now.';
+    return '[DARE ASK] ' + name + ' is asked about this dare: "' + d.text + '". They answer first, in one line. Anything unclear is a no. A no costs nobody anything.';
+  }
+  function laundryWho() {
+    const awake = peopleHere('', true).filter((p) => !isOut(p.id));
+    if (!awake.length) return null;
+    return awake[Math.floor(Math.random() * awake.length)].name;
   }
   /* ---------- ties and the house web ----------
      Ties run from -2 to 2. What you do with one person reaches the people tied to them. */
@@ -5461,6 +5490,14 @@ Reply with the summary and nothing else.`;
     if ($('hearingBtn')) $('hearingBtn').addEventListener('click', () => {
       const c = hearingCounts();
       showExtra('Money ' + c.money + '/5 · Members ' + c.members + '/5 · Record ' + c.record + '/5 · Proof ' + c.proof + '/5. Ending: ' + endingOf() + '.');
+    });
+    if ($('groupBtn')) $('groupBtn').addEventListener('click', () => {
+      const names = groupOffer();
+      showExtra(names ? 'Group scene possible with: ' + names.join(', ') + '. Each must say yes separately. Cut away ends it for everyone.' : 'Not enough people here with high pull and trust.');
+    });
+    if ($('laundryBtn')) $('laundryBtn').addEventListener('click', () => {
+      const who = laundryWho();
+      showExtra(who ? who + ' is at the dryer.' : 'The laundry is empty.');
     });
     act.addEventListener('input', growInput);
     act.addEventListener('keydown', (e) => {

@@ -33,6 +33,8 @@
     const clue = clueLine(); if (clue) say += '\n' + clue;
     const rum = checkRumour(); if (rum) say += '\n' + rum;
     const scr = checkScrutiny(); if (scr) say += '\n' + scr;
+    const rent = rentDue(); if (rent) say += '\n' + rent;
+    lateCost();
     const size = /^\[START\]/.test(short) ? LENGTHS.start : LENGTHS.move;
     return talk(rulesText(), turns, say + '\n' + short + noteLine() + '\n(Reply as the game master: ' + size + ' words of prose first, however long your earlier replies were, then a line with [[STATE]], then one JSON object. In "shot", people on record go by name, without their looks.)');
   }
