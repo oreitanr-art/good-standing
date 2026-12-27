@@ -37,7 +37,11 @@
     document.body.classList.add('open');
     setTimeout(() => location.replace('/'), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 520);
   }
-  const drawWords = () => { const pick = crypto.getRandomValues(new Uint16Array(6)); words = [...pick].map((n) => WORDS[n % WORDS.length]).join(' '); $('tag').textContent = ''; words.split(' ').forEach((w) => { const li = document.createElement('li'); li.textContent = w; $('tag').append(li); }); };
+  /* none of the six comes twice. On a list to be copied by hand that would look like a mistake */
+  function drawWords() {
+    let six; do six = [...crypto.getRandomValues(new Uint16Array(6))].map((n) => WORDS[n % WORDS.length]); while (new Set(six).size < 6);
+    words = six.join(' '); $('tag').textContent = ''; six.forEach((w) => { const li = document.createElement('li'); li.textContent = w; $('tag').append(li); });
+  }
 
   /* the button says what is happening, and can't be pressed twice */
   async function working(btn, busy, work) {

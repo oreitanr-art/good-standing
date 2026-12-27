@@ -15,6 +15,13 @@ run(async () => {
   const phone = await world.open({ at: home.at }), page = phone.page; listen(phone);
   ok('before anyone has moved in, the address leads to the door', page.url() === home.at + '/door');
   ok('and says nothing else', (await page.evaluate(() => fetch('/safe').then((r) => r.status))) === 401);
+  /* chance is told to say the same word three times, and after that it is left alone */
+  await page.waitForSelector('#first:not([hidden])'); const [shown, first] = await page.evaluate(() => {
+    const real = crypto.getRandomValues.bind(crypto), read = () => [...document.querySelectorAll('#tag li')].map((n) => n.textContent), was = read(); let once = true;
+    crypto.getRandomValues = (a) => { if (!once || a.length !== 6) return real(a); once = false; a.set([7, 7, 7, 1, 2, 3]); return a; };
+    document.querySelector('#others').click(); crypto.getRandomValues = real; return [read(), was];
+  });
+  ok('other words are one tap away, and no word comes twice', shown.length === 6 && new Set(shown).size === 6 && J(shown) !== J(first), [first, shown]);
   const words = await moveIn(phone);
   ok('six words open it', words.split(' ').length === 6 && page.url() === home.at + '/', words);
   await page.waitForFunction(() => !document.querySelector('#newBtn').disabled);

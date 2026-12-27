@@ -1,4 +1,4 @@
-  /* 512 plain words. Six of them drawn at random make a passphrase that can be written on a scrap of paper and can't be guessed: 512 to the sixth */
+  /* 512 plain words. Six different ones drawn at random make a passphrase that can be written on a scrap of paper and can't be guessed: 17 quadrillion ways */
   const WORDS = (`acorn airport alley almond anchor apple apricot apron archer artist attic autumn avenue avocado bacon bagel baker bakery balloon bamboo banana banjo
     barber barn basil basket bassoon bathtub beach beanie beaver bell berry bicycle birch biscuit bison blanket blender blossom blouse boat bonnet boots
     bottle bowl bowtie bracket branch bread breeze bridge brook brownie brush bucket bugle bulb butler button cabin cabinet cactus cake camel camera canal
