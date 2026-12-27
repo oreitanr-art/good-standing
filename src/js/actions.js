@@ -165,6 +165,18 @@
       });
       $('chatNote').textContent = chatOn() ? 'House chat is on.' : 'Chat is off.';
     });
+    const extra = $('extraCard'), extraText = $('extraText');
+    const showExtra = (html) => { if (!extra) return; extraText.textContent = html; extra.hidden = false; };
+    if ($('extraClose')) $('extraClose').addEventListener('click', () => { extra.hidden = true; });
+    if ($('doorsBtn')) $('doorsBtn').addEventListener('click', () => {
+      const lines = peopleHere('', true).map((p) => p.name + ': ' + doorCard(p));
+      showExtra(lines.length ? lines.join('\n') : 'Nobody is here to hang a card.');
+    });
+    if ($('columnBtn')) $('columnBtn').addEventListener('click', () => showExtra(smallHours()));
+    if ($('hearingBtn')) $('hearingBtn').addEventListener('click', () => {
+      const c = hearingCounts();
+      showExtra('Money ' + c.money + '/5 · Members ' + c.members + '/5 · Record ' + c.record + '/5 · Proof ' + c.proof + '/5. Ending: ' + endingOf() + '.');
+    });
     act.addEventListener('input', growInput);
     act.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !thumbs()) { e.preventDefault(); if (!$('send').disabled) go(); }

@@ -30,6 +30,9 @@
     if (own.length) say += '\n[IN PRIVATE] the end of it, for you to know and never to retell\n' + own.map((t) => (t.role === 'assistant' ? parseReply(t.content).narration : t.content)).join('\n\n');
     if (state.events.length) say += '\n' + state.events.map((e) => '[EVENT] ' + e).join('\n');
     const we = weekEventLine(); if (we) say += '\n' + we;
+    const clue = clueLine(); if (clue) say += '\n' + clue;
+    const rum = checkRumour(); if (rum) say += '\n' + rum;
+    const scr = checkScrutiny(); if (scr) say += '\n' + scr;
     const size = /^\[START\]/.test(short) ? LENGTHS.start : LENGTHS.move;
     return talk(rulesText(), turns, say + '\n' + short + noteLine() + '\n(Reply as the game master: ' + size + ' words of prose first, however long your earlier replies were, then a line with [[STATE]], then one JSON object. In "shot", people on record go by name, without their looks.)');
   }

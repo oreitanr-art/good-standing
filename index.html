@@ -779,6 +779,9 @@ a.pb{display:inline-grid;place-items:center;text-decoration:none}
     <div id="jarBar" class="actions" style="margin-top:.4rem">
       <button type="button" class="ghost" id="jarBtn">Dare Jar</button>
       <button type="button" class="ghost" id="chatBtn">House chat</button>
+      <button type="button" class="ghost" id="doorsBtn">Open Doors</button>
+      <button type="button" class="ghost" id="columnBtn">Small Hours</button>
+      <button type="button" class="ghost" id="hearingBtn">Hearing</button>
     </div>
     <div id="jarCard" hidden style="margin:.5rem 0;padding:.6rem;border:1px solid #ccc;border-radius:8px">
       <p id="jarText"></p>
@@ -793,6 +796,10 @@ a.pb{display:inline-grid;place-items:center;text-decoration:none}
     <div id="chatCard" hidden style="margin:.5rem 0;padding:.6rem;border:1px solid #ccc;border-radius:8px;max-height:10rem;overflow:auto">
       <p class="note" id="chatNote"></p>
       <div id="chatList"></div>
+    </div>
+    <div id="extraCard" hidden style="margin:.5rem 0;padding:.6rem;border:1px solid #ccc;border-radius:8px">
+      <p id="extraText" class="note"></p>
+      <button type="button" class="ghost" id="extraClose">Close</button>
     </div>
   </div>
   <nav class="tabs" role="tablist" aria-label="Game sections">
@@ -2959,6 +2966,9 @@ ${tone} ${CONSENT} If the player pushes past this, ${n} stops it in ${P.p} own w
     if (own.length) say += '\n[IN PRIVATE] the end of it, for you to know and never to retell\n' + own.map((t) => (t.role === 'assistant' ? parseReply(t.content).narration : t.content)).join('\n\n');
     if (state.events.length) say += '\n' + state.events.map((e) => '[EVENT] ' + e).join('\n');
     const we = weekEventLine(); if (we) say += '\n' + we;
+    const clue = clueLine(); if (clue) say += '\n' + clue;
+    const rum = checkRumour(); if (rum) say += '\n' + rum;
+    const scr = checkScrutiny(); if (scr) say += '\n' + scr;
     const size = /^\[START\]/.test(short) ? LENGTHS.start : LENGTHS.move;
     return talk(rulesText(), turns, say + '\n' + short + noteLine() + '\n(Reply as the game master: ' + size + ' words of prose first, however long your earlier replies were, then a line with [[STATE]], then one JSON object. In "shot", people on record go by name, without their looks.)');
   }
@@ -5061,8 +5071,7 @@ Reply with the summary and nothing else.`;
     }));
     return box;
   }
-  /* ---------- events, Open Doors, column, hearing ----------
-     Data and small helpers for weeks 1–12. */
+  /* ---------- events, Open Doors, column, hearing ---------- */
   const EVENTS = {
     1: { open: 'Boxes burst in the hall. Then the notice goes up.', wrong: 'Someone’s things are in the wrong room.', leave: 'The house knows it is condemned.' },
     2: { open: 'Naming supper. New residents get a house name.', wrong: 'Someone hates their name and argues.', leave: 'First nicknames stick.' },
@@ -5088,13 +5097,13 @@ Reply with the summary and nothing else.`;
     return 'closed';
   }
   function hearingCounts() {
-    const pc = state.pc || {}, cash = pc.cash || 0, rumour = pc.rumour || 0, scrutiny = pc.scrutiny || 0;
+    const pc = state.pc || {}, cash = pc.cash || 0, scrutiny = pc.scrutiny || 0;
     const members = (state.contacts || []).filter((p) => (p.trust || 0) >= 3).length;
     return {
       money: Math.min(5, Math.floor(cash / 20)),
       members: Math.min(5, members),
       record: Math.max(0, 5 - scrutiny),
-      proof: Math.min(5, Math.floor((pc.rumour || 0) / 2))
+      proof: Math.min(5, Math.floor(((pc.rumour || 0)) / 2))
     };
   }
   function endingOf() {
@@ -5103,6 +5112,52 @@ Reply with the summary and nothing else.`;
     if (strong('money') && strong('members')) return 'Bought';
     if (!strong('money') && !strong('members')) return 'Lost';
     return 'Sold';
+  }
+  function smallHours() {
+    const week = weekNow();
+    const lines = [
+      'Someone left a shoe on the stairs again.',
+      'The common room smelled of toast and bad decisions.',
+      'A door closed twice at the same hour. Coincidence, probably.',
+      'The Jar was fuller by morning. Nobody is saying why.'
+    ];
+    const text = 'Small Hours, week ' + week.n + ': ' + lines[Math.floor(Math.random() * lines.length)] + ' It gets the details wrong, as always.';
+    state.columns = (state.columns || []).concat({ week: week.n, text: text }).slice(-12);
+    save();
+    return text;
+  }
+  function setAgreement(name, what) {
+    const p = (state.contacts || []).find((c) => c.name === name);
+    if (!p || !canPartner(p)) return false;
+    p.agreement = what;
+    if (what === 'over' && p.trust) p.trust = Math.max(0, p.trust - 2);
+    save();
+    return true;
+  }
+  function checkRumour() {
+    const pc = state.pc; if (!pc) return null;
+    if (pc.rumour >= 6) { pc.rumour = 3; save(); return '[EVENT] You are the story of the week. Rumour falls back to 3.'; }
+    if (pc.rumour >= 3 && !state.flags.nicknamed) { state.flags.nicknamed = true; save(); return '[EVENT] The campus has a nickname for you. Take it or ask once for another.'; }
+    return null;
+  }
+  function checkScrutiny() {
+    const pc = state.pc; if (!pc) return null;
+    if (pc.scrutiny >= 5) { pc.scrutiny = 2; state.flags.inspected = (state.flags.inspected || 0) + 1; save(); return '[EVENT] An inspection. The house record drops. Scrutiny falls to 2.'; }
+    return null;
+  }
+  function pickLeak() {
+    const names = ['Amber', 'Sofia', 'Theo'];
+    return names[Math.floor(Math.random() * names.length)];
+  }
+  function clueLine() {
+    const week = (weekNow().n || 1);
+    if (week < 8 || week >= 11) return '';
+    return '[EVENT] A clue this week. Do not name who the leak is.';
+  }
+  function groupOffer() {
+    const here = peopleHere('', true).filter((p) => canPartner(p) && !isOut(p.id) && (p.pull || 0) >= 4 && (p.trust || 0) >= 2);
+    if (here.length < 2) return null;
+    return here.slice(0, 3).map((p) => p.name);
   }
   /* ---------- the week's event ----------
      When a week begins, its event and clause go to the game master and stay until done. */
@@ -5394,6 +5449,18 @@ Reply with the summary and nothing else.`;
         const p = document.createElement('p'); p.className = 'note'; p.textContent = m.from + ': ' + m.text; chatList.appendChild(p);
       });
       $('chatNote').textContent = chatOn() ? 'House chat is on.' : 'Chat is off.';
+    });
+    const extra = $('extraCard'), extraText = $('extraText');
+    const showExtra = (html) => { if (!extra) return; extraText.textContent = html; extra.hidden = false; };
+    if ($('extraClose')) $('extraClose').addEventListener('click', () => { extra.hidden = true; });
+    if ($('doorsBtn')) $('doorsBtn').addEventListener('click', () => {
+      const lines = peopleHere('', true).map((p) => p.name + ': ' + doorCard(p));
+      showExtra(lines.length ? lines.join('\n') : 'Nobody is here to hang a card.');
+    });
+    if ($('columnBtn')) $('columnBtn').addEventListener('click', () => showExtra(smallHours()));
+    if ($('hearingBtn')) $('hearingBtn').addEventListener('click', () => {
+      const c = hearingCounts();
+      showExtra('Money ' + c.money + '/5 · Members ' + c.members + '/5 · Record ' + c.record + '/5 · Proof ' + c.proof + '/5. Ending: ' + endingOf() + '.');
     });
     act.addEventListener('input', growInput);
     act.addEventListener('keydown', (e) => {
