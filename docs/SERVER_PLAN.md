@@ -137,7 +137,7 @@ Every stage ends with `npm test` green, the server's tests included. They run it
 
 **Still open:**
 
-- On Railway the build, the disk, the healthcheck, the backup schedule and the door have been checked, from outside. The first login there, a life in that safe and a real phone are still the owner's to try.
+- On Railway the build, the disk, the healthcheck, the backup schedule and the door have been checked, from outside. The owner has set the passphrase there and plays on a real phone. A second device, and getting a life back from that safe, are still theirs to try.
 - Logging out your other devices ends their login, and can't take away what they already hold.
 - When a life is erased on one device and goes on in another, that one keeps its story. Pictures it had never shown are gone and can be drawn again.
 - Two windows of one browser can write within the same few hundredths of a second. The one that was written over puts its move back at once. Only if it is closed in that very moment is the move gone.

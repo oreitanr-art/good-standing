@@ -90,7 +90,7 @@
     state.scene = null; state.lastRequest = null; faultMsg = '';
     state.log.push({ t: 'door', who: p ? p.id : '', open: 0 });
     const n = p ? p.name : 'them';
-    runTurn('[AFTER] The private scene with ' + n + ' is over; the player chose to stop there. Pick the story up afterwards, minutes or hours later: a moment of ease between them, then let the house back in. 60 to 120 words, nothing explicit, no check. Nobody minds that it ended and nobody remarks on it. In "people", give ' + n + ' one thing to "remember" from it: something the character said, showed or promised that says who they are, not what their bodies did. Give "trust" and "pull" as they honestly stand now. Keep "people" and "chronicle" discreet.');
+    runTurn('[AFTER] The private scene with ' + n + ' is over; the player chose to stop there. Pick the story up afterwards, minutes or hours later: a moment of ease between them, then let the house back in. Nothing explicit, no check. Nobody minds that it ended and nobody remarks on it. In "people", give ' + n + ' one thing to "remember" from it: something the character said, showed or promised that says who they are, not what their bodies did. Give "trust" and "pull" as they honestly stand now. Keep "people" and "chronicle" discreet.');
   }
 
   function sceneRules(p) {
@@ -108,7 +108,7 @@ ${n.toUpperCase()} IS A PERSON, NOT A REWARD
 - Play ${P.o} exactly as [${n.toUpperCase()}] describes: how ${P.s} ${verb(p, 'talks', 'talk')}, what ${P.s} ${verb(p, 'holds', 'hold')} back, what ${P.s} ${verb(p, 'remembers', 'remember')}. What ${P.s} won't do, ${P.s} ${verb(p, 'doesn\'t', 'don\'t')} do.
 
 HOW TO WRITE IT
-- Second person, present tense. 200 to 350 words in short paragraphs. Prose only: no headings, lists, options, markdown or [[STATE]] block.
+- Second person, present tense. ${LENGTHS.close} words in short paragraphs: pick what matters most in this moment and leave the rest out. Prose only: no headings, lists, options, markdown or [[STATE]] block.
 - One beat per reply, and a real one: unless the player asked to linger, the two of them end it somewhere they were not when it began. Then stop at a point where the character could act. Never rush to the end, never sum up, never close the scene yourself.
 - Never write what the character says, does, decides or thinks. Do write what the character sees, hears, smells, tastes and feels on the skin, and what ${n} does.
 - ${n} speaks in every reply, in ${P.p} own voice: short, particular, sometimes funny. Let ${P.o} say what ${P.s} ${verb(p, 'wants', 'want')}.
@@ -133,6 +133,6 @@ ${tone} ${CONSENT} If the player pushes past this, ${n} stops it in ${P.p} own w
     const lead = state.turns.filter((t) => !t.priv).slice(-12).map(proseOf).filter((t) => t.content && !underage(t.content));
     const lastOne = own.slice().reverse().find((t) => t.role === 'assistant');
     const open = lastOne ? lastOne.content.replace(/\s+/g, ' ').split(' ').slice(0, 6).join(' ') : '';
-    const say = short + noteLine() + '\n(' + sofar(state.scene.beats || 0, p) + ' 200 to 350 words of prose, one beat. ' + n + ' acts and speaks; the character never does.' + (open ? ' Your last reply began “' + open + '”: open differently.' : '') + ')';
+    const say = short + noteLine() + '\n(' + sofar(state.scene.beats || 0, p) + ' ' + LENGTHS.close + ' words of prose, one beat, however long your earlier replies were. ' + n + ' acts and speaks; the character never does.' + (open ? ' Your last reply began “' + open + '”: open differently.' : '') + ')';
     return talk(sceneRules(p), lead.concat(own.slice(-40).map(proseOf)), say);
   }

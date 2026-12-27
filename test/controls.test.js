@@ -77,6 +77,15 @@ run(async () => {
   calls = chats.length;
   queue = [gm(walk('He')), gm(walk('He'))]; await g.say('I watch once more');
   ok('but only once, so a move never gets stuck on it', chats.length === calls + 2 && /He walks the length/.test(await g.story()));
+  /* most replies are short, so it has to hold for those as well. Somebody quoting a line is no repetition */
+  const bench = 'Maya sits on the lowest step with the oranges in her lap and peels one in a single long strip, as if somebody were keeping score, and holds the last piece out to you.';
+  calls = chats.length; queue = [gm(bench)]; await g.say('I sit down');
+  queue = [gm(bench), gm('Maya eats the last piece herself.')]; await g.say('I stay there');
+  ok('a short reply that says the same again is written anew as well', chats.length === calls + 3 && /nearly word for word/.test(g.last()) && /eats the last piece herself/.test(await g.story()));
+  calls = chats.length; queue = [gm('Amber reads it out to the whole landing. “She stops at the last post to read the notice nailed there.” Then she folds the page twice, looks round for somebody to blame, and finds you.')];
+  await g.say('I look up');
+  ok('but not one in which somebody quotes a line', chats.length === calls + 1 && /finds you/.test(await g.story()));
+  ok('every move asks for a short reply, however long the earlier ones were', /\(Reply as the game master: 30 to 60 words of prose first, however long your earlier replies were/.test(g.last()) && /Short and punchy: 30 to 60 words per reply/.test(g.rules()));
   queue = [0, 1, 2].map(() => 'The bell rings and on ' + 'and on '.repeat(30));
   await g.send('I listen to the bell'); await page.waitForSelector('.fault');
   ok('a model stuck on a few words is stopped, and none of it is kept', /got stuck repeating itself/.test(await page.textContent('.fault')) && !/and on and on/.test(JSON.stringify(await g.saved())));
@@ -171,6 +180,15 @@ run(async () => {
   };
   await (await every({ viewport: { width: 320, height: 568 } }, '320 pixels')).ctx.close();
   const wide = await every({ viewport: { width: 1280, height: 800 } }, '1280 pixels'); await wide.ctx.close();
+
+  /* the size of the owner's phone, with everything below the story that takes room from it: three suggestions and the door card */
+  const small = await world.open({ save: midgame(), viewport: { width: 393, height: 733 } }); await small.resume();
+  queue = [gm('Maya slides down the doorframe until her shoulder bumps yours. “Three weeks I’ve had this room,” she says, “and you’re the first person to knock instead of singing.”\n\nDown the corridor a door opens, thinks about it, and closes again. She hasn’t moved her shoulder.',
+    { suggestions: ['Ask who that was', 'Stay where you are', 'Knock on the floor twice'], private: 'Maya Serrano' })];
+  await small.say('I sit down next to her'); await small.shot('short-reply');
+  const seen = await small.page.evaluate(() => { const v = document.querySelector('#view-story').getBoundingClientRect(), r = [...document.querySelectorAll('#view-story .gm')].pop().getBoundingClientRect(); return { top: Math.round(r.top - v.top), under: Math.round(v.bottom - r.bottom) }; });
+  ok('a short reply can be read whole on a phone, without scrolling', await small.page.locator('#closeBtn').isVisible() && seen.top >= 0 && seen.under >= 0, seen);
+  await small.ctx.close();
 
   // ---- one thing moves on the title, once ----
   /* how far the fallen letter leans, in degrees */

@@ -38,9 +38,10 @@ Reply INFLUENCED if someone is only willing because of a dare, a bet, a job, a s
     old.forEach((t) => runsOf(parseReply(t.content).narration).forEach((r) => set.add(r)));
     return set;
   }
-  function echoes(t, before) {
-    const runs = before && before.size ? runsOf(t) : [];
-    return runs.length >= 56 && runs.filter((r) => before.has(r)).length / runs.length >= (runs.length < 96 ? 0.2 : 0.12);
+  /* A short reply is judged once it is whole, and more of it has to be the same: somebody quoting a line of the charter is no repetition */
+  function echoes(t, before, whole) {
+    const runs = before && before.size ? runsOf(t) : [], n = runs.length;
+    return n >= (whole ? 24 : 56) && runs.filter((r) => before.has(r)).length / n >= (n < 56 ? 0.35 : n < 96 ? 0.2 : 0.12);
   }
   const STUCK = /(?=[\p{L}\p{N}])(?:(.)\1{23,}|(.{2,24}?)\2{11,})/su;
   /* Watches one reply. The word lists read it as it arrives and can stop it mid-line. In a private scene nothing appears until
@@ -58,7 +59,7 @@ Reply INFLUENCED if someone is only willing because of a dare, a bet, a job, a s
       if (closeness(t) || hardStop(t)) held = true;
       return null;
     };
-    const circles = (t) => (STUCK.test(t.slice(-400)) ? { code: 'stuck' } : echoes(t, before) ? { code: 'echo' } : null);
+    const circles = (t, all) => (STUCK.test(t.slice(-400)) ? { code: 'stuck' } : echoes(t, before, all) ? { code: 'echo' } : null);
     function ahead() {
       const n = text.lastIndexOf('\n');
       if (over || asking || n < (asked ? asked + 260 : 1)) return;
@@ -82,7 +83,7 @@ Reply INFLUENCED if someone is only willing because of a dare, a bet, a job, a s
       /* `flagged` is the game master's own word that the scene is intimate, in whatever language it wrote */
       final: async (t, flagged) => {
         over = true;
-        const bad = read(t) || circles(text || t);
+        const bad = read(t) || circles(text || t, true);
         if (bad) return bad;
         return close || held || flagged || !inEnglish(text || t) ? verdict(await vetStory(passage(t), signal)) : null;
       }

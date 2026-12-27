@@ -29,7 +29,8 @@
     const own = /^\[AFTER\]/.test(short) ? state.turns.filter((t) => t.priv && (t.role === 'assistant' || /^\[PLAYER\]/.test(t.content))).slice(-10) : [];
     if (own.length) say += '\n[IN PRIVATE] the end of it, for you to know and never to retell\n' + own.map((t) => (t.role === 'assistant' ? parseReply(t.content).narration : t.content)).join('\n\n');
     if (state.events.length) say += '\n' + state.events.map((e) => '[EVENT] ' + e).join('\n');
-    return talk(rulesText(), turns, say + '\n' + short + noteLine() + '\n(Reply as the game master: prose first, then a line with [[STATE]], then one JSON object. In "shot", people on record go by name, without their looks.)');
+    const size = /^\[START\]/.test(short) ? LENGTHS.start : LENGTHS.move;
+    return talk(rulesText(), turns, say + '\n' + short + noteLine() + '\n(Reply as the game master: ' + size + ' words of prose first, however long your earlier replies were, then a line with [[STATE]], then one JSON object. In "shot", people on record go by name, without their looks.)');
   }
   function trimTurns() {
     const plain = state.turns.filter((t) => !t.priv);

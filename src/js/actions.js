@@ -109,7 +109,7 @@
     if (h.id === 'someone') addPerson(fromCast(first)); else if (first) state.crossing = first.key;
     show('play'); setTab('story'); Sound.play('stamp');
     runTurn('[START] New campaign. Opening premise: ' + brief + (h.id === 'someone'
-      ? '\nOpen in the middle of this. It belongs to the two of them: let ' + firstName(first) + ' speak first, let them talk, and let it take its time. There is no job yet. Leave "job" out of the state block until one comes up by itself, and put the location in.'
+      ? '\nOpen in the middle of this. It belongs to the two of them: let ' + firstName(first) + ' speak first and let them talk. There is no job yet. Leave "job" out of the state block until one comes up by itself, and put the location in.'
       : '\nOpen in a specific place in or around Marchbanks House with the character already in the middle of something. Put the location and the job into the state block.'
         + (first ? '\nBring in ' + first.name + ' in this scene or the next, with a reason of their own to be there, and add them with "contacts_add" when they appear.' : ''))
       /* the perk of whoever transferred under a cloud */

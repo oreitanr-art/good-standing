@@ -49,7 +49,7 @@ Step S1 of `docs/SERVER_PLAN.md` is built as well: the address and the safe. The
 | Colours and lettering; the house on the title | `src/styles/base.css`; `src/screens/title.html`, `src/styles/title.css` |
 | Each place's paint and wallpaper, by the hour | `src/styles/shell.css`, set by `backdrop.js` |
 | Everyone's painted door | `door` in `src/story/cast.js`, drawn by `people.js` |
-| What the game master is told, and its reply format | `gm-prompt.js` |
+| What the game master is told, how long a reply is, and its format | `gm-prompt.js` |
 | Reading its reply, applying consequences, the turn itself | `game-master.js` |
 | Trust, pull, memories, ages, who counts as a partner | `people.js`, drawn by `people-view.js` |
 | How everyone looks | `looks.js`, drawn by `looks-view.js` |
@@ -99,4 +99,4 @@ The ten files in `src/assets/cast/` are head-and-shoulders crops of pictures the
 
 ## What the owner cares about
 
-Pictures matter as much as text, and a person must look the same in every one. They play on an Android phone. They want it light and fun to look at, with a design of its own and nothing of Kingtide's dark, moody look. They want this wilder and funnier than Kingtide, and pushed by people who clearly want each other. Get that from pace, nerve, wit, jealousy and near misses, within the rules above.
+Pictures matter as much as text, and a person must look the same in every one. They play on an Android phone. They want it light and fun to look at, with a design of its own and nothing of Kingtide's dark, moody look. They want this wilder and funnier than Kingtide, and pushed by people who clearly want each other. Get that from pace, nerve, wit, jealousy and near misses, within the rules above. The storytelling has to be short and punchy: a reply that can be read whole on the phone, without scrolling (`LENGTHS` in `gm-prompt.js`).

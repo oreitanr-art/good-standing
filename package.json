@@ -1,6 +1,6 @@
 {
   "name": "good-standing",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Good Standing: an adults-only solo campus comedy run by an AI game master on the player's own Venice key.",
   "private": true,
   "engines": {

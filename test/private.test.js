@@ -29,6 +29,7 @@ run(async () => {
   const rules = g.rules();
   ok('the scene has its own rules, with her in full', /one private scene in GOOD STANDING/.test(rules) && /Won’t be pitied/.test(rules) && !/"check": null/.test(rules));
   ok('the hard limits are in them', /is an adult and reads as one/.test(rules) && /Nobody related by blood/.test(rules) && /No animals/.test(rules) && /Nobody is made willing by a dare, a bet, a job, a secret, drugs, drink, debt or a threat/.test(rules) && /No real people/.test(rules) && /No sexual violence/.test(rules));
+  ok('it asks for one short beat, in the rules and with every move', /80 to 140 words in short paragraphs/.test(rules) && /80 to 140 words of prose, one beat, however long/.test(g.last()));
   ok('nothing about anyone young goes along', !/A kid ran past/.test(rules));
   ok('the house steps back: no tabs, no meters, no dice', !(await page.isVisible('.tabs')) && !(await page.isVisible('.hud')) && (await page.locator('#cutBtn').count()) === 1);
   await g.shot('private-scene');

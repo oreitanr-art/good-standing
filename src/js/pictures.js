@@ -10,7 +10,7 @@
     bad_request: 'Venice didn’t accept the picture request. Try another model under Edit.',
     upstream_error: 'That model is busy or failed. Tap Redo, or try another model under Edit.',
     limit: 'Skipped: someone in this reads as under 18. Everyone here is clearly an adult.',
-    bare: 'Skipped: pictures here keep everyone dressed. Change the words under Edit, and it can be drawn.',
+    bare: 'Skipped: pictures here keep everyone dressed. Under Edit, say what each person is wearing, and it can be drawn.',
     real: 'Skipped: this reads as a real person. Pictures never show real people.',
     forced: 'Skipped: Good Standing doesn’t draw sexual violence.',
     kin: 'Skipped: the people in this read as related.',

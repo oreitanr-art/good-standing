@@ -294,7 +294,8 @@
     if (state.phase !== 'play' || !state.pc) {
       $('clockChip').hidden = true; $('placeName').hidden = true; renderTitle(); scenery(); return;
     }
-    renderHud(); renderLog(); renderComposer(); renderPeople(); renderLedger(); renderJob(); renderCampus(); renderSaveNote(); if (tab === 'more') renderLives();
+    /* the story comes after what stands above and below it: it scrolls to the new reply, and that depends on the room they leave */
+    renderHud(); renderComposer(); renderLog(); renderPeople(); renderLedger(); renderJob(); renderCampus(); renderSaveNote(); if (tab === 'more') renderLives();
   }
   function setTab(t) {
     if (state.scene && t !== 'story') return;

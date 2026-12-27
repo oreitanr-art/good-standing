@@ -53,7 +53,8 @@ run(async () => {
   await settle(); await idle();
   await page.waitForFunction(() => { const i = document.querySelector('#lgMug img'); return i && i.complete && i.naturalWidth > 0; });
   const rules = chats[0].messages[0].content, firstUser = chats[0].messages[chats[0].messages.length - 1].content;
-  ok('rules: shot is an image prompt with frame, order and English, and everyone in it is dressed, in Explicit too', rules.includes('"frame"') && rules.includes('always in English') && rules.includes('who is in the picture') && rules.includes('Everyone in a picture is an adult and dressed') && !/"adult"/.test(rules) && rules.includes('"look":"sex, age'));
+  ok('rules: shot is an image prompt with frame, order and English, and everyone in it is dressed, in Explicit too', rules.includes('"frame"') && rules.includes('always in English') && rules.includes('who is in the picture') && rules.includes('Everyone in a picture is an adult and dressed') && rules.includes('with every garment named') && rules.includes('Never describe anyone by the skin that shows') && !/"adult"/.test(rules) && rules.includes('"look":"sex, age'));
+  ok('the opening gets a little more room than a move', /\(Reply as the game master: 60 to 90 words/.test(firstUser));
   ok('sheet tells the game master the look and usual clothes', firstUser.includes('"look":"tall woman in her thirties with a shaved head, light olive skin, brown eyes, lean, medium bust"') && firstUser.includes('"usual_clothes":"a velvet jacket over a black t-shirt, dark jeans"'));
   const mug = images.find((b) => /Waist-up portrait/.test(b.prompt)), s1 = likes.find((b) => /envelope/.test(b.prompt));
   console.log('--- scene prompt ---\n' + s1.prompt + '\n--- portrait ---\n' + mug.prompt + '\n---');
@@ -120,6 +121,11 @@ run(async () => {
   ok('a bare picture the player asks for is not sent, whatever the tone', images.length === n && screens.length === sc && /keep everyone dressed/.test(await f.locator('.pfail').textContent()));
   f = await direct('a woman wearing nothing but a smile', { model: 'lustify-v8' });
   ok('nor one only the text model sees through, on any model', images.length === n && screens.length === sc + 1 && /keep everyone dressed/.test(await f.locator('.pfail').textContent()));
+
+  ok('the line says what to write instead', /Under Edit, say what each person is wearing/.test(await f.locator('.pfail').textContent()));
+  f = await direct('a woman in a yellow strappy top and jeans sits in a doorway, looking down an empty corridor', {});
+  ok('and with the clothes named it is drawn, in safe mode like every other', images.length === n + 1 && /yellow strappy top and jeans/.test(last().prompt) && last().safe_mode === true && !(await f.locator('.pfail').count()));
+  n = images.length;
 
   // ---- Try on several models ----
   f = await openEdit();
