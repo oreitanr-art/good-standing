@@ -6,7 +6,7 @@ Written for Claude Code. Work through one stage at a time, in order, and stop at
 | --- | --- | --- |
 | 0 | A renamed engine with its own saves, dressed-only pictures, the story data and its tests | Done |
 | 1 | The house replaces the drowned city: new people, clock, stats, dice, prompt, and a light look of its own | Done, build 0.2 |
-| 2 | Week 1, fun to play: the Dare Jar, drink, plain backdrops | |
+| 2 | Week 1, fun to play: the Dare Jar, drink, plain backdrops | Built and tested on the stand-in, build 0.4. Not done until the owner has played week 1 |
 | 3 | A house that lives without you: ties, agreements, house chat, Rumour, Scrutiny | |
 | 4 | Weeks 1 to 7: events, Open Doors, *Small Hours*, laundry, group scenes | |
 | 5 | Weeks 8 to 12: the leak, clues, the hearing, four endings | |
@@ -181,6 +181,15 @@ const canPartner = (p) => !!p && !p.lock && p.age >= PARTNER_AGE && freeTo(p);
 - **Openings.** The three written ones in `HOOKS`, and eight that start with a person.
 
 **Tests, `test/jar.test.js`:** passing costs a chore; no dare is drawn before its week; a `with` dare without a yes never becomes a move; a drunk or sleeping person can't be named; a written dare that trips a list isn't kept.
+
+**As built, build 0.4:**
+
+- Passing is the next move, `[CHORE]`, and takes a scene. `jar.chores` counts them. Nothing goes into the conditions, which hold eight and would lose the oldest.
+- A yes is good for that dare and that scene, and is never saved. After a reload the person is asked again.
+- A dare marked `close` is romantic and goes only to somebody who could be a partner, and so does any written dare that involves somebody.
+- When the last energy goes at the start of a late slot, that slot is the one they miss. When it goes at any other time, they miss the next one.
+- The dares the owner wrote on `main` are in `DARES`. Week 1 now has dares up to bold 2, so the story test was changed with it. Bold 3 still waits for week 2.
+- The build stops on a script that can't start, and writes `index.html` in the root.
 
 **Done when:** the owner has played week 1 on their phone and wants week 2. If not, fix this stage before building more.
 

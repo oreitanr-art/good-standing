@@ -190,9 +190,14 @@
     if (bad) $(/age to/.test(bad) && !ageSaid(born.own) ? 'pk-age' : 'pcLook').focus();
     return !bad;
   }
-  async function keepFace(d, blob, look) {
-    if (state.pc !== d.pc || !(await hang({ kind: 'mug' }, blob))) return;
-    state.pc.portrait = 1; state.faces.me = look; save(); renderMug();
+  /* the first picture of a life is drawn from this one, so it waits until it is kept */
+  let faceKept = Promise.resolve();
+  function keepFace(d, blob, look) {
+    faceKept = (async () => {
+      if (state.pc !== d.pc || !(await hang({ kind: 'mug' }, blob))) return;
+      state.pc.portrait = 1; state.faces.me = look; save(); renderMug();
+    })().catch(() => {});
+    return faceKept;
   }
   async function bornPortrait() {
     const d = born; if (d.busy || !checkForm()) return;

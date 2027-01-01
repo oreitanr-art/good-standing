@@ -196,7 +196,7 @@
     return done;
   }
   const noRoom = () => (Shelf.keys().length >= LIFE_CAP ? 'This browser keeps ' + LIFE_CAP + ' lives beside the one you’re playing, and they’re all taken. Delete one first.' : 'There’s no room left in this browser to keep another life. Delete one you’re done with first.') + ' Nothing has changed.';
-  function enter(next) { clearDesk(); next.adult = state.adult; next.phase = 'play'; state = next; takeOver(); show('play'); setTab('story'); }
+  function enter(next) { clearDesk(); jarReset(); next.adult = state.adult; next.phase = 'play'; state = next; takeOver(); show('play'); setTab('story'); }
 
   /* every life but the one in play, the latest first */
   function otherLives() {

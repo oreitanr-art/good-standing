@@ -2,13 +2,14 @@
 
 Adults-only solo campus comedy with a plot, in one static HTML page. The page is a file, and it can also live at the owner's own address, where a small server keeps it behind a passphrase and keeps the lives in a safe. Venice (api.venice.ai) runs the game master, the reading voices and the pictures on the player's own key. It is built from a copy of the owner's other game, Kingtide, at build 4.2. Never change Kingtide from here.
 
-**Where this stands:** stage 1 is done. The page plays Marchbanks House: its ten people, places, twelve-week calendar and dice, in a light look of its own. The dares, ties, clues and hearing are written in `src/story/` and wait for their stages. `docs/CODE_PLAN.md` is the order of work, one stage at a time. `docs/DESIGN.md` says what the game is. Read both before starting a stage, and tick the stage off in `docs/CODE_PLAN.md` when it is done.
+**Where this stands:** stage 1 is done, and stage 2 is built: week 1, with the Dare Jar, the week's event, late nights and drink. It waits for the owner to play week 1. The page plays Marchbanks House: its ten people, places, twelve-week calendar and dice, in a light look of its own. The ties, clues and hearing are written in `src/story/` and wait for their stages. `docs/CODE_PLAN.md` is the order of work, one stage at a time. `docs/DESIGN.md` says what the game is. Read both before starting a stage, and tick the stage off in `docs/CODE_PLAN.md` when it is done.
 
 Step S1 of `docs/SERVER_PLAN.md` is built as well: the address and the safe. The owner agreed to it and to its two rule changes on 26 December 2026. It has been on Railway since 27 December 2026, as the service `good-standing` in the owner's project `proud-nourishment`, set up as in `README.md`. That service follows `main`, so every merge into `main` goes to the owner's address by itself. Every later step needs a yes of its own.
 
 ## Working on the code
 
-- Edit `src/`, never `dist/`, which is generated and not committed.
+- Edit `src/`, never `dist/`, which is generated and not committed. Never edit `index.html` in the root either: the build writes it, the same page as `dist/GoodStanding.html`, because GitHub Pages shows that one. Commit it with the change that made it.
+- The build reads the page's script before it writes anything, and stops on a slip or on a name given twice. `test/build.test.js` holds it to that.
 - The files in `src/js/` and `src/story/` are not modules. The build joins the ones listed in `src/index.html`, in that order, inside one function, so they share a scope: no `import` or `export`, and no two top-level names alike. A new file needs an `include` line there.
 - No runtime dependencies and no framework. The page must keep working when opened straight from disk.
 - Nothing on the page is a form. Use an ordinary button, and `onEnter()` in `helpers.js` for the Enter key. `test/viewer.test.js` plays the game inside viewers that block forms.
@@ -54,6 +55,8 @@ Step S1 of `docs/SERVER_PLAN.md` is built as well: the address and the safe. The
 | Trust, pull, memories, ages, who counts as a partner | `people.js`, drawn by `people-view.js` |
 | How everyone looks | `looks.js`, drawn by `looks-view.js` |
 | Turning points | `arcs.js` |
+| The Dare Jar: what can be drawn, whose yes it needs, what passing costs and what a dare pays | `jar.js`, drawn by `jar-view.js`. The dares and the chores are in `src/story/term.js` |
+| The week's event | `week.js`, `WEEKS` in `src/story/term.js`. `src/story/events.js` waits for stage 4 and isn't in the page |
 | Private scenes: when they are offered, their own rules, Cut away | `private.js` |
 | Checks on every reply: limits, nevers, repetition | `watch.js` |
 | Word lists for the hard limits | `limits.js` |

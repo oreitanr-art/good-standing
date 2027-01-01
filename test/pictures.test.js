@@ -88,7 +88,8 @@ run(async () => {
   await page.fill('#act', 'I sneak down to the tunnels'); await page.click('#send');
   await page.waitForSelector('#rollBtn'); await page.click('#rollBtn'); await page.waitForSelector('.verdict', { timeout: 8000 }); await settle(); await idle();
   st = await saved();
-  ok('dice and state still work', st.pc.energy === st.pc.energyMax - 1 && st.pc.cash > 50 && st.world.place === 'tunnels' && st.world.spot === 'The back stairs' && st.log.some((e) => e.t === 'roll' && e.kind === 'mischief'), [st.pc, st.world]);
+  /* one energy for the way down, and one because the late slot began with scene 4 */
+  ok('dice and state still work', st.world.scenes === 5 && st.pc.energy === st.pc.energyMax - 2 && st.pc.cash > 50 && st.world.place === 'tunnels' && st.world.spot === 'The back stairs' && st.log.some((e) => e.t === 'roll' && e.kind === 'mischief'), [st.pc, st.world]);
 
   // ---- Edit: say exactly what the picture shows ----
   let n = images.length; sc = screens.length;

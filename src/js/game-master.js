@@ -4,7 +4,8 @@
       energy: pc.energy + '/' + pc.energyMax, rumour: pc.rumour + '/' + RUMOUR_MAX, scrutiny: pc.scrutiny + '/' + SCRUTINY_MAX, cash: pc.cash, gear: pc.gear, conditions: pc.conditions };
     if (pc.picLook) sheet.look = pc.picLook;
     if (pc.wear) sheet.usual_clothes = pc.wear;
-    const scene = { place: w.place, spot: w.spot, clock: clockSentence(), in_force: clausesNow(), job: state.job || 'none yet' };
+    const scene = { place: w.place, spot: w.spot, clock: clockSentence(), in_force: clausesNow(), job: state.job || 'none yet' }, week = weekOn();
+    if (week) scene.this_week = week;
     const gone = state.contacts.filter((p) => isOut(p.id)).map((p) => p.name).concat(isOut('me') ? 'the protagonist' : []);
     if (gone.length) scene.drunk_or_asleep = listed(gone) + '. Until it has worn off nothing goes past flirting for any of them.';
     let out = '[SHEET] ' + JSON.stringify(sheet) + '\n[SCENE] ' + JSON.stringify(scene) + peopleBlock(short);
@@ -49,7 +50,7 @@
   }
   /* What follows [[STATE]]. A game master sometimes writes it in two pieces, puts the place outside "state" or leaves a comma too
      many. Everything readable is used: a later piece wins, but nothing empty ever replaces something full */
-  const IN_BLOCK = ['check', 'suggestions', 'people', 'private', 'picture', 'chronicle'], IN_STATE = ['energy', 'rumour', 'scrutiny', 'cash', 'gear_add', 'gear_remove', 'conditions_add', 'conditions_remove', 'contacts_add', 'location', 'job', 'drunk'];
+  const IN_BLOCK = ['check', 'suggestions', 'people', 'private', 'picture', 'chronicle'], IN_STATE = ['energy', 'rumour', 'scrutiny', 'cash', 'gear_add', 'gear_remove', 'conditions_add', 'conditions_remove', 'contacts_add', 'location', 'job', 'drunk', 'week_done'];
   function readBlock(tail) {
     const out = {}, full = (v) => v != null && v !== '' && (typeof v !== 'object' || Object.keys(v).length > 0);
     const put = (to, from, keys) => keys.forEach((k) => { if (Object.prototype.hasOwnProperty.call(from, k) && (!(k in to) || full(from[k]))) to[k] = from[k]; });
@@ -119,14 +120,25 @@
       if (i >= 0) list.splice(i, 1);
     });
   }
+  /* energy spent, or given back when it is less than nothing. Says whether that was the last of it */
+  function tire(n) {
+    const pc = state.pc, had = pc.energy, week = nowAt().week.n;
+    pc.energy = clamp(had - n, 0, pc.energyMax);
+    /* someone who came back late has been worse: once a week they stop at one */
+    if (had > 0 && !pc.energy && pc.origin === 'late' && state.flags.spared !== week) { pc.energy = 1; state.flags.spared = week; }
+    return had > 0 && !pc.energy;
+  }
+  function fallAsleep() {
+    state.flags.down = true;
+    state.log.push({ t: 'sys', text: 'Out of energy. You’re asleep before you decide to be' });
+    state.events.push('Energy is 0: the character falls asleep where they are and misses the next few hours. Nothing is done to them and nobody takes advantage: somebody puts a blanket over them. Wake them later, somewhere safe, let whoever is there tell them what they missed, with some relish, and give some energy back with "energy": 3.');
+  }
   /* What a reply says has changed. The numbers move by at most a few steps at a time, a place has to be one of the house's own, and names
      have to be on record. Says whether the character has just run out of energy */
   function applyState(s) {
     if (!s || typeof s !== 'object') return false;
     const pc = state.pc, w = state.world, had = pc.energy, moved = (v, most) => { const n = num(v); return isNum(n) ? clamp(Math.round(n), -most, most) : 0; };
-    pc.energy = clamp(pc.energy + moved(s.energy, 3), 0, pc.energyMax);
-    /* someone who came back late has been worse: once a week they stop at one */
-    if (had > 0 && !pc.energy && pc.origin === 'late' && state.flags.spared !== nowAt().week.n) { pc.energy = 1; state.flags.spared = nowAt().week.n; }
+    tire(-moved(s.energy, 3));
     pc.rumour = clamp(pc.rumour + moved(s.rumour, 3), 0, RUMOUR_MAX);
     pc.scrutiny = clamp(pc.scrutiny + moved(s.scrutiny, 3), 0, SCRUTINY_MAX);
     pc.cash = clamp(pc.cash + moved(s.cash, 999999), 0, 999999);
@@ -143,6 +155,7 @@
       const t = low(n), who = !t ? '' : /\bprotagonist\b|^(the )?(player( character)?|character|you|me)$/.test(t) || t === low(pc.name) || t === low(firstName(pc)) ? 'me' : (findPerson(n) || {}).id;
       if (who) state.drunk[who] = w.scenes + DRUNK_FOR;
     });
+    if (s.week_done === true) state.flags.weekDone = nowAt().over ? state.flags.weekDone : nowAt().week.n;
     if (s.job && typeof s.job === 'object') {
       const title = str(s.job.title, 60), obj = str(s.job.objective, 170);
       const raw = low(s.job.status);
@@ -166,12 +179,12 @@
     if (Array.isArray(d.people)) d.people.forEach((m) => { if (m) { add(m.why); add(m.remember); } });
     return bits.filter(Boolean).join('\n');
   }
-  const MOVE = /^\[(PLAYER|PACE|CONTINUE|PRIVATE)\] /;
+  const MOVE = /^\[(PLAYER|PACE|CONTINUE|PRIVATE|DARE|CHORE)\] /;
   /* one request and its answer. `again` is the set of takes when this is another take of the last answer, `second` the story model
      that writes it when it isn't the usual one */
   async function runTurn(short, again, second) {
     if (busy) return;
-    const close = !!state.scene, before = again ? again.before : freeze(), line = /^\[PLAYER\] /.test(short) ? short.slice(9) : '', writer = second || textModel(close);
+    const close = !!state.scene, before = again ? again.before : freeze(), line = /^\[PLAYER\] /.test(short) ? short.slice(9) : '', dare = /^\[DARE\] /.test(short), writer = second || textModel(close);
     busy = true; redoing = !!again; faultMsg = toolNote = closeNote = lifeNote = rival = ''; userScrolled = false;
     ctl = new AbortController();
     state.lastRequest = short;
@@ -191,7 +204,7 @@
       for (;;) {
         const mine = ctl, signal = mine.signal;
         let halted = null;
-        const guard = watchReply(close, line, signal, show, (v) => { halted = v; mine.abort(); }, earlier);
+        const guard = watchReply(close, line || (dare ? short.slice(7).split('\n')[0] : ''), signal, show, (v) => { halted = v; mine.abort(); }, earlier);
         const sent = bad ? messages.slice(0, -1).concat([{ role: 'user', content: last.content + fixLine(bad) }]) : messages;
         try {
           raw = await chat(sent, { signal: signal, close: close, model: writer, onText: (u) => {
@@ -221,6 +234,7 @@
       state.lastRequest = null;
       const entry = close ? settlePrivate(parsed.narration) : settle(parsed.narration, parsed.data, /^\[AFTER\]/.test(short), !!second);
       if (entry) said.id = entry.id;
+      if (dare) payDare();
       if (again) takes = again; else takes = { before: before, req: short, list: [], by: [], at: 0, pair: null, offer: '' };
       takes.list.push(freeze()); takes.by.push(writer);
       /* the story stays as it was until the player keeps the second one */
@@ -273,11 +287,7 @@
     if (willing && canPartner(willing) && !isOut(willing.id) && !isOut('me')) state.offer = willing.id;
     /* the reply after a crash is the one that wakes them */
     if (down) { if (!pc.energy) pc.energy = Math.min(3, pc.energyMax); state.flags.down = false; }
-    if (spent) {
-      state.flags.down = true;
-      state.log.push({ t: 'sys', text: 'Out of energy. You’re asleep before you decide to be' });
-      state.events.push('Energy is 0: the character falls asleep where they are and misses the next few hours. Nothing is done to them and nobody takes advantage: somebody puts a blanket over them. Wake them later, somewhere safe, let whoever is there tell them what they missed, with some relish, and give some energy back with "energy": 3.');
-    }
+    if (spent) fallAsleep();
     state.suggestions = Array.isArray(data.suggestions) ? data.suggestions.map((x) => str(x, 64)).filter(Boolean).slice(0, 3) : [];
     /* nothing that happened in private is ever turned into a picture */
     if (entry && !after) {
@@ -288,7 +298,7 @@
       const mode = state.settings.pics;
       if (mode === 'all' || (mode === 'places' && before !== entry.pic.place)) { if (held) entry.due = 1; else drawScene(entry); }
     }
-    if (!passScene() && (after || !startTurn())) comeLooking();
+    if (!passScene(spent) && (after || !startTurn())) comeLooking();
     return entry;
   }
 

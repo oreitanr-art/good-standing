@@ -28,7 +28,7 @@ test('nine people have four turning points and an end each way. Dot is nobody’
   assert.equal(S.castBy('dot').partner, 'never'); assert.equal(S.castBy('imogen').partner, 'file');
 });
 test('nothing written here trips the word lists, so it can go into a prompt or a picture', () => {
-  for (const t of everyText([S.CAST, S.ORIGINS, S.CALLINGS, S.PLACES, S.CANON, S.HOOKS, S.WEEKS, S.TIES, S.LEAKS, S.DARES])) assert.ok(!limits.underage(t), t);
+  for (const t of everyText([S.CAST, S.ORIGINS, S.CALLINGS, S.PLACES, S.CANON, S.HOOKS, S.WEEKS, S.TIES, S.LEAKS, S.DARES, S.CHORES])) assert.ok(!limits.underage(t), t);
   for (const c of S.CAST) assert.ok(!limits.NSFW.test(c.look + ' ' + c.wear), c.key);
 });
 test('ordinary campus talk passes the lists, and school-age talk near romance still doesn’t', () => {
@@ -63,7 +63,9 @@ test('the hearing reaches all four endings', () => {
   assert.deepEqual(Object.keys(S.ENDINGS).sort(), ['bought', 'lost', 'saved', 'sold']);
 });
 test('dares: something to draw every week, nothing bold too early, and each that involves someone is marked so', () => {
-  assert.ok(S.daresFor(1, 0).length >= 3); assert.ok(S.daresFor(1, 3).every((d) => d.bold === 0)); assert.equal(new Set(S.DARES.map((d) => d.id)).size, S.DARES.length);
+  /* more than the five that rest, even with nobody around to ask */
+  assert.ok(S.daresFor(1, 1).filter((d) => !d.with).length >= 8); assert.ok(S.daresFor(1, 3).every((d) => d.bold < 3)); assert.ok(S.DARES.every((d) => ['cash', 'rumour', 'fact'].includes(d.pays) && (!d.close || d.with)));
+  assert.equal(new Set(S.DARES.map((d) => d.id)).size, S.DARES.length);
   for (const d of S.DARES) if (/\b(someone|somebody|assessor|everyone|people who)\b/i.test(d.text) && d.id !== 'moustache') assert.ok(d.with, d.id);
 });
 test('the laundry never picks the same person twice running', () => {

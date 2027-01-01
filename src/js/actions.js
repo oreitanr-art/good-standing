@@ -10,7 +10,7 @@
   }
   function playerAct(text) {
     text = String(text || '').trim().slice(0, 1200);
-    if (!text || busy || state.pending) return;
+    if (!text || busy || state.pending || jarWaits()) return;
     const act = $('act');
     if (hardStop(text) || (state.scene && underage(text))) {
       state.log.push({ t: 'sys', text: 'Good Standing doesn’t go there. Everyone in a sexual scene is an adult' });
@@ -29,7 +29,7 @@
     runTurn('[PLAYER] ' + text);
   }
   function carryOn() {
-    if (busy || state.pending || state.lastRequest) return;
+    if (busy || state.pending || jarWaits() || state.lastRequest) return;
     mark(''); state.log.push({ t: 'you', text: 'You let it play out.' }); state.suggestions = [];
     runTurn('[CONTINUE] The character does nothing new. Let the scene move on by itself: somebody else acts, or something changes.');
   }

@@ -117,6 +117,7 @@
   /* An ordinary picture is drawn from the portraits of the people in it, so a face stays the same face.
      Whatever goes wrong here, the picture is simply made from its words instead */
   async function fromPortraits(id, p, people, frame, signal) {
+    await faceKept;
     const m = imageSpec(id), who = people.filter((x) => hasFace(x.p) && !x.changed).slice(0, likes(m)), sent = [], names = [];
     for (const x of who) {
       try { const blob = await faceBlob(x.p); if (blob) { sent.push(await toSend(blob)); names.push('Picture ' + sent.length + ' shows ' + x.tag + '.'); } } catch (e) { /* left out */ }
