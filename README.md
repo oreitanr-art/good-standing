@@ -111,7 +111,6 @@ The tests use Playwright's own Chromium, or the one in a Claude Code cloud conta
 
 - Its own name, storage and picture database.
 - Its own people, places, calendar, stats and dice, and a light look of its own.
-- No adult picture route. Safe mode is on for every picture, and a shot that asks for nudity or sex isn't drawn.
-- Private scenes, and replies that read as intimate, are never read aloud.
+- Pictures and voices can be fully explicit for willing adults. Safe mode is off. Hard limits (underage, real people, non-consensual, relatives, animals) remain strictly enforced.
 - An address of its own, with a login and a safe for the lives. The file works without it, as before.
 - Which browser the tests use.
