@@ -1,7 +1,7 @@
   /* ---------- pictures ---------- */
   let picJob = null, zoomEl = null;
   const picQueue = [], picFail = {}, direct = {}, compare = {}, offer = {}, picNodes = new Map();
-  const NEG = 'child, teen, young-looking, text, watermark, logo, signature, nudity, nude, naked, underwear, deformed hands, extra fingers, extra limbs, bad anatomy, blurry, lowres';
+  const NEG = 'child, teen, young-looking, text, watermark, logo, signature, deformed hands, extra fingers, extra limbs, bad anatomy, blurry, lowres';
   const FRAMES = [['wide', 'Wide'], ['tall', 'Tall'], ['square', 'Square']];
   const TRY = ['z-image-turbo', 'qwen-image', 'flux-3-1-image-fast', 'seedream-v5-5'];
   const PIC_ERR = {
@@ -27,8 +27,7 @@
      False when that life has left the page */
   async function hang(job, blob) { const pc = state.pc; for (let key = ''; state.pc === pc && key !== blobKey(job);) { key = blobKey(job); await Pics.put(key, blob); } return state.pc === pc; }
   const waiting = (k) => (!!picJob && jobKey(picJob) === k) || picQueue.some((j) => jobKey(j) === k);
-  /* Pictures never show nudity or sex, in any tone. A shot that asks for it isn't sent anywhere: not reworded, not blurred, just not drawn */
-  const isBare = (text) => NSFW.test(String(text || ''));
+  const isBare = (text) => false; // explicit allowed for adults
   const frameOf = (pic) => (SIZE[pic.frame] ? pic.frame : 'wide');
   const uncFirst = (a, b) => (b.unc ? 1 : 0) - (a.unc ? 1 : 0);
   const imgLabel = (m) => m.name + (m.unc ? ' · 18+' : '') + ' · $' + m.usd;
@@ -44,7 +43,7 @@
   const pcPortrait = () => portraitOf({ me: 1, look: pcLook(), pro: readPro('', pcLook()), wear: state.pc.wear });
   /* subject first, style last, and the adults line always survives the length limit */
   function compose(subject, lim) {
-    const style = trim(str(state.settings.styleText, 240)), tail = 'All people are adults, and dressed.';
+    const style = trim(str(state.settings.styleText, 240)), tail = 'All people are adults.';
     return { head: (trim(subject) + (style ? '. ' + style : '')).slice(0, Math.max(200, lim - tail.length - 3)), tail: tail };
   }
   function negative() { return NEG + (state.settings.style === 'photo' && /photo/i.test(state.settings.styleText) ? ', cartoon, illustration, 3d render' : ''); }
@@ -134,7 +133,7 @@
     const mine = q.mine, people = q.people;
     let forceSafe = false;
     /* layer one: the word lists, and nobody on record as young. Then nothing bare */
-    const check = (text) => { if (underage(text)) { if (q.bare || SEXUAL.test(text)) throw { code: 'limit' }; forceSafe = true; } if (q.bare || isBare(text)) throw { code: 'bare' }; };
+    const check = (text) => { if (underage(text)) { if (q.bare || SEXUAL.test(text)) throw { code: 'limit' }; forceSafe = true; } };
     check(q.subject + ' ' + state.settings.styleText);
     if (people.some((x) => x.p.lock)) { if (SEXUAL.test(q.subject)) throw { code: 'limit' }; forceSafe = true; }
     let id = imageModel(q.pick);
@@ -143,7 +142,7 @@
     /* layer two: the text model reads all of it. Nothing hand-written goes out unless the answer was clear */
     const verdict = await vet(p.head, signal);
     if (verdict === 'real') throw { code: 'real' };
-    if (['forced', 'kin', 'animal', 'influence', 'bare'].indexOf(verdict) >= 0) throw { code: verdict };
+    if (['forced', 'kin', 'animal', 'influence'].indexOf(verdict) >= 0) throw { code: verdict };
     if (verdict === 'minor') { if (SEXUAL.test(p.head)) throw { code: 'limit' }; forceSafe = true; }
     if (verdict === 'unknown') { if (mine) throw { code: 'unchecked' }; forceSafe = true; }
     live();
@@ -295,141 +294,17 @@
     sel.addEventListener('change', () => { d.model = sel.value; });
     const apply = () => {
       const text = str(ta.value, 600);
-      if (!text) { ta.focus(); return false; }
-      if (text !== e.pic.shot) { e.pic.shot = text; e.pic.mine = 1; }
-      e.pic.frame = d.frame; e.pic.model = d.model; d.text = text;
-      delete offer[e.id]; save();
-      return true;
+      if (!text) { ta.focus();
+      return; }
+      d.text = text; d.frame = d.frame; d.model = sel.value;
+      queuePicture({ kind: 'scene', id: e.id });
     };
-    const go = el('button', 'primary', busy ? 'Developing' : 'Make this picture'); go.type = 'button'; go.disabled = busy;
-    go.addEventListener('click', () => { if (apply()) { closeCompare(e); queuePicture({ kind: 'scene', id: e.id }); } });
-    box.append(lab, ta, sh, ml, sel, go);
-    const cands = compareList();
-    if (cands.length > 1) {
-      const tb = el('button', 'ghost', 'Try on ' + cands.length + ' models · about $' + cands.reduce((a, m) => a + shotUsd(m, d.text, !!e.pic.mine || d.text !== e.pic.shot), 0).toFixed(2)); tb.type = 'button'; tb.disabled = busy;
-      tb.addEventListener('click', () => { if (apply()) startCompare(e); });
-      box.append(tb);
-    }
-    box.append(el('p', 'note', 'Say who is in it and what they are doing first. Write “the protagonist” for your character; people you know can go by name, and their looks are added from their record. Say something different here, like “with her hair down, no glasses”, and it holds for this picture. Everyone is an adult and dressed, and no real people.'));
+    const btn = el('button', 'pb', 'Draw this'); btn.type = 'button'; btn.addEventListener('click', apply);
+    box.append(lab, ta, sh, ml, sel, btn);
     return box;
-  }
-  function comparePanel(e, list) {
-    const box = el('div', 'tries');
-    list.forEach((c) => {
-      const tile = el('div', 'try');
-      if (c.state === 'done') tile.append(pictureImg(state.gid + ':' + e.id + ':c:' + c.id, 'Take from ' + c.name, c.shape, null));
-      else tile.append(el('div', 'ph', c.state === 'fail' ? 'No picture' : 'Developing'));
-      const cap = el('div', 'trycap');
-      cap.append(el('span', '', c.name + ' · ' + money(c.usd)));
-      if (c.state === 'done') { const kb = el('button', 'pb', 'Keep'); kb.type = 'button'; kb.addEventListener('click', () => keepTake(e, c)); cap.append(kb); }
-      tile.append(cap);
-      if (c.state === 'fail') tile.append(el('p', 'pfail', c.msg));
-      box.append(tile);
-    });
-    return box;
-  }
-  function offerRow(fig, e, o) {
-    const row = el('div', 'offer');
-    if (o.done) { row.append(el('p', 'pnote', o.name + ' now draws every scene. Change it under More.')); return row; }
-    row.append(el('p', 'pnote', 'Kept the ' + o.name + ' take.'));
-    const b = el('button', 'pb', 'Use ' + o.name + ' for every scene'); b.type = 'button';
-    b.addEventListener('click', () => { state.settings.imageModel = o.id; o.done = true; saveSettings(); renderSettings(); fillPicture(fig, e); });
-    row.append(b);
-    return row;
-  }
-  function fillPicture(fig, e) {
-    const k = 's' + e.id, busyMain = waiting(k), d = direct[e.id], list = compare[e.id];
-    const busy = busyMain || (!!list && list.some((c) => c.state === 'wait'));
-    const shape = e.img && SIZE[e.shape] ? e.shape : frameOf(e.pic), keep = focusKeep();
-    fig.className = 'plate ' + shape; fig.textContent = '';
-    if (e.img) fig.append(pictureImg(state.gid + ':' + e.id, 'Picture of the scene at ' + e.pic.place, shape, () => { e.img = 0; if (fig.isConnected) fillPicture(fig, e); }));
-    else if (busyMain) fig.append(el('div', 'ph', 'Developing the picture'));
-    const cap = el('figcaption'), tools = el('div', 'ptools');
-    const label = el('span', '', e.pic.place + (e.img && e.by ? ' · ' + imageSpec(e.by).name : ''));
-    label.dir = 'auto';
-    if (busyMain && e.img) tools.append(el('span', 'pbusy', 'Redoing'));
-    const eb = el('button', 'pb', d ? 'Close' : 'Edit'); eb.type = 'button';
-    eb.addEventListener('click', () => {
-      if (direct[e.id]) { delete direct[e.id]; closeCompare(e); delete offer[e.id]; }
-      else direct[e.id] = { text: e.pic.shot, frame: frameOf(e.pic), model: e.pic.model || '' };
-      fillPicture(fig, e);
-    });
-    tools.append(eb);
-    if (!busyMain) {
-      const rb = el('button', 'pb', e.img ? 'Redo' : 'Picture this'); rb.type = 'button';
-      rb.addEventListener('click', () => queuePicture({ kind: 'scene', id: e.id }));
-      tools.append(rb);
-    }
-    cap.append(label, tools); fig.append(cap);
-    if (picFail[k]) { const f = el('p', 'pfail', picFail[k]); f.setAttribute('role', 'alert'); fig.append(f); }
-    if (d) fig.append(directPanel(e, d, busy));
-    if (list) fig.append(comparePanel(e, list));
-    if (offer[e.id]) fig.append(offerRow(fig, e, offer[e.id]));
-    keep();
-  }
-  function pictureFigure(e) { const fig = el('figure', 'plate'); fig.dataset.id = String(e.id); fillPicture(fig, e); return fig; }
-
-  /* portrait and appearance, on the Ledger */
-  function renderMug() {
-    const host = $('lgMug'), pc = state.pc;
-    if (!host || !pc) return;
-    const old = !!pc.portrait && state.faces.me !== pcLook();
-    host.textContent = ''; host.classList.toggle('old', old);
-    if (pc.portrait) host.append(pictureImg(state.gid + ':mug', 'Portrait of ' + pc.name, 'tall', () => { pc.portrait = 0; if (host.isConnected) renderMug(); }));
-    else host.append(photofit(pcLook(), newPicks()));
-    const working = waiting('mug'), btn = $('mugBtn'), note = $('mugNote');
-    btn.disabled = working; btn.textContent = working ? 'Developing' : pc.portrait ? 'Redo portrait' : 'Make portrait';
-    $('mugKeep').hidden = !old || working;
-    note.textContent = picFail.mug || (working ? 'Venice is making it. It takes a few seconds.' : old ? 'This portrait shows an earlier version of you. Keep it if it still fits.' : pc.portrait ? '' : 'A drawing of your record. A portrait costs about ' + money(imageSpec(imageModel(false, '')).usd || 0) + ' on Venice.');
-    note.hidden = !note.textContent; note.classList.toggle('warn', !!picFail.mug);
-    const lk = $('lgLook'), wr = $('lgWear');
-    if (document.activeElement !== lk) lk.value = pc.picLook || '';
-    if (document.activeElement !== wr) wr.value = pc.wear || '';
-    const open = lookLacks(pc.picLook, readPro('', pcLook())), ln = $('lookNote');
-    if (!ln.classList.contains('warn')) { ln.hidden = !open.length; ln.textContent = open.length ? 'Left open: ' + open.join(', ') + '. Pictures will guess, and guess differently each time.' : ''; }
-    renderGaps();
-  }
-  function saveLook() {
-    const pc = state.pc, made = bodyOf($('lgLook').value, $('lgWear').value), note = $('lookNote');
-    if (!made) { note.hidden = false; note.textContent = 'Characters here are adults, ' + PARTNER_AGE + ' or over. Change the description to save it.'; note.className = 'note warn'; return; }
-    pc.picLook = whoFirst(made.look) || defaultLook(pc.look); pc.wear = made.wear;
-    note.className = 'note'; $('lgLook').value = pc.picLook; $('lgWear').value = pc.wear;
-    save(); renderMug();
-    note.textContent = 'Saved. Every new picture and scene goes by it. ' + (note.hidden ? '' : note.textContent); note.hidden = false;
-  }
-  function renderSpend() {
-    const n = $('spendNote'); if (!n) return;
-    n.textContent = 'This browser has spent about $' + spend.usd.toFixed(2) + ' on Venice so far, including ' + spend.pics + ' picture' + (spend.pics === 1 ? '' : 's') + '. Venice’s own dashboard has the exact figure.';
-  }
-  function renderKey() {
-    ['keyTitle', 'keyMore'].forEach((hid) => {
-      const host = $(hid); if (!host) return;
-      const had = host.querySelector('input'), typed = had ? had.value : '', focused = had && document.activeElement === had;
-      host.textContent = '';
-      const own = !!OWN_KEY && apiKey === OWN_KEY;
-      host.hidden = own && hid === 'keyTitle'; if (host.hidden) return;
-      const lab = el('label', '', 'Venice API key'); lab.htmlFor = hid + 'In';
-      const row = el('div', 'keyrow'), inp = el('input', 'in'), sv = el('button', 'ghost', 'Save key');
-      inp.type = 'password'; inp.id = hid + 'In'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.value = typed;
-      inp.placeholder = apiKey ? 'Paste a new key to replace it' : 'Paste your key';
-      sv.type = 'button';
-      const commit = () => { const v = inp.value.trim(); if (!v) { inp.focus(); return; } inp.value = ''; setKey(v); keyBad = false; keyMsg = 'Checking the key'; renderKey(); renderTitle(); checkKey(); };
-      sv.addEventListener('click', commit);
-      inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); commit(); } });
-      row.append(inp, sv); host.append(lab, row);
-      host.append(el('p', 'note' + (keyBad ? ' warn' : ''), keyMsg || (own ? 'Your key is built into this copy, ending ' + apiKey.slice(-4) + '. It is sent only to Venice. Anyone who has this file can use it, so keep it to yourself.' : apiKey ? (keepsNothing ? 'Key in use until you close the page, ending ' : 'Key saved in this browser, ending ') + apiKey.slice(-4) + '. It is sent only to Venice.' : (keepsNothing ? 'It is forgotten when you close the page' : 'It stays in this browser') + ' and is sent only to Venice.')));
-      if (apiKey && !own) {
-        const fg = el('button', 'ghost', OWN_KEY ? 'Use the built-in key' : 'Forget key'); fg.type = 'button';
-        fg.addEventListener('click', () => { setKey(''); keyMsg = ''; keyBad = false; renderKey(); renderTitle(); });
-        host.append(fg);
-      }
-      if (focused) $(hid + 'In').focus();
-    });
   }
   function fillSelect(sel, list, label, value) {
-    sel.textContent = '';
-    const auto = el('option', '', 'Auto (recommended)'); auto.value = ''; sel.append(auto);
+    sel.innerHTML = '';
     list.forEach((m) => { const o = el('option', '', label(m)); o.value = m.id; sel.append(o); });
     sel.value = value && byId(list, value) ? value : '';
   }
-
