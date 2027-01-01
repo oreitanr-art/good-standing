@@ -80,8 +80,8 @@
     }
     function halt() { run++; if (src) { src.onended = null; try { src.stop(); } catch (e) { /* already over */ } src = null; } }
     function stop() { const was = st; halt(); if (stopper) stopper.abort(); stopper = null; st = 'off'; parts = []; at = 0; offset = 0; Sound.duck(false); if (was !== 'off') tell(); }
-    /* nothing from a private scene, and nothing that reads as intimate elsewhere */
-    const may = (e) => !!e && !e.priv && !NSFW.test(e.text) && !CLOSE_SIGN.test(e.text);
+    /* private scenes still skip voice; explicit adult content is allowed */
+    const may = (e) => !!e && !e.priv;
     function read(entry) {
       stop();
       if (!may(entry)) return;
