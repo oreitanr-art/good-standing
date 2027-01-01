@@ -89,6 +89,7 @@
     });
     if (paired) { const two = pairView(''); logEl.append(two); anchor = two.lastChild; }
     if (state.pending && !busy && !paired) logEl.append(rollCard(state.pending));
+    if (jarShows() && !paired) { anchor = jarCard(); logEl.append(anchor); }
     if (state.lastRequest && !busy) {
       const f = el('div', 'fault'); f.setAttribute('role', 'alert');
       f.append(el('p', '', faultMsg || 'That last move never got an answer.'));
@@ -136,9 +137,9 @@
   function renderComposer() {
     const act = $('act'), send = $('send'), sugg = $('sugg'), closer = $('closer'), leave = $('leave'), p = state.scene && personById(state.scene.who);
     const stuck = !!state.lastRequest && !busy && state.lastRequest.indexOf('[PLAYER] ') !== 0;
-    const paired = pairOpen(), locked = busy || !!state.pending || stuck || paired, free = !locked && !state.lastRequest;
+    const paired = pairOpen(), dared = jarShows() && !!state.jar.on, locked = busy || !!state.pending || stuck || paired || dared, free = !locked && !state.lastRequest;
     act.disabled = locked;
-    act.placeholder = busy ? (p ? 'Wait for ' + pro(p).o : 'The game master is writing') : paired ? 'Keep one of the two first' : state.pending ? 'Roll the dice first' : stuck ? 'Try the last move again first' : p ? 'What do you do, or say?' : 'What do you do?';
+    act.placeholder = jarBusy() ? 'One moment' : dared && !busy ? 'Answer the Jar first' : busy ? (p ? 'Wait for ' + pro(p).o : 'The game master is writing') : paired ? 'Keep one of the two first' : state.pending ? 'Roll the dice first' : stuck ? 'Try the last move again first' : p ? 'What do you do, or say?' : 'What do you do?';
     send.textContent = busy && ctl ? 'Stop' : 'Act';
     send.classList.toggle('stop', busy && !!ctl);
     send.disabled = busy ? !ctl : locked;
@@ -147,6 +148,7 @@
       if (free) [['linger', 'Linger'], ['further', 'Go further'], ['lead', 'Let ' + pro(p).o + ' lead']].forEach((x) => { const b = btn('', x[1], () => paceScene(x[0])); b.dataset.pace = x[0]; sugg.append(b); });
       const cut = btn('cut', 'Cut away', cutAway); cut.id = 'cutBtn'; leave.append(cut);
     } else if (free) {
+      if (jarHere()) { const b = btn('jarbtn', 'Dare Jar', openJar); b.id = 'jarBtn'; b.prepend(jarIcon()); sugg.append(b); }
       state.suggestions.forEach((s) => { const b = btn('', s, () => playerAct(s)); b.dir = 'auto'; sugg.append(b); });
       const more = btn('plain', 'Carry on', carryOn); more.id = 'carryBtn'; sugg.append(more);
       const w = closeWith();

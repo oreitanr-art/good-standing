@@ -56,7 +56,7 @@
     state.log.push({ t: 'sys', text: firstName(p) + ' has handed over the file' });
     state.events.push(p.name + ' no longer has the file on the house: somebody else decides about it now. ' + cap(pro(p).s) + ' judges nobody here any more, and what ' + pro(p).s + ' ' + verb(p, 'does', 'do') + ' with that is up to ' + pro(p).o + '.');
   }
-  /* until which scene somebody is in no state to say yes: they have had too much to drink, or they are asleep. Softened — tipsy heat is allowed if they want it. */
+  /* until which scene somebody is in no state to say yes: they have had too much to drink, or they are asleep. 'me' is the player's character */
   const isOut = (id) => (state.drunk[id] || 0) > state.world.scenes;
   function readAge(v) {
     if (isNum(num(v))) return clamp(Math.round(num(v)), 0, 200);
@@ -217,7 +217,7 @@
     if (p.want) o.wants = p.want;
     if (p.wont) o.wont = p.wont;
     o.with_the_character = standingFor(p) + (p.why ? ' Last change: ' + p.why + '.' : '');
-    if (isOut(p.id)) o.for_now = 'Drunk or asleep. Play any heat carefully and only if they clearly want it.';
+    if (isOut(p.id)) o.for_now = 'Drunk or asleep. Until it has worn off nothing goes past flirting, whoever asks and whatever is said.';
     else if (canPartner(p) && p.trust >= 3 && p.pull >= 3) o.for_now = firstName(p) + ' has stopped circling. ' + cap(pro(p).s) + ' ' + verb(p, 'starts', 'start') + ' things, ' + verb(p, 'says', 'say') + ' plainly what ' + pro(p).s + ' ' + verb(p, 'wants', 'want') + ', and ' + verb(p, 'comes', 'come') + ' looking. ' + cap(pro(p).s) + ' still ' + verb(p, 'has', 'have') + ' moods, a day of ' + pro(p).p + ' own and a line ' + pro(p).s + ' ' + verb(p, 'holds', 'hold') + ', and “not yet” is an answer.';
     arcFor(p, o);
     if (p.facts.length) o.remembers = p.facts.map((f) => f.t);

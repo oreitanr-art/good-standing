@@ -21,11 +21,11 @@
             : 'They have been together a while. Repeat nothing that already happened: change the rhythm, the place or who leads, or let them rest, laugh and talk before it starts again.';
     return 'This is reply ' + (n + 1) + ' of the scene. ' + where + (open && n >= at[0] ? NAME_IT[wants.words] : '') + ' The player’s last move comes first: if they slowed down or stopped, so does the scene. ' + firstName(p) + ' may still say “not yet” and mean it.';
   }
-  /* Drink and sleep still matter for clear non-consent, but tipsy adult heat between willing people is fine. */
+  /* Drink stops at flirting, and somebody asleep is a closed door. That goes for the player's character as well */
   const ableTo = (p) => canPartner(p) && !isOut(p.id) && !isOut('me') && !state.flags.down;
   /* who the player could be alone with right now, if anyone */
   function closeWith() {
-    if (state.settings.tone === 'standard' || state.scene || state.pending || state.lastRequest || !state.pc) return null;
+    if (state.settings.tone === 'standard' || state.scene || state.pending || jarWaits() || state.lastRequest || !state.pc) return null;
     const need = NEED_PULL[wants.pace] || 3, asked = personById(state.offer);
     if (asked && ableTo(asked) && asked.pull >= need - 1) return asked;
     return peopleHere('', true).filter((p) => ableTo(p) && p.trust >= 2 && p.pull >= Math.min(5, need + 1)).sort((a, b) => b.pull - a.pull)[0] || null;
@@ -55,7 +55,7 @@
   };
   let closeNote = '';
   async function beginPrivate(p) {
-    if (busy || !p || !ableTo(p) || state.settings.tone === 'standard' || state.scene || state.pending || state.lastRequest) return;
+    if (busy || !p || !ableTo(p) || state.settings.tone === 'standard' || state.scene || state.pending || jarWaits() || state.lastRequest) return;
     busy = true; closeNote = ''; ctl = new AbortController(); settleLook(p); renderComposer();
     let v = 'unknown', failed = '';
     try { v = await vetPerson(p, ctl.signal); }

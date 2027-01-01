@@ -1,5 +1,4 @@
-  /* ---------- events, Open Doors, column, hearing ----------
-     Data and small helpers for weeks 1–12. */
+  /* Three beats for every week's event: how it opens, what can go wrong, what it leaves behind. Written for stage 4, and not in the page yet */
   const EVENTS = {
     1: { open: 'Boxes burst in the hall. Then the notice goes up.', wrong: 'Someone’s things are in the wrong room.', leave: 'The house knows it is condemned.' },
     2: { open: 'Naming supper. New residents get a house name.', wrong: 'Someone hates their name and argues.', leave: 'First nicknames stick.' },
@@ -14,30 +13,3 @@
     11: { open: 'Finals above. The missing page below.', wrong: 'The spring is neglected.', leave: 'The spring belongs to whoever tends it.' },
     12: { open: 'The hearing by day, the last party by night.', wrong: 'A count is weak.', leave: 'The house votes once.' }
   };
-  const DOOR_CARDS = ['closed', 'talk', 'drink', 'dance', 'ask'];
-  function doorCard(p) {
-    if (!p || isOut(p.id)) return 'closed';
-    const pull = p.pull || 0, trust = p.trust || 0;
-    if (pull >= 4 && trust >= 3) return 'ask';
-    if (pull >= 3) return 'dance';
-    if (trust >= 2) return 'drink';
-    if (trust >= 1) return 'talk';
-    return 'closed';
-  }
-  function hearingCounts() {
-    const pc = state.pc || {}, cash = pc.cash || 0, rumour = pc.rumour || 0, scrutiny = pc.scrutiny || 0;
-    const members = (state.contacts || []).filter((p) => (p.trust || 0) >= 3).length;
-    return {
-      money: Math.min(5, Math.floor(cash / 20)),
-      members: Math.min(5, members),
-      record: Math.max(0, 5 - scrutiny),
-      proof: Math.min(5, Math.floor((pc.rumour || 0) / 2))
-    };
-  }
-  function endingOf() {
-    const c = hearingCounts(), strong = (k) => c[k] >= 4;
-    if (strong('money') && strong('members') && (strong('record') || strong('proof'))) return 'Saved';
-    if (strong('money') && strong('members')) return 'Bought';
-    if (!strong('money') && !strong('members')) return 'Lost';
-    return 'Sold';
-  }

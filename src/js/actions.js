@@ -10,7 +10,7 @@
   }
   function playerAct(text) {
     text = String(text || '').trim().slice(0, 1200);
-    if (!text || busy || state.pending) return;
+    if (!text || busy || state.pending || jarWaits()) return;
     const act = $('act');
     if (hardStop(text) || (state.scene && underage(text))) {
       state.log.push({ t: 'sys', text: 'Good Standing doesn’t go there. Everyone in a sexual scene is an adult' });
@@ -29,7 +29,7 @@
     runTurn('[PLAYER] ' + text);
   }
   function carryOn() {
-    if (busy || state.pending || state.lastRequest) return;
+    if (busy || state.pending || jarWaits() || state.lastRequest) return;
     mark(''); state.log.push({ t: 'you', text: 'You let it play out.' }); state.suggestions = [];
     runTurn('[CONTINUE] The character does nothing new. Let the scene move on by itself: somebody else acts, or something changes.');
   }
@@ -139,32 +139,6 @@
     $('beginBtn').addEventListener('click', beginGame); onEnter($('createSheet'), beginGame);
     const act = $('act'), go = () => { if (!busy) playerAct(act.value); else if (ctl) ctl.abort(); };
     $('send').addEventListener('click', go);
-    const jarBtn = $('jarBtn'), jarCard = $('jarCard'), jarText = $('jarText');
-    if (jarBtn) jarBtn.addEventListener('click', () => {
-      const d = drawDare();
-      jarText.textContent = d ? d.text + (d.with ? ' (needs someone here who says yes)' : '') : 'The jar is empty for this week.';
-      jarCard.hidden = false;
-    });
-    if ($('jarPass')) $('jarPass').addEventListener('click', () => { jarText.textContent = passDare(); });
-    if ($('jarDo')) $('jarDo').addEventListener('click', () => {
-      const line = doDare();
-      if (line) { act.value = line.replace(/^\[DARE\] /, ''); jarCard.hidden = true; }
-    });
-    if ($('jarClose')) $('jarClose').addEventListener('click', () => { jarCard.hidden = true; });
-    if ($('jarWrite')) $('jarWrite').addEventListener('click', () => {
-      const ok = writeDare($('jarOwn').value);
-      jarText.textContent = ok ? 'Your dare is in the jar. Do it or pass.' : 'That dare can’t be kept.';
-    });
-    const chatBtn = $('chatBtn'), chatCard = $('chatCard'), chatList = $('chatList');
-    if (chatBtn) chatBtn.addEventListener('click', () => {
-      if (!state.settings.chat) { state.settings.chat = true; saveSettings(); chatSeed(); }
-      chatCard.hidden = !chatCard.hidden;
-      chatList.innerHTML = '';
-      (state.chat || []).slice(-8).forEach((m) => {
-        const p = document.createElement('p'); p.className = 'note'; p.textContent = m.from + ': ' + m.text; chatList.appendChild(p);
-      });
-      $('chatNote').textContent = chatOn() ? 'House chat is on.' : 'Chat is off.';
-    });
     act.addEventListener('input', growInput);
     act.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !thumbs()) { e.preventDefault(); if (!$('send').disabled) go(); }

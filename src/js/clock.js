@@ -29,14 +29,20 @@
   const clausesNow = () => WEEKS.slice(0, nowAt().week.n).map((w) => w.clause);
 
   /* One scene has been played. A new slot or a new week says so in the story and tells the game master. A new week is news enough: it returns
-     true, so that nobody else comes knocking at the same moment */
-  function passScene() {
-    const was = nowAt(); state.world.scenes++;
-    const at = nowAt();
+     true, so that nobody else comes knocking at the same moment.
+     A late slot takes 1 energy as it begins, and the night after it gives 2 back. out: the character has just run out of energy, and sleeps
+     through the rest of this slot and all of the next. When it is the late slot that takes the last of it, that slot is the one they miss */
+  function passScene(out) {
+    const was = nowAt(), pc = state.pc; state.world.scenes += out ? was.left + SCENES_PER_SLOT : 1;
+    let at = nowAt(), slept = !!out;
+    if (!out && at.slot !== was.slot) {
+      if (was.slot.hour === 'late') pc.energy = clamp(pc.energy + 2, 0, pc.energyMax);
+      if (at.slot.hour === 'late' && tire(1)) { slept = true; fallAsleep(); state.world.scenes += at.left; at = nowAt(); }
+    }
     if (at.over && !was.over) { termOver(); return true; }
-    if (at.week.n !== was.week.n) { newWeek(at); return true; }
+    if (at.week.n !== was.week.n) { newWeek(at, was); return true; }
     if (at.slot !== was.slot) newSlot(at);
-    return false;
+    return slept;
   }
   function newSlot(at) {
     const big = isBig(at), shut = !isOpen(state.world.place);
@@ -44,8 +50,8 @@
     Sound.play('settle');
     state.events.push('The hour has changed: ' + low(at.slot.name) + (big ? ', and a big night for the whole campus' : '') + '.' + (shut ? ' ' + placeNow().name + ' is shut now, so everybody has to leave, or to be very quiet about staying.' : '') + ' Work it into the scene.');
   }
-  function newWeek(at) {
-    const w = at.week;
+  function newWeek(at, was) {
+    const w = at.week, missed = weekMissed(was.week); if (missed) state.events.push(missed);
     state.log.push({ t: 'sys', text: 'Week ' + w.n + '. ' + w.name + '. The charter says: ' + w.clause.replace(/\.$/, '') });
     Sound.play('stamp');
     state.events.push('A new week begins: week ' + w.n + ', “' + w.name + '”, midweek and daylight. Now in force: ' + w.clause + ' This week: ' + w.event + ' Let it come up in the next scene or two, through the people it touches.');

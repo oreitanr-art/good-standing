@@ -45,7 +45,7 @@ const midgame = (extra) => Object.assign({
 
 /* o.reply(last, body): what the game master answers, as text, { text, chunk } or { status } for an error. o.judge(kind, text): one word from a check,
    where kind is 'picture', 'story' or 'person'. o.like(body): the status for a picture drawn from portraits, 200 unless it says, or the picture itself.
-   o.tale(last): the summary of the older part of the record.
+   o.tale(last): the summary of the older part of the record. o.answer(last, sys): what somebody says to a dare, as the text Venice sends, or { status }.
    o.allowed: console errors the test means to cause */
 async function start(o = {}) {
   /* GOODSTANDING_BROWSER: a channel such as chrome, or a path. Without it, Playwright's own browser, or the one a Claude Code cloud container has */
@@ -55,7 +55,7 @@ async function start(o = {}) {
      Venice. In a cloud container that would be a paid call, made with the owner's key */
   const shut = ['--proxy-server=http://127.0.0.1:9', '--proxy-bypass-list=localhost;127.0.0.1'];
   const browser = await chromium.launch(Object.assign({ args: shut }, found ? { executablePath: found } : { channel: named || undefined }));
-  const got = { chats: [], images: [], likes: [], screens: [], reads: [], vets: [], translations: [], tales: [], speeches: [], other: [], errors: [], asks: [] };
+  const got = { chats: [], images: [], likes: [], screens: [], reads: [], vets: [], translations: [], tales: [], answers: [], speeches: [], other: [], errors: [], asks: [] };
   let fails = 0;
   const ok = (name, cond, detail) => { if (!cond) { fails++; process.exitCode = 1; } console.log((cond ? 'PASS ' : 'FAIL ') + name + (!cond && detail !== undefined ? '\n     ' + (typeof detail === 'string' ? detail : J(detail)) : '')); };
   const judge = async (kind, text) => (o.judge && await o.judge(kind, text)) || 'CLEAR';
@@ -77,6 +77,7 @@ async function start(o = {}) {
         if (/screen image descriptions/.test(sys)) { got.screens.push(last); word = await judge('picture', last); }
         else if (/You read passages/.test(sys)) { got.reads.push(last); word = await judge('story', last); }
         else if (/You check characters/.test(sys)) { got.vets.push(last); word = await judge('person', last); }
+        else if (/You answer for one person/.test(sys)) { got.answers.push(body); word = o.answer ? await o.answer(last, sys) : J({ agrees: true, says: 'Go on, then.' }); if (word && word.status) return send(word.status, { error: 'Not this one' }); }
         else if (/running summary/.test(sys)) { got.tales.push(last); word = (o.tale && await o.tale(last)) || 'You carried Maya Serrano’s props back up the main stairs. She has not said what she thinks of you yet.'; }
         else if (/translate/i.test(sys)) { got.translations.push(last); word = 'A woman reads a map by lamplight in a cable car. Photorealistic, cinematic lighting'; }
         return send(200, { choices: [{ message: { content: word } }], usage: { prompt_tokens: 120, completion_tokens: 2 } });

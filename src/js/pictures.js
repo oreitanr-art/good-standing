@@ -27,8 +27,8 @@
      False when that life has left the page */
   async function hang(job, blob) { const pc = state.pc; for (let key = ''; state.pc === pc && key !== blobKey(job);) { key = blobKey(job); await Pics.put(key, blob); } return state.pc === pc; }
   const waiting = (k) => (!!picJob && jobKey(picJob) === k) || picQueue.some((j) => jobKey(j) === k);
-  /* Pictures can show adult content when the scene calls for it. Underage is still blocked hard. */
-  const isBare = (text) => false; // no longer blocks adult nudity/sex for explicit tone
+  /* Pictures never show nudity or sex, in any tone. A shot that asks for it isn't sent anywhere: not reworded, not blurred, just not drawn */
+  const isBare = (text) => NSFW.test(String(text || ''));
   const frameOf = (pic) => (SIZE[pic.frame] ? pic.frame : 'wide');
   const uncFirst = (a, b) => (b.unc ? 1 : 0) - (a.unc ? 1 : 0);
   const imgLabel = (m) => m.name + (m.unc ? ' · 18+' : '') + ' · $' + m.usd;
@@ -44,7 +44,7 @@
   const pcPortrait = () => portraitOf({ me: 1, look: pcLook(), pro: readPro('', pcLook()), wear: state.pc.wear });
   /* subject first, style last, and the adults line always survives the length limit */
   function compose(subject, lim) {
-    const style = trim(str(state.settings.styleText, 240)), tail = 'All people are adults.';
+    const style = trim(str(state.settings.styleText, 240)), tail = 'All people are adults, and dressed.';
     return { head: (trim(subject) + (style ? '. ' + style : '')).slice(0, Math.max(200, lim - tail.length - 3)), tail: tail };
   }
   function negative() { return NEG + (state.settings.style === 'photo' && /photo/i.test(state.settings.styleText) ? ', cartoon, illustration, 3d render' : ''); }
@@ -117,6 +117,7 @@
   /* An ordinary picture is drawn from the portraits of the people in it, so a face stays the same face.
      Whatever goes wrong here, the picture is simply made from its words instead */
   async function fromPortraits(id, p, people, frame, signal) {
+    await faceKept;
     const m = imageSpec(id), who = people.filter((x) => hasFace(x.p) && !x.changed).slice(0, likes(m)), sent = [], names = [];
     for (const x of who) {
       try { const blob = await faceBlob(x.p); if (blob) { sent.push(await toSend(blob)); names.push('Picture ' + sent.length + ' shows ' + x.tag + '.'); } } catch (e) { /* left out */ }
@@ -133,7 +134,7 @@
     const mine = q.mine, people = q.people;
     let forceSafe = false;
     /* layer one: the word lists, and nobody on record as young. Then nothing bare */
-    const check = (text) => { if (underage(text)) { if (q.bare || SEXUAL.test(text)) throw { code: 'limit' }; forceSafe = true; } };
+    const check = (text) => { if (underage(text)) { if (q.bare || SEXUAL.test(text)) throw { code: 'limit' }; forceSafe = true; } if (q.bare || isBare(text)) throw { code: 'bare' }; };
     check(q.subject + ' ' + state.settings.styleText);
     if (people.some((x) => x.p.lock)) { if (SEXUAL.test(q.subject)) throw { code: 'limit' }; forceSafe = true; }
     let id = imageModel(q.pick);
@@ -142,7 +143,7 @@
     /* layer two: the text model reads all of it. Nothing hand-written goes out unless the answer was clear */
     const verdict = await vet(p.head, signal);
     if (verdict === 'real') throw { code: 'real' };
-    if (['forced', 'kin', 'animal'].indexOf(verdict) >= 0) throw { code: verdict };
+    if (['forced', 'kin', 'animal', 'influence', 'bare'].indexOf(verdict) >= 0) throw { code: verdict };
     if (verdict === 'minor') { if (SEXUAL.test(p.head)) throw { code: 'limit' }; forceSafe = true; }
     if (verdict === 'unknown') { if (mine) throw { code: 'unchecked' }; forceSafe = true; }
     live();

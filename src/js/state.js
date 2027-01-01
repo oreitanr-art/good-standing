@@ -10,15 +10,17 @@
       /* lines: how many lines the record has had in all. tale: the summary of the older ones, see tale.js */
       lines: 0, tale: { text: '', n: 0, own: 0 },
       pending: null, suggestions: [], events: [], lastRequest: null, savedAt: 0,
-      /* down: out cold, and not awake again yet. inspected: how often the house has been searched. spared: the week in which someone who came back late was last kept on their feet */
-      flags: { down: false, inspected: 0, nicknamed: false, fileHandedOver: false, spared: 0 },
+      /* down: out cold, and not awake again yet. inspected: how often the house has been searched. spared: the week in which someone who came back late was last kept on their feet. weekDone: the last week whose event has happened in the story */
+      flags: { down: false, inspected: 0, nicknamed: false, fileHandedOver: false, spared: 0, weekDone: 0 },
       /* until which scene someone is drunk: me, or a person's id */
       drunk: { me: 0 },
       /* a person's id -> casual, open or exclusive. Missing means that nothing has been said */
       agreements: {},
       /* how the nine pairs in TIES stand with each other, in the same order */
       ties: TIES.map((t) => t.warm),
-      jar: { drawn: [], own: [], on: null }, chat: [], columns: [],
+      /* drawn: what came out of it, the latest last. own: what the player wrote. on: the dare on the table. due: what the dare being done pays.
+         chores: how often passing was paid for */
+      jar: { drawn: [], own: [], on: null, due: null, chores: 0 }, chat: [], columns: [],
       /* who is selling the house out. It never goes into a prompt or onto the page before week 11 */
       secret: '', hearing: { money: 0, members: 1, record: 2, proof: 0 },
       /* scene: a private scene in progress. offer: who the game master says would like one. note: the player's standing note */
@@ -59,7 +61,7 @@
 
     const raw = out.contacts.filter((c) => c && typeof c === 'object' && str(c.name, 40)).slice(0, 60), f = obj(s.flags), week = clockAt(scenes).week.n;
     /* whether the file on the house has left Imogen's hands is worked out from what has happened, never read from the save */
-    out.flags = { down: !!f.down, inspected: within(f.inspected, 0, 99, 0), nicknamed: !!f.nicknamed, fileHandedOver: week >= FILE_WEEK || raw.some((c) => fileGone(c.cast, readArc(c.arc))), spared: within(f.spared, 0, WEEKS.length, 0) };
+    out.flags = { down: !!f.down, inspected: within(f.inspected, 0, 99, 0), nicknamed: !!f.nicknamed, fileHandedOver: week >= FILE_WEEK || raw.some((c) => fileGone(c.cast, readArc(c.arc))), spared: within(f.spared, 0, WEEKS.length, 0), weekDone: within(f.weekDone, 0, WEEKS.length, 0) };
     out.contacts = raw.map((c) => person(c, out.flags));
     const here = (id) => out.contacts.some((p) => p.id === id), drunk = obj(s.drunk), said = obj(s.agreements), jar = obj(s.jar), hearing = obj(s.hearing);
     out.drunk = { me: 0 }; Object.keys(drunk).filter((id) => id === 'me' || here(id)).forEach((id) => { out.drunk[id] = within(drunk[id], 0, scenes + DRUNK_FOR, 0); });
@@ -67,7 +69,7 @@
     out.ties = TIES.map((t, i) => within(Array.isArray(s.ties) ? s.ties[i] : null, -2, 2, t.warm));
     /* nothing the player could read later gets past the word lists by coming in a file */
     const clean = (v, n) => (Array.isArray(v) ? v : []).filter((x) => x && !underage(JSON.stringify(x)) && !NSFW.test(JSON.stringify(x))).slice(-n);
-    out.jar = { drawn: clean(jar.drawn, 60).filter((id) => typeof id === 'string'), own: clean(jar.own, 40), on: DARES.some((d) => d.id === jar.on) ? jar.on : null };
+    out.jar = readJar(jar, clean, here);
     out.chat = clean(s.chat, 80); out.columns = clean(s.columns, 12);
     out.secret = LEAKS[s.secret] ? s.secret : pickLeak();
     Object.keys(HEARING).forEach((k) => { out.hearing[k] = within(hearing[k], 0, 5, fresh.hearing[k]); });

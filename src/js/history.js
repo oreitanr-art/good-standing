@@ -20,16 +20,16 @@
     state.seq = Math.max(seq, s.seq); state.lastRequest = null; faultMsg = '';
   }
   /* called just before the player's move goes into the log */
-  function mark(text) { if (takes) { takes.pair = null; takes.offer = ''; } past.push({ was: freeze(), text: text || '', takes: takes }); if (past.length > UNDO_CAP) past.shift(); takes = null; }
+  function mark(text) { jarReset(); if (takes) { takes.pair = null; takes.offer = ''; } past.push({ was: freeze(), text: text || '', takes: takes }); if (past.length > UNDO_CAP) past.shift(); takes = null; }
   function undo() {
     if (busy || !past.length) return;
     const m = past.pop();
-    Voice.stop(); restore(m.was); takes = m.takes;
+    Voice.stop(); jarReset(); restore(m.was); takes = m.takes;
     const act = $('act');
     if (m.text) act.value = m.text;
     save(); render(); growInput();
   }
-  const canTake = () => !!takes && !busy && !state.lastRequest;
+  const canTake = () => !!takes && !busy && !state.lastRequest && !jarWaits();
   /* second: another story model to write this one, see second.js */
   function anotherTake(second) {
     if (!canTake() || takes.list.length >= TAKE_CAP) return;

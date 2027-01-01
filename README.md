@@ -4,14 +4,14 @@ An adults-only campus comedy with a real plot, for one player. You have twelve w
 
 It is one web page. Open it as a file, or put it at an address of your own, where it opens from an icon on your phone and your lives are kept in a safe. Story, voices and pictures run on [Venice](https://venice.ai) with your own API key. It is built from a copy of Kingtide and keeps its saves apart from Kingtide's.
 
-**Stage 1 of 6 is done.** You can move into Marchbanks House: ten people, twelve places, a calendar of twelve weeks, dice, private scenes, pictures and voices. The dares, the house chat, the big events, the leak and the hearing come in the stages after it. The first step of the server is done as well: the address and the safe.
+**Stage 2 of 6 is built and waits for you to play it.** You can move into Marchbanks House: ten people, twelve places, a calendar of twelve weeks, dice, the Dare Jar, private scenes, pictures and voices. The house chat, the big events, the leak and the hearing come in the stages after it. The first step of the server is done as well: the address and the safe.
 
 ## Build it with Claude Code
 
 1. Open <https://claude.ai/code> and choose this repository. Or clone it, then run `npm install`, `npx playwright install chromium` and `claude` in its folder. It needs Node 22.16 or newer.
-2. Paste the prompt of the next stage from `docs/CODE_PLAN.md`. Next is stage 2:
+2. Paste the prompt of the next stage from `docs/CODE_PLAN.md`. Once you have played week 1, next is stage 3:
 
-   > Do stage 2 of docs/CODE_PLAN.md and nothing beyond it. The aim is that one evening in the house is fun. Show me screenshots and tell me what to try.
+   > Do stage 3 of docs/CODE_PLAN.md and nothing beyond it. Show me the house chat and the People page at phone size.
 
 3. Play what it made on your phone before you ask for the next stage.
 
@@ -78,7 +78,7 @@ The lives are then copied there every day and the pictures every week, still sea
 
 | Command | What it does |
 | --- | --- |
-| `npm run build` | Writes `dist/GoodStanding.html`, `dist/good-standing-site.zip`, and `dist/server/` for the address |
+| `npm run build` | Writes `dist/GoodStanding.html`, `dist/good-standing-site.zip`, `dist/server/` for the address, and `index.html` in the root for GitHub Pages |
 | `npm run build:mine` | Writes `dist/GoodStanding-with-my-key.html`, your own copy |
 | `npm run dev` | Builds again after every change in `src/` |
 | `npm start` | Opens the game with its server on this computer, at <http://localhost:3000>. Build first |

@@ -87,25 +87,45 @@
     sold: 'You took the deal. It is a good deal, and everyone knows.'
   };
 
-  /* The Dare Jar. bold: 0 silly to 3. from: the first week it can be drawn. with: it involves someone, who is asked first and may say no at
-     no cost to anybody. Passing costs one chore. Nobody who is drunk or asleep is ever part of one */
+  /* The Dare Jar. bold: 0 silly to 3. from: the first week it can be drawn. pays: cash, rumour, or a true fact from whoever joins in. with: it
+     involves someone, who is asked first and may say no at no cost to anybody. close: it is romantic, so only for somebody who could be a
+     partner. who: it is about that one person. Passing costs one chore. Nobody who is drunk or asleep is ever part of one */
   const DARES = [
-    { id: 'moustache', bold: 0, from: 1, text: 'Wear one of Maya’s moustaches until somebody asks. Then deny it.' },
-    { id: 'inventory', bold: 0, from: 1, text: 'Give a museum tour of the burst box, with a straight face.' },
-    { id: 'soup', bold: 0, from: 1, text: 'Finish a bowl of the refectory soup and describe it like a wine.' },
-    { id: 'compliment', bold: 0, from: 5, with: 1, text: 'Give the assessor one sincere compliment.' },
-    { id: 'ballgown', bold: 1, from: 4, text: 'Work a full shift at The Quorum in a ballgown.' },
-    { id: 'serenade', bold: 1, from: 2, with: 1, text: 'Serenade somebody who has agreed to be serenaded. Badly is fine.' },
-    { id: 'truth', bold: 1, from: 2, text: 'Answer one question from the room truthfully.' },
-    { id: 'kisswho', bold: 1, from: 2, text: 'Say who in the house you would kiss, and why. Names optional, reasons not.' },
-    { id: 'kiss', bold: 2, from: 2, with: 1, text: 'Ask someone for a kiss. If it’s a yes, collect.' },
-    { id: 'dance', bold: 2, from: 3, with: 1, text: 'A slow dance with somebody who wants one, no music.' },
-    { id: 'swap', bold: 2, from: 4, with: 1, text: 'Swap rooms for a night. Everyone whose room it touches agrees first, and any of them can call it off.' },
-    { id: 'apron', bold: 2, from: 4, with: 1, text: 'After closing, among people who all said they’re in: serve one round in an apron and swimwear.' },
-    { id: 'letter', bold: 3, from: 5, with: 1, text: 'Write somebody the letter you wouldn’t send. They decide whether to open it.' },
-    { id: 'invitation', bold: 3, from: 5, with: 1, text: 'Tell someone plainly what you’d like to do with your evening. They answer, and the answer stands.' }
+    { id: 'moustache', bold: 0, from: 1, pays: 'rumour', text: 'Wear one of Maya’s moustaches until somebody asks. Then deny it.' },
+    { id: 'inventory', bold: 0, from: 1, pays: 'cash', text: 'Give a museum tour of the burst box, with a straight face.' },
+    { id: 'soup', bold: 0, from: 1, pays: 'cash', text: 'Finish a bowl of the refectory soup and describe it like a wine.' },
+    { id: 'notice', bold: 0, from: 1, pays: 'rumour', text: 'Read the notice on the front door aloud as if it were a love letter.' },
+    { id: 'weather', bold: 0, from: 1, pays: 'cash', text: 'Give the room tomorrow’s weather as if it were terrible personal news.' },
+    { id: 'stairs', bold: 0, from: 1, pays: 'rumour', text: 'Come down the main stairs as if there were cameras.' },
+    { id: 'cook', bold: 0, from: 1, pays: 'cash', text: 'Cook something edible from whatever is in the kitchen.' },
+    { id: 'toast', bold: 0, from: 1, pays: 'rumour', text: 'Make a toast to the house that is both sincere and ridiculous.' },
+    { id: 'teach', bold: 1, from: 1, pays: 'cash', text: 'Teach the room a dance you barely know.' },
+    { id: 'roommate', bold: 1, from: 1, pays: 'rumour', text: 'Tell a true story about your worst roommate. Keep it short.' },
+    { id: 'thumbs', bold: 0, from: 1, pays: 'cash', with: 1, text: 'Challenge someone to a thumb war. The winner picks the next song.' },
+    { id: 'poem', bold: 1, from: 1, pays: 'rumour', with: 1, text: 'Write a three-line poem about somebody here and read it to them.' },
+    { id: 'clothes', bold: 1, from: 1, pays: 'rumour', with: 1, text: 'Trade a jumper, a hat or a pair of shoes with someone who agrees.' },
+    { id: 'serenade', bold: 1, from: 1, pays: 'rumour', with: 1, text: 'Serenade somebody who has agreed to be serenaded. Badly is fine.' },
+    { id: 'boxes', bold: 2, from: 1, pays: 'rumour', text: 'Admit to the most embarrassing thing in your boxes.' },
+    { id: 'flirt', bold: 2, from: 1, pays: 'rumour', with: 1, close: 1, text: 'Flirt with someone for a full minute without laughing.' },
+    { id: 'kiss', bold: 2, from: 1, pays: 'rumour', with: 1, close: 1, text: 'Ask someone for a kiss. If it’s a yes, collect.' },
+    { id: 'truth', bold: 1, from: 2, pays: 'rumour', text: 'Answer one question from the room truthfully.' },
+    { id: 'kisswho', bold: 1, from: 2, pays: 'rumour', text: 'Say who in the house you would kiss, and why. Names optional, reasons not.' },
+    { id: 'secret', bold: 2, from: 2, pays: 'fact', with: 1, text: 'Trade a small true secret with someone who offers one back.' },
+    { id: 'invitation', bold: 3, from: 2, pays: 'rumour', with: 1, close: 1, text: 'Tell someone plainly what you’d like to do with your evening. They answer, and the answer stands.' },
+    { id: 'dance', bold: 2, from: 3, pays: 'rumour', with: 1, close: 1, text: 'A slow dance with somebody who wants one, no music.' },
+    { id: 'shoulders', bold: 2, from: 3, pays: 'fact', with: 1, close: 1, text: 'Offer a shoulder rub to someone who wants one.' },
+    { id: 'noticed', bold: 3, from: 3, pays: 'rumour', with: 1, close: 1, text: 'Tell someone, in one sentence, what you keep noticing about them. They can stop you.' },
+    { id: 'chorebet', bold: 1, from: 4, pays: 'cash', with: 1, text: 'Bet someone a chore on a silly fact about the house.' },
+    { id: 'ballgown', bold: 1, from: 4, pays: 'cash', text: 'Work a full shift at The Quorum in a ballgown.' },
+    { id: 'swap', bold: 2, from: 4, pays: 'rumour', with: 1, close: 1, text: 'Swap rooms for a night. Everyone whose room it touches agrees first, and any of them can call it off.' },
+    { id: 'apron', bold: 2, from: 4, pays: 'cash', with: 1, close: 1, text: 'After closing, among people who all said they’re in: serve one round in an apron and swimwear.' },
+    { id: 'compliment', bold: 0, from: 5, pays: 'rumour', with: 1, who: 'imogen', text: 'Give the assessor one sincere compliment.' },
+    { id: 'letter', bold: 3, from: 5, pays: 'fact', with: 1, close: 1, text: 'Write somebody the letter you wouldn’t send. They decide whether to open it.' }
   ];
   const daresFor = (week, bold) => DARES.filter((d) => d.from <= week && d.bold <= bold);
+  /* what passing costs, one at a time */
+  const CHORES = ['the mug at the bottom of the sink, and everything on top of it', 'the ash in the stove', 'all four flights of the main stairs', 'the box of single socks in the laundry',
+    'the dead piano, which is dusted and never played', 'the drain in the bathhouse, with the long hook', 'the shopping, back up the hill', 'the label on every jar in the kitchen that says “do not ask”'];
 
   /* Who meets whom at the dryer: anyone but the last two it picked. `roll` is 0 to 1 */
   function laundryPick(keys, recent, roll) { const left = keys.filter((k) => recent.slice(-2).indexOf(k) < 0), from = left.length ? left : keys; return from[Math.min(from.length - 1, Math.floor(roll * from.length))]; }
